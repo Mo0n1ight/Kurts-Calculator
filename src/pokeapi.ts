@@ -1,9 +1,9 @@
 // PokeAPI lookups for sprites, learnsets, accuracy and move descriptions. Cached in localStorage.
 import {useEffect, useState} from 'react';
-import {getSpecies, MOVE_NAMES} from './engine';
+import {getSpecies, MOVE_NAMES, ABILITY_NAMES} from './engine';
 
 const API = 'https://pokeapi.co/api/v2';
-const CACHE_KEY = 'pokeapi-cache-v1';
+const CACHE_KEY = 'pokeapi-cache-v2';
 type Cache = Record<string, any>;
 let cache: Cache = {};
 try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch { cache = {}; }
@@ -36,7 +36,7 @@ async function getJSON(url: string) {
   return r.json();
 }
 
-export interface PokeInfo { sprite: string; moves: string[] }
+export interface PokeInfo { sprite: string; moves: string[]; abilities: string[] }
 export interface MoveInfo { accuracy: number | null; pp: number | null; desc: string }
 
 async function fetchPokemonRaw(name: string): Promise<any> {
@@ -47,6 +47,7 @@ async function fetchPokemonRaw(name: string): Promise<any> {
 }
 
 const CHAMP_MOVE_IDS = new Map(MOVE_NAMES.map(n => [id(n), n]));
+const ABILITY_IDS = new Map(ABILITY_NAMES.map(n => [id(n), n]));
 
 export function fetchPokemon(species: string): Promise<PokeInfo> {
   const key = `p:${species}`;
@@ -63,7 +64,8 @@ export function fetchPokemon(species: string): Promise<PokeInfo> {
       try { moveNames = moveNames.concat((await fetchPokemonRaw(FORM_FIX[b] || b)).moves.map((m: any) => m.move.name)); } catch { /* ignore */ }
     }
     const legal = [...new Set(moveNames.map(n => CHAMP_MOVE_IDS.get(id(n))).filter(Boolean) as string[])].sort();
-    const info: PokeInfo = {sprite: raw.sprites?.other?.home?.front_default || raw.sprites?.front_default || '', moves: legal};
+    const abilities = (raw.abilities || []).map((a: any) => ABILITY_IDS.get(id(a.ability.name))).filter(Boolean) as string[];
+    const info: PokeInfo = {sprite: raw.sprites?.other?.home?.front_default || raw.sprites?.front_default || '', moves: legal, abilities};
     cache[key] = info; save();
     return info;
   })();

@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {MonSet, FieldState, defaultField, emptySet, emptySP} from './engine';
-import {AttackerCard, DefenderCard, Datalists, TypeSummary} from './components';
+import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 
@@ -64,6 +64,31 @@ export default function App() {
 
   const attackers = s.attackingA ? s.teamA : s.teamB;
   const defenders = s.attackingA ? s.teamB : s.teamA;
+  const [drag, setDrag] = useState<{team: 'A' | 'B'; from: number; over: number} | null>(null);
+  const moveMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
+    if (from === to) return p;
+    const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]];
+    const [m] = t.splice(from, 1); t.splice(to, 0, m);
+    return {...p, [k]: t};
+  });
+  const dragProps = (team: 'A' | 'B', i: number): DragProps => ({
+    handle: {
+      draggable: true,
+      onDragStart: e => {
+        e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', `${team}${i}`);
+        const card = (e.currentTarget as HTMLElement).closest('.card'); if (card) e.dataTransfer.setDragImage(card, 20, 20);
+        setDrag({team, from: i, over: i});
+      },
+      onDragEnd: () => setDrag(null),
+    },
+    card: {
+      onDragOver: e => { if (drag?.team === team) { e.preventDefault(); if (drag.over !== i) setDrag({...drag, over: i}); } },
+      onDrop: e => { e.preventDefault(); if (drag?.team === team) moveMon(team, drag.from, i); setDrag(null); },
+    },
+    over: drag?.team === team && drag.over === i && drag.from !== i,
+    dragging: drag?.team === team && drag.from === i,
+  });
+  const withDivider = (cards: React.ReactNode[]) => cards.flatMap((c, i) => i === 6 ? [<div key="div" className="divider"><span>Bench: 4 more below</span></div>, c] : [c]);
   const setTeam = (isA: boolean, i: number, m: MonSet) => setS(p => {
     const k = isA ? 'teamA' : 'teamB'; const t = [...p[k]]; t[i] = m; return {...p, [k]: t};
   });
@@ -98,12 +123,12 @@ export default function App() {
     <main className="top3">
       <section className="panel">
         <h2>Attackers <span className="tag">Team {atkIsA ? 'A' : 'B'}</span></h2>
-        <div className="cards">{attackers.map((m, i) => <AttackerCard key={(atkIsA ? 'A' : 'B') + i} idx={i} set={m} onChange={v => setTeam(atkIsA, i, v)} />)}</div>
+        <div className="cards acards">{withDivider(attackers.map((m, i) => <AttackerCard key={(atkIsA ? 'A' : 'B') + i} idx={i} set={m} onChange={v => setTeam(atkIsA, i, v)} drag={dragProps(atkIsA ? 'A' : 'B', i)} />))}</div>
       </section>
       <FieldPanel f={s.field} set={f => setS(p => ({...p, field: f}))} />
       <section className="panel">
         <h2>Defenders <span className="tag">Team {atkIsA ? 'B' : 'A'}</span></h2>
-        <div className="cards">{defenders.map((m, i) => <DefenderCard key={(atkIsA ? 'B' : 'A') + i} idx={i} set={m} onChange={v => setTeam(!atkIsA, i, v)} />)}</div>
+        <div className="cards dcards">{withDivider(defenders.map((m, i) => <DefenderCard key={(atkIsA ? 'B' : 'A') + i} idx={i} set={m} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(atkIsA ? 'B' : 'A', i)} />))}</div>
       </section>
     </main>
 

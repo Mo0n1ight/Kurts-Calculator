@@ -44,38 +44,58 @@ function Sprite({species}: {species: string}) {
   return <div className="sprite">{info?.sprite ? <img src={info.sprite} alt="" /> : <span>{species ? species[0] : '?'}</span>}</div>;
 }
 
-function SpeciesHeader({set, onChange, idx}: {set: MonSet; onChange: (s: MonSet) => void; idx: number}) {
+export interface DragProps { handle: React.HTMLAttributes<HTMLSpanElement> & {draggable: boolean}; card: React.HTMLAttributes<HTMLDivElement>; over: boolean; dragging: boolean }
+
+function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; children?: React.ReactNode}) {
   const sp = getSpecies(set.species);
   const setSpecies = (name: string) => {
     if (name === set.species) return;
     const s = getSpecies(name);
-    onChange({...emptySet(), ...(name ? {} : {}), species: name, nature: set.nature, sp: set.sp, item: set.item,
+    onChange({...emptySet(), species: name, nature: set.nature, sp: set.sp, item: set.item,
       ability: s ? (s.abilities as any)[0] || '' : '', moves: name ? set.moves : ['', '', '', '']});
   };
   return <div className="mhead">
-    <span className="slot">{idx + 1}</span>
+    <span className="slot" title="Drag to reorder" {...(drag?.handle || {})}>{idx + 1}</span>
     <Sprite species={set.species} />
-    <div className="mname">
-      <PickInput className="species" value={set.species} onChange={setSpecies} list="dl-species" valid={SPECIES_NAMES} placeholder="Choose a Pokémon" />
-      <div className="types">{sp?.types.map(t => <TypeChip key={t} t={t} />)}</div>
-    </div>
+    <PickInput className="species" value={set.species} onChange={setSpecies} list="dl-species" valid={SPECIES_NAMES} placeholder="Choose a Pokémon" />
+    <div className="types">{sp?.types.map(t => <TypeChip key={t} t={t} small />)}</div>
+    {children}
   </div>;
 }
 
-function AbilityItem({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+/** Abilities this Pokémon can have: PokeAPI's list, plus Smogon's Champions data, plus whatever is already set. */
+function useAbilities(set: MonSet) {
+  const info = usePokemon(set.species);
   const sp = getSpecies(set.species);
   const own = sp ? Object.values(sp.abilities as any) as string[] : [];
-  return <div className="row2">
-    <label>Ability
-      <select value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
-        <option value="">(none)</option>
-        {[...new Set([...own, set.ability].filter(Boolean))].map(a => <option key={a}>{a}</option>)}
-        <optgroup label="Other">{ABILITY_NAMES.filter(a => !own.includes(a)).map(a => <option key={'o' + a}>{a}</option>)}</optgroup>
-      </select>
-    </label>
-    <label>Item<PickInput value={set.item} onChange={v => onChange({...set, item: v})} list="dl-items" valid={ITEM_NAMES} placeholder="(none)" /></label>
+  return [...new Set([...(info?.abilities || []), ...own, set.ability].filter(Boolean))];
+}
+
+function AbilityItem({set, onChange, burn}: {set: MonSet; onChange: (s: MonSet) => void; burn?: boolean}) {
+  const abilities = useAbilities(set);
+  return <div className="arow">
+    <select className="sm" title="Ability" value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
+      <option value="">No ability</option>
+      {abilities.map(a => <option key={a}>{a}</option>)}
+    </select>
+    <PickInput className="sm item" value={set.item} onChange={v => onChange({...set, item: v})} list="dl-items" valid={ITEM_NAMES} placeholder="No item" />
+    {burn && <label className="chk" title="Burned: halves physical damage"><input type="checkbox" checked={set.status === 'brn'} onChange={e => onChange({...set, status: e.target.checked ? 'brn' : ''})} />Brn</label>}
   </div>;
 }
+
+function WRI({set}: {set: MonSet}) {
+  const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
+  return <div className="wri">
+    <div><b>Weak</b>{w.weak.map(t => <TypeChip key={t} t={t} small />)}</div>
+    <div><b>Resist</b>{w.resist.map(t => <TypeChip key={t} t={t} small />)}</div>
+    <div><b>Immune</b>{w.immune.map(t => <TypeChip key={t} t={t} small />)}</div>
+  </div>;
+}
+
+const NATURE_SHORT = (n: string) => {
+  const nat = NATURES.find(x => x.name === n);
+  return !nat || nat.plus === nat.minus ? n : `${n} +${STAT_LABEL[nat.plus as StatID]}-${STAT_LABEL[nat.minus as StatID]}`;
+};
 
 // ---------------- Attacker card ----------------
 function MoveRow({move, learnable, onChange}: {move: string; learnable: string[] | null; onChange: (m: string) => void}) {
@@ -83,66 +103,63 @@ function MoveRow({move, learnable, onChange}: {move: string; learnable: string[]
   const info = useMoveInfo(mv ? move : '');
   const uid = React.useId();
   const listId = learnable ? `dl-l${uid.replace(/:/g, '')}` : 'dl-moves-all';
-  return <div className="moverow" title={info?.desc || ''}>
+  const cat = mv?.category || 'Status';
+  return <div className="moverow" title={mv ? `${move}: ${mv.type}, ${cat}, power ${mv.basePower || '-'}, accuracy ${info?.accuracy ?? '-'}\n${info?.desc || ''}` : ''}>
     {learnable && <datalist id={listId}>{learnable.map(n => <option key={n} value={n} />)}</datalist>}
     <PickInput className="move" value={move} onChange={onChange} list={listId} valid={MOVE_NAMES} placeholder="Move" />
     {mv ? <>
       <TypeChip t={mv.type} small />
-      <span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{(mv.category || "Status") === 'Physical' ? 'Phys' : (mv.category || "Status") === 'Special' ? 'Spec' : 'Status'}</span>
-      <span className="num" title="Power">{mv.basePower || '—'}</span>
-      <span className="num" title="Accuracy">{info ? (info.accuracy ?? '—') : '…'}</span>
-      <span className="desc">{info?.desc || ''}</span>
-    </> : <span className="desc muted">{learnable ? `${learnable.length} legal moves` : ''}</span>}
+      <span className={'cat ' + cat.toLowerCase()}>{cat === 'Physical' ? 'P' : cat === 'Special' ? 'S' : '-'}</span>
+      <span className="num" title="Power">{mv.basePower || '-'}</span>
+      <span className="num muted" title="Accuracy">{info ? (info.accuracy ?? '-') : ''}</span>
+    </> : <span />}
   </div>;
 }
 
-export function AttackerCard({set, onChange, idx}: {set: MonSet; onChange: (s: MonSet) => void; idx: number}) {
+export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps}) {
   const sp = getSpecies(set.species);
   const info = usePokemon(set.species);
   const total = STATS.reduce((s, k) => s + set.sp[k], 0);
+  const nat = NATURES.find(n => n.name === set.nature);
   const setSP = (k: StatID, v: number) => {
     const others = total - set.sp[k];
     const val = Math.max(0, Math.min(MAX_SP_STAT, MAX_SP_TOTAL - others, Math.round(v) || 0));
     onChange({...set, sp: {...set.sp, [k]: val}});
   };
-  return <div className={'card atk' + (sp ? '' : ' empty')}>
-    <SpeciesHeader set={set} onChange={onChange} idx={idx} />
+  return <div className={'card atk' + (sp ? '' : ' empty') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}>
+    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
+      {sp && <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
+        {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
+      </select>}
+    </SpeciesHeader>
     {sp && <>
-      <div className="row2">
-        <label>Nature
-          <select value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
-            {NATURES.map(n => <option key={n.name} value={n.name}>{natureLabel(n.name)}</option>)}
-          </select>
-        </label>
-        <label className="chk"><input type="checkbox" checked={set.status === 'brn'} onChange={e => onChange({...set, status: e.target.checked ? 'brn' : ''})} />Burned</label>
-      </div>
-      <AbilityItem set={set} onChange={onChange} />
-      <table className="stats">
-        <thead><tr><th></th>{STATS.map(k => <th key={k}>{STAT_LABEL[k]}</th>)}<th className={total > MAX_SP_TOTAL ? 'bad' : ''}>{total}/{MAX_SP_TOTAL}</th></tr></thead>
-        <tbody>
-          <tr><td>Base</td>{STATS.map(k => <td key={k} className="muted">{sp.baseStats[k]}</td>)}<td></td></tr>
-          <tr><td>SP</td>{STATS.map(k => <td key={k}><input type="number" min={0} max={MAX_SP_STAT} value={set.sp[k]} onChange={e => setSP(k, +e.target.value)} /></td>)}<td></td></tr>
-          <tr><td>Stat</td>{STATS.map(k => {
-            const nat = NATURES.find(n => n.name === set.nature);
+      <AbilityItem set={set} onChange={onChange} burn />
+      <div className="abody">
+        <table className="stats astats">
+          <thead><tr><th></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
+          <tbody>{STATS.map(k => {
             const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
-            return <td key={k} className={'final ' + cls}>{statValue(sp.baseStats[k], k, set.sp[k], set.nature)}</td>;
-          })}<td></td></tr>
-        </tbody>
-      </table>
-      <div className="moves">
-        {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={info?.moves?.length ? info.moves : null}
-          onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves}); }} />)}
+            return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
+              <td><input type="number" min={0} max={MAX_SP_STAT} value={set.sp[k]} onChange={e => setSP(k, +e.target.value)} /></td>
+              <td className={'final ' + cls}>{statValue(sp.baseStats[k], k, set.sp[k], set.nature)}</td></tr>;
+          })}
+          </tbody>
+        </table>
+        <div className="moves">
+          {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={info?.moves?.length ? info.moves : null}
+            onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves}); }} />)}
+        </div>
       </div>
+      <WRI set={set} />
     </>}
   </div>;
 }
 
 // ---------------- Defender card ----------------
-export function DefenderCard({set, onChange, idx}: {set: MonSet; onChange: (s: MonSet) => void; idx: number}) {
+export function DefenderCard({set, onChange, idx, drag}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps}) {
   const sp = getSpecies(set.species);
-  const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
-  return <div className={'card def' + (sp ? '' : ' empty')}>
-    <SpeciesHeader set={set} onChange={onChange} idx={idx} />
+  return <div className={'card def' + (sp ? '' : ' empty') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}>
+    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag} />
     {sp && <>
       <AbilityItem set={set} onChange={onChange} />
       <table className="stats dstats">
@@ -154,11 +171,7 @@ export function DefenderCard({set, onChange, idx}: {set: MonSet; onChange: (s: M
             : SPREADS.map(s => <td key={s.label} className="final">{statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')}</td>)}
         </tr>)}</tbody>
       </table>
-      <div className="wri">
-        <div><b>Weak</b>{w.weak.map(t => <TypeChip key={t} t={t} small />)}</div>
-        <div><b>Resist</b>{w.resist.map(t => <TypeChip key={t} t={t} small />)}</div>
-        <div><b>Immune</b>{w.immune.map(t => <TypeChip key={t} t={t} small />)}</div>
-      </div>
+      <WRI set={set} />
     </>}
   </div>;
 }
