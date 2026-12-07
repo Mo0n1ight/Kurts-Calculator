@@ -190,3 +190,49 @@ export function koText(k: CaseResult['ko']) {
   const name = k.n === 1 ? 'OHKO' : `${k.n}HKO`;
   return k.p >= 1 ? `guaranteed ${name}` : `${(k.p * 100).toFixed(1)}% chance to ${name}`;
 }
+
+// ---------- Per-defender bulk profiles ----------
+export interface Bulk { hpSP: number; sp: number; plus: boolean; label: string; hp: number; def: number; spd: number }
+/** The 8 HP x Def/SpD investment combos for a defender, ordered frail to bulky. */
+export function bulkProfiles(defSet: MonSet): Bulk[] {
+  const s = getSpecies(defSet.species);
+  if (!s) return [];
+  const out: Bulk[] = [];
+  for (const hpSP of [0, 32]) for (const sp of SPREADS) {
+    out.push({hpSP, sp: sp.sp, plus: sp.plus, label: `${hpSP}/${sp.label}`,
+      hp: statValue(s.baseStats.hp, 'hp', hpSP, ''),
+      def: statValue(s.baseStats.def, 'def', sp.sp, sp.plus ? 'Bold' : 'Hardy'),
+      spd: statValue(s.baseStats.spd, 'spd', sp.sp, sp.plus ? 'Calm' : 'Hardy')});
+  }
+  const score = (b: Bulk) => b.hp * b.def / (s.baseStats.def + 52) + b.hp * b.spd / (s.baseStats.spd + 52);
+  return out.sort((a, b) => score(a) - score(b) || a.hpSP - b.hpSP);
+}
+
+export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number }
+export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean }
+
+export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: string, field: FieldState, bulks: Bulk[]): MoveVsDef | null {
+  if (!atkSet.species || !defSet.species || !moveName) return null;
+  const mv = getMove(moveName);
+  if (!mv || (mv.category || 'Status') === 'Status') return null;
+  try {
+    const attacker = makePokemon(atkSet);
+    if (field.atkBoost) { attacker.boosts.atk = field.atkBoost; attacker.boosts.spa = field.atkBoost; }
+    const move = new Move(gen, moveName, {isCrit: field.crit});
+    const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
+    const f = toField(field);
+    let desc = '';
+    const hits = bulks.map((b, i) => {
+      const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
+      const defender = makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
+      const r = calculate(gen, attacker, defender, move, f);
+      if (i === bulks.length - 1) desc = r.desc();
+      const rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
+      const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
+      return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko: koInfo(rolls, eff),
+        minPct: rolls[0] / eff * 100, maxPct: rolls[rolls.length - 1] / eff * 100, statValue: defender.stats[stat]};
+    });
+    const immune = hits.every(h => h.max <= 0);
+    return {stat, hits, desc, immune, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
+  } catch { return null; }
+}

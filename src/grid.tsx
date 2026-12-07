@@ -1,12 +1,15 @@
-import React, {useMemo} from 'react';
-import {MonSet, FieldState, calcCell, CellResult, getMove, getSpecies, SPREADS, koText} from './engine';
+import React, {useEffect, useMemo, useState} from 'react';
+import type {StatID} from '@smogon/calc/dist/data/interface';
+import {MonSet, FieldState, getMove, getSpecies, bulkProfiles, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
+  STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip} from './components';
+import {usePokemon} from './pokeapi';
 
-export type CellStyle = 'bar' | 'split' | 'hits';
+export const TOP_N = 20;
 
-// Smooth heat scale on fraction of HP (0 → 1.6+).
-const STOPS: [number, number[]][] = [[0, [232, 240, 226]], [.2, [205, 232, 140]], [.34, [250, 226, 90]], [.5, [250, 165, 60]],
-  [.75, [236, 85, 60]], [1, [190, 30, 45]], [1.6, [120, 30, 140]]];
+// Smooth heat scale on % of HP (0 → 160+).
+const STOPS: [number, number[]][] = [[0, [236, 243, 231]], [20, [205, 232, 140]], [34, [250, 226, 90]], [50, [250, 165, 60]],
+  [75, [236, 85, 60]], [100, [190, 30, 45]], [160, [110, 25, 135]]];
 export function heat(f: number) {
   if (f <= 0) return `rgb(${STOPS[0][1]})`;
   for (let i = 1; i < STOPS.length; i++) if (f <= STOPS[i][0]) {
@@ -15,84 +18,122 @@ export function heat(f: number) {
   }
   return `rgb(${STOPS[STOPS.length - 1][1]})`;
 }
-const ink = (f: number) => (f >= .9 ? '#fff' : '#111');
-export const HEAT_GRADIENT = `linear-gradient(90deg,${[0, .2, .34, .5, .75, 1, 1.6].map(heat).join(',')})`;
-const HIT_COLORS: [string, string][] = [['1 hit', '#7a1fa2'], ['2 hits', '#d93a32'], ['3 hits', '#f08c2c'], ['4-5 hits', '#f2cf3a'], ['6+ hits', '#a9d08e']];
-const hitColor = (n: number) => n <= 1 ? HIT_COLORS[0][1] : n === 2 ? HIT_COLORS[1][1] : n === 3 ? HIT_COLORS[2][1] : n <= 5 ? HIT_COLORS[3][1] : HIT_COLORS[4][1];
+const ink = (f: number) => (f >= 88 ? '#fff' : '#111');
+export const HEAT_GRADIENT = `linear-gradient(90deg,${STOPS.map(s => heat(s[0])).join(',')})`;
 
-const pct = (d: number, hp: number) => Math.round(d / hp * 1000) / 10;
+const plusNature = (k: StatID) => NATURES.find(n => n.plus === k && n.minus !== k)!.name;
+const r1 = (x: number) => Math.round(x);
 
-function tooltip(c: CellResult, spreadLabel: string) {
-  const f = c.frail, b = c.bulky;
-  const hz = f.hazard || b.hazard ? `\nHazards on switch-in: ${f.hazard} / ${b.hazard} HP` : '';
-  return `${c.desc}\n\nVs ${spreadLabel} SP ${c.stat === 'def' ? 'Def' : 'SpD'} (stat ${c.statValue})\nDamage per hit: ${f.min}-${f.max} HP${hz}\n` +
-    `0 HP SP (${f.hp} HP): ${pct(f.min, f.hp)}-${pct(f.max, f.hp)}%, ${koText(f.ko)}\n` +
-    `32 HP SP (${b.hp} HP): ${pct(b.min, b.hp)}-${pct(b.max, b.hp)}%, ${koText(b.ko)}`;
-}
-
-function Cell({c, spread, style}: {c: CellResult | null; spread: string; style: CellStyle}) {
-  if (!c) return <td className="c none" />;
-  if (c.frail.max <= 0) return <td className="c none" title={c.desc}>immune</td>;
-  const t = tooltip(c, spread);
-  const f = c.frail, b = c.bulky;
-  if (style === 'split') {
-    return <td className="c split" title={t}>{[f, b].map((x, i) => {
-      const lo = x.min / (x.hp - x.hazard), hi = x.max / (x.hp - x.hazard), m = (lo + hi) / 2;
-      return <div key={i} style={{background: heat(m), color: ink(m)}}>{Math.round(lo * 100)}-{Math.round(hi * 100)}%</div>;
-    })}</td>;
-  }
-  if (style === 'hits') {
-    const k = b.ko!;
-    return <td className="c" style={{background: hitColor(k.n), color: k.n <= 2 ? '#fff' : '#111'}} title={t}>
-      <span className="big">{k.n > 12 ? '12+' : k.n}</span><small>{k.p >= 1 ? 'always' : Math.round(k.p * 100) + '%'}</small></td>;
-  }
-  const lo = Math.min(1, b.min / (b.hp - b.hazard)), hi = Math.min(1, f.max / (f.hp - f.hazard)), mid = (lo + hi) / 2;
-  return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={t}>
-    <div className="dmg">{f.min}-{f.max}</div>
-    <div className="bar"><i style={{width: lo * 100 + '%', background: 'rgba(0,0,0,.55)'}} />
-      <i style={{left: lo * 100 + '%', width: (hi - lo) * 100 + '%', background: 'rgba(0,0,0,.25)'}} />
-      <u style={{left: '33.3%'}} /><u style={{left: '50%'}} /></div>
+function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
+  const mid = (h.minPct + h.maxPct) / 2;
+  const k = h.ko!;
+  const n = k.n;
+  const tip = `${label} (${h.hp} HP, ${h.statValue} ${stat})\nDamage ${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%` +
+    (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
+  return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
+    <div className="ko"><b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}</div>
+    <div className="pr">{r1(h.minPct)}-{r1(h.maxPct)}%</div>
   </td>;
 }
 
-export function Legend({style}: {style: CellStyle}) {
-  if (style === 'hits') return <div className="legend">Hits to KO vs 32 HP SP: {HIT_COLORS.map(([l, c]) =>
-    <span key={l}><i className="sw" style={{background: c}} />{l}</span>)}<span className="muted">Small text is the chance to KO in that many hits.</span></div>;
-  return <div className="legend"><span className="grad" style={{background: HEAT_GRADIENT}} /><span>0% to 100%+ of HP</span>
-    {style === 'bar' && <span className="muted">Text is damage in HP points. Dark bar is guaranteed vs 32 HP SP, light bar reaches the high roll vs 0 HP SP. Ticks at 1/3 and 1/2 HP.</span>}
-    {style === 'split' && <span className="muted">Top half is 0 HP SP, bottom half is 32 HP SP.</span>}
-    <span className="muted">Hover any cell for the full breakdown.</span></div>;
+function MiniSprite({species}: {species: string}) {
+  const info = usePokemon(species);
+  return <span className="msprite">{info?.sprite ? <img src={info.sprite} alt="" /> : species[0]}</span>;
 }
 
-export function MatchupGrid({attackers, defenders, field, style}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState; style: CellStyle}) {
+function DefenderHeader({d}: {d: MonSet}) {
+  const s = getSpecies(d.species)!;
+  const w = weaknessLists(d);
+  return <div className="dhead">
+    <div className="dtitle"><MiniSprite species={d.species} /><div><div className="dname">{d.species}</div>
+      <div className="types">{s.types.map(t => <TypeChip key={t} t={t} small />)}</div>
+      <div className="muted small">{d.ability}{d.item ? ` @ ${d.item}` : ''}</div></div></div>
+    <table className="stats ranges">
+      <thead><tr><th></th><th>Base</th>{SPREADS.map(sp => <th key={sp.label}>{sp.label}</th>)}</tr></thead>
+      <tbody>{STATS.map(k => <tr key={k} className={['hp', 'def', 'spd', 'spe'].includes(k) ? 'key' : ''}><td>{STAT_LABEL[k]}</td><td className="muted">{s.baseStats[k]}</td>
+        {SPREADS.map(sp => <td key={sp.label} className="final">{k === 'hp' ? (sp.plus ? '' : statValue(s.baseStats.hp, 'hp', sp.sp, '')) : statValue(s.baseStats[k], k, sp.sp, sp.plus ? plusNature(k) : 'Hardy')}</td>)}</tr>)}</tbody>
+    </table>
+    <div className="wri v">
+      <div><b>Weak</b>{w.weak.map(t => <TypeChip key={t} t={t} small />)}</div>
+      <div><b>Resist</b>{w.resist.map(t => <TypeChip key={t} t={t} small />)}</div>
+      <div><b>Immune</b>{w.immune.map(t => <TypeChip key={t} t={t} small />)}</div>
+    </div>
+  </div>;
+}
+
+function SpeedTag({a, d}: {a: MonSet; d: MonSet}) {
+  const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
+  const spe = statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature);
+  const lo = statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), hi = statValue(ds.baseStats.spe, 'spe', 32, 'Timid');
+  const cls = spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie';
+  const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
+  return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.`}>{spe}</span>;
+}
+
+export function DefenderView({attackers, defenders, field}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState}) {
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
-  const rows = useMemo(() => {
-    const out: {a: MonSet; ai: number; move: string; cells: (CellResult | null)[][]}[] = [];
-    attackers.forEach((a, ai) => {
-      if (!getSpecies(a.species)) return;
-      a.moves.forEach(m => {
-        if (!m || (getMove(m)?.category || 'Status') === 'Status') return;
-        out.push({a, ai, move: m, cells: defs.map(({d}) => SPREADS.map((_, si) => calcCell(a, d, m, field, si)))});
-      });
-    });
-    return out;
-  }, [attackers, defenders, field]);
-  if (!rows.length || !defs.length) return <div className="emptygrid">Add attackers with moves and at least one defender to fill the grid.</div>;
-  let lastAi = -1;
-  return <div className="scroll gridwrap"><table className="grid">
-    <thead>
-      <tr><th className="corner" rowSpan={2}>Attacker / move</th>{defs.map(({d, i}) => <th key={i} colSpan={4} className="dn">
-        <span className="dslot">{i + 1}</span>{d.species}<div>{getSpecies(d.species)!.types.map(t => <TypeChip key={t} t={t} small />)}</div></th>)}</tr>
-      <tr>{defs.map(({i}) => SPREADS.map(s => <th key={i + s.label} className="sp">{s.label}</th>))}</tr>
-    </thead>
-    <tbody>{rows.map((r, ri) => {
-      const first = r.ai !== lastAi; lastAi = r.ai;
-      const mv = getMove(r.move)!;
-      return <tr key={ri} className={first ? 'first' : ''}>
-        <td className="lab"><span className="who">{first ? r.a.species : ''}</span><span className="mvn">{r.move}</span>
-          <TypeChip t={mv.type} small /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{(mv.category || "Status") === 'Physical' ? 'P' : (mv.category || "Status") === 'Special' ? 'S' : '–'}</span></td>
-        {r.cells.map((cs, di) => cs.map((c, si) => <Cell key={di + '-' + si} c={c} spread={SPREADS[si].label} style={style} />))}
-      </tr>;
-    })}</tbody>
-  </table></div>;
+  const [sel, setSel] = useState(0);
+  useEffect(() => { if (sel >= defs.length) setSel(0); }, [defs.length]);
+  const cur = defs[Math.min(sel, defs.length - 1)];
+  const bulks = useMemo(() => (cur ? bulkProfiles(cur.d) : []), [cur?.d.species]);
+  const {rows, skipped} = useMemo(() => {
+    if (!cur) return {rows: [], skipped: 0};
+    const all: {a: MonSet; move: string; r: MoveVsDef}[] = [];
+    let skipped = 0;
+    for (const a of attackers) {
+      if (!getSpecies(a.species)) continue;
+      for (const m of a.moves) {
+        if (!m) continue;
+        const r = calcMoveVsDefender(a, cur.d, m, field, bulks);
+        if (!r || r.immune) { skipped++; continue; }
+        all.push({a, move: m, r});
+      }
+    }
+    all.sort((x, y) => y.r.avgPct - x.r.avgPct);
+    return {rows: all.slice(0, TOP_N), skipped: skipped + Math.max(0, all.length - TOP_N)};
+  }, [attackers, cur?.d, field, bulks]);
+
+  if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
+  return <div className="dview">
+    <div className="dtabs" role="tablist" onKeyDown={e => {
+      if (e.key === 'ArrowRight') setSel(s => (s + 1) % defs.length);
+      if (e.key === 'ArrowLeft') setSel(s => (s - 1 + defs.length) % defs.length);
+    }}>
+      {defs.map(({d, i}, k) => <button key={i} role="tab" aria-selected={k === sel} className={k === sel ? 'on' : ''} onClick={() => setSel(k)}>
+        <MiniSprite species={d.species} />{d.species}</button>)}
+    </div>
+    <div className="dbody">
+      <DefenderHeader d={cur.d} />
+      <div className="scroll">
+        {rows.length ? <table className="grid">
+          <thead>
+            <tr><th className="corner" rowSpan={3}>Top {rows.length} moves, strongest first</th>
+              <th className="colgrp" colSpan={bulks.length}>Frail → Bulky <span className="muted">(HP SP / Def·SpD SP, + is a boosting nature)</span></th></tr>
+            <tr>{bulks.map(b => <th key={b.label} className="sp">{b.label}</th>)}</tr>
+            <tr>{bulks.map(b => <th key={b.label} className="sv">{b.hp} HP<br />{b.def} / {b.spd}</th>)}</tr>
+          </thead>
+          <tbody>{rows.map(({a, move, r}, ri) => {
+            const mv = getMove(move)!;
+            return <tr key={ri}>
+              <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
+                <span className="who">{a.species}</span><span className="mvn">{move}</span>
+                <TypeChip t={mv.type} small /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
+                <SpeedTag a={a} d={cur.d} /></td>
+              {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
+            </tr>;
+          })}</tbody>
+        </table> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
+        {skipped > 0 && <div className="muted small skipped">{skipped} other moves not shown (weaker, status, or no effect).</div>}
+      </div>
+    </div>
+  </div>;
+}
+
+export function Legend() {
+  return <div className="legend">
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span>Color: damage as % of HP, 0% to 100%+</span>
+    <span className="muted">Big number: hits to KO (a small % means only that chance). Small line: % of HP per hit.</span>
+    <span className="muted">Speed badge: green outspeeds every spread, red is slower than every spread.</span>
+    <span className="muted">Hover a cell or move for the full calc.</span>
+  </div>;
 }

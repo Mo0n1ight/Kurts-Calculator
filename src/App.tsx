@@ -1,10 +1,10 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {MonSet, FieldState, defaultField, emptySet, emptySP} from './engine';
 import {AttackerCard, DefenderCard, Datalists, TypeSummary} from './components';
-import {MatchupGrid, Legend, CellStyle} from './grid';
+import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 
-interface State { teamA: MonSet[]; teamB: MonSet[]; attackingA: boolean; field: FieldState; cellStyle: CellStyle }
+interface State { teamA: MonSet[]; teamB: MonSet[]; attackingA: boolean; field: FieldState }
 const STORE = 'champcalc-state-v1';
 const blankTeam = () => Array.from({length: 10}, emptySet);
 const initial = (): State => {
@@ -12,7 +12,7 @@ const initial = (): State => {
     const s = JSON.parse(localStorage.getItem(STORE) || '');
     if (s?.teamA?.length === 10) return {...s, field: {...defaultField(), ...s.field}};
   } catch { /* first run */ }
-  return {teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true, field: defaultField(), cellStyle: 'bar'};
+  return {teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true, field: defaultField()};
 };
 
 function Toggle({on, set, children}: {on: boolean; set: (v: boolean) => void; children: React.ReactNode}) {
@@ -78,10 +78,6 @@ export default function App() {
       <div className="brand">Champions 10v10 Calc</div>
       <label className="fmt">Format<select value="champions" disabled><option value="champions">Pokémon Champions (Lv 50, SP)</option></select></label>
       <button className="flip" onClick={() => setS(p => ({...p, attackingA: !p.attackingA}))}>⇄ Flip teams</button>
-      <label className="fmt">Cell style
-        <select value={s.cellStyle} onChange={e => setS(p => ({...p, cellStyle: e.target.value as CellStyle}))}>
-          <option value="bar">A. Damage + range bar</option><option value="split">B. Frail / bulky split</option><option value="hits">C. Hits to KO</option>
-        </select></label>
       <div className="spacer" />
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
@@ -103,9 +99,9 @@ export default function App() {
     </main>
 
     <section className="panel wide">
-      <h2>Matchups <span className="muted small">Each move vs each defender's Def or SpD: 0 SP, 0 SP +nature, 32 SP, 32 SP +nature</span></h2>
-      <Legend style={s.cellStyle} />
-      <MatchupGrid attackers={attackers} defenders={defenders} field={s.field} style={s.cellStyle} />
+      <h2>Matchups by defender <span className="muted small">Top 20 moves from the whole attacking team, against 8 bulk spreads from frail to bulky</span></h2>
+      <Legend />
+      <DefenderView attackers={attackers} defenders={defenders} field={s.field} />
     </section>
 
     <section className="panel wide">
