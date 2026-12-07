@@ -31,8 +31,8 @@ function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
   const tip = `${label} (${h.hp} HP, ${h.statValue} ${stat})\nDamage ${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%` +
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
   return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
-    <div className="ko"><b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}</div>
-    <div className="pr">{r1(h.minPct)}-{r1(h.maxPct)}%</div>
+    <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
+    <span className="pr">{r1(h.minPct)}-{r1(h.maxPct)}</span>
   </td>;
 }
 
@@ -70,11 +70,11 @@ function SpeedTag({a, d}: {a: MonSet; d: MonSet}) {
   return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.`}>{spe}</span>;
 }
 
-export function DefenderView({attackers, defenders, field}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState}) {
+export function DefenderView({attackers, defenders, field, sel, setSel, extra}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
+  sel: number; setSel: (i: number) => void; extra?: React.ReactNode}) {
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
-  const [sel, setSel] = useState(0);
-  useEffect(() => { if (sel >= defs.length) setSel(0); }, [defs.length]);
-  const cur = defs[Math.min(sel, defs.length - 1)];
+  const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
+  const cur = defs[k0];
   const bulks = useMemo(() => (cur ? bulkProfiles(cur.d) : []), [cur?.d.species]);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
@@ -94,46 +94,41 @@ export function DefenderView({attackers, defenders, field}: {attackers: MonSet[]
   }, [attackers, cur?.d, field, bulks]);
 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
+  const ds = getSpecies(cur.d.species)!;
+  const spe = [statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), statValue(ds.baseStats.spe, 'spe', 32, 'Timid')];
   return <div className="dview">
     <div className="dtabs" role="tablist" onKeyDown={e => {
-      if (e.key === 'ArrowRight') setSel(s => (s + 1) % defs.length);
-      if (e.key === 'ArrowLeft') setSel(s => (s - 1 + defs.length) % defs.length);
+      if (e.key === 'ArrowRight') setSel(defs[(k0 + 1) % defs.length].i);
+      if (e.key === 'ArrowLeft') setSel(defs[(k0 - 1 + defs.length) % defs.length].i);
     }}>
-      {defs.map(({d, i}, k) => <button key={i} role="tab" aria-selected={k === sel} className={k === sel ? 'on' : ''} onClick={() => setSel(k)}>
-        <MiniSprite species={d.species} />{d.species}</button>)}
+      {defs.map(({d, i}) => <button key={i} role="tab" aria-selected={i === cur.i} className={i === cur.i ? 'on' : ''} onClick={() => setSel(i)} title={d.species}>
+        <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
     </div>
-    <div className="dbody">
-      <DefenderHeader d={cur.d} />
-      <div className="scroll">
-        {rows.length ? <table className="grid">
-          <thead>
-            <tr><th className="corner" rowSpan={3}>Top {rows.length} moves, strongest first</th>
-              <th className="colgrp" colSpan={bulks.length}>Frail → Bulky <span className="muted">(HP SP / Def·SpD SP, + is a boosting nature)</span></th></tr>
-            <tr>{bulks.map(b => <th key={b.label} className="sp">{b.label}</th>)}</tr>
-            <tr>{bulks.map(b => <th key={b.label} className="sv">{b.hp} HP<br />{b.def} / {b.spd}</th>)}</tr>
-          </thead>
-          <tbody>{rows.map(({a, move, r}, ri) => {
-            const mv = getMove(move)!;
-            return <tr key={ri}>
-              <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
-                <span className="who">{a.species}</span><span className="mvn">{move}</span>
-                <TypeChip t={mv.type} small /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
-                <SpeedTag a={a} d={cur.d} /></td>
-              {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
-            </tr>;
-          })}</tbody>
-        </table> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
-        {skipped > 0 && <div className="muted small skipped">{skipped} other moves not shown (weaker, status, or no effect).</div>}
-      </div>
-    </div>
+    <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
+      <span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
+      <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span>
+      {skipped > 0 && <span className="muted" title="Weaker moves beyond the top 20, status moves, and moves it is immune to">+{skipped} hidden</span>}{extra}</div>
+    {rows.length ? <table className="grid">
+      <thead>
+        <tr><th className="corner">Top {rows.length} moves <span className="muted">· columns frail → bulky (HP SP / Def·SpD SP)</span></th>
+          {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${b.def} Def, ${b.spd} SpD`}>{b.label}<div>{b.hp} · {b.def}/{b.spd}</div></th>)}</tr>
+      </thead>
+      <tbody>{rows.map(({a, move, r}, ri) => {
+        const mv = getMove(move)!;
+        return <tr key={ri}>
+          <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
+            <span className="who">{a.species}</span><span className="mvn">{move}</span>
+            <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
+            <SpeedTag a={a} d={cur.d} /></td>
+          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
+        </tr>;
+      })}</tbody>
+    </table> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
   </div>;
 }
 
 export function Legend() {
-  return <div className="legend">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span>Color: damage as % of HP, 0% to 100%+</span>
-    <span className="muted">Big number: hits to KO (a small % means only that chance). Small line: % of HP per hit.</span>
-    <span className="muted">Speed badge: green outspeeds every spread, red is slower than every spread.</span>
-    <span className="muted">Hover a cell or move for the full calc.</span>
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small number: % of HP per hit. Speed badge: green outspeeds every spread, red is slower than every spread, amber depends. Hover any cell for the full calc.">
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">% of HP · <b>hits to KO</b> · small = % per hit · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
   </div>;
 }

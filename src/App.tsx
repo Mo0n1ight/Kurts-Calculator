@@ -36,23 +36,21 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
   return <div className="field">
     <h3>Field</h3>
     <Seg value={f.gameType} options={[['Singles', 'Singles'], ['Doubles', 'Doubles']]} set={v => u({gameType: v})} />
-    <div className="flabel">Weather</div>
-    <Seg value={f.weather} options={[['', 'None'], ['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sand'], ['Snow', 'Snow']]} set={v => u({weather: v})} />
-    <div className="flabel">Terrain</div>
-    <Seg value={f.terrain} options={[['', 'None'], ['Electric', 'Elec'], ['Grassy', 'Grass'], ['Psychic', 'Psy'], ['Misty', 'Misty']]} set={v => u({terrain: v})} />
-    <div className="flabel">Whole field</div>
-    <div className="togs"><Toggle on={f.gravity} set={v => u({gravity: v})}>Gravity</Toggle><Toggle on={f.magicRoom} set={v => u({magicRoom: v})}>Magic Room</Toggle>
-      <Toggle on={f.wonderRoom} set={v => u({wonderRoom: v})}>Wonder Room</Toggle></div>
-    <div className="flabel">Attacking side</div>
-    <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Critical hit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle></div>
-    <label className="boost">Atk / SpA stage
-      <select value={f.atkBoost} onChange={e => u({atkBoost: +e.target.value})}>{[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n > 0 ? '+' + n : n}</option>)}</select></label>
-    <div className="flabel">Defending side</div>
-    <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Screen</Toggle>
+    <label className="fsel">Weather<select value={f.weather} onChange={e => u({weather: e.target.value as any})}>
+      {[['', 'None'], ['Sun', 'Sun'], ['Rain', 'Rain'], ['Sand', 'Sand'], ['Snow', 'Snow']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+    <label className="fsel">Terrain<select value={f.terrain} onChange={e => u({terrain: e.target.value as any})}>
+      {[['', 'None'], ['Electric', 'Electric'], ['Grassy', 'Grassy'], ['Psychic', 'Psychic'], ['Misty', 'Misty']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+    <div className="flabel">Field</div>
+    <div className="togs"><Toggle on={f.gravity} set={v => u({gravity: v})}>Gravity</Toggle><Toggle on={f.magicRoom} set={v => u({magicRoom: v})}>Magic Rm</Toggle>
+      <Toggle on={f.wonderRoom} set={v => u({wonderRoom: v})}>Wonder Rm</Toggle></div>
+    <div className="flabel">Attacker</div>
+    <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Crit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle></div>
+    <label className="fsel">Atk/SpA stage<select value={f.atkBoost} onChange={e => u({atkBoost: +e.target.value})}>{[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n > 0 ? '+' + n : n}</option>)}</select></label>
+    <div className="flabel">Defender</div>
+    <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Scr</Toggle>
       <Toggle on={f.auroraVeil} set={v => u({auroraVeil: v})}>Aurora Veil</Toggle><Toggle on={f.friendGuard} set={v => u({friendGuard: v})}>Friend Guard</Toggle>
       <Toggle on={f.stealthRock} set={v => u({stealthRock: v})}>Stealth Rock</Toggle></div>
-    <div className="flabel">Spikes</div>
-    <Seg value={f.spikes} options={[[0, '0'], [1, '1'], [2, '2'], [3, '3']]} set={v => u({spikes: v})} />
+    <label className="fsel">Spikes<select value={f.spikes} onChange={e => u({spikes: +e.target.value})}>{[0, 1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
     <button className="reset" onClick={() => set(defaultField())}>Reset field</button>
   </div>;
 }
@@ -65,6 +63,9 @@ export default function App() {
   const attackers = s.attackingA ? s.teamA : s.teamB;
   const defenders = s.attackingA ? s.teamB : s.teamA;
   const [drag, setDrag] = useState<{team: 'A' | 'B'; from: number; over: number} | null>(null);
+  const [view, setView] = useState<{A: 'top' | 'bench'; B: 'top' | 'bench'}>({A: 'top', B: 'top'});
+  const [selDef, setSelDef] = useState(0);
+  const [pool, setPool] = useState<'all' | 'top'>('all');
   const moveMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
     if (from === to) return p;
     const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]];
@@ -88,7 +89,13 @@ export default function App() {
     over: drag?.team === team && drag.over === i && drag.from !== i,
     dragging: drag?.team === team && drag.from === i,
   });
-  const withDivider = (cards: React.ReactNode[]) => cards.flatMap((c, i) => i === 6 ? [<div key="div" className="divider"><span>Bench: 4 more below</span></div>, c] : [c]);
+  const range = (team: 'A' | 'B') => (view[team] === 'top' ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9]);
+  const BenchTabs = ({team}: {team: 'A' | 'B'}) => <div className="seg small benchtabs">
+    {(['top', 'bench'] as const).map(v => <button key={v} className={view[team] === v ? 'on' : ''} onClick={() => setView(p => ({...p, [team]: v}))}
+      onDragOver={e => { if (drag?.team === team) { e.preventDefault(); if (view[team] !== v) setView(p => ({...p, [team]: v})); } }}
+      onDrop={e => { e.preventDefault(); if (drag?.team === team) moveMon(team, drag.from, v === 'top' ? 5 : 9); setDrag(null); }}
+      title="Drag a card's number onto this to move it here">{v === 'top' ? 'Top 6' : 'Bench 4'}</button>)}
+  </div>;
   const setTeam = (isA: boolean, i: number, m: MonSet) => setS(p => {
     const k = isA ? 'teamA' : 'teamB'; const t = [...p[k]]; t[i] = m; return {...p, [k]: t};
   });
@@ -106,6 +113,8 @@ export default function App() {
     } catch { /* bad file */ }
   };
 
+  const atkTeam: 'A' | 'B' = atkIsA ? 'A' : 'B', defTeam: 'A' | 'B' = atkIsA ? 'B' : 'A';
+  const pooled = pool === 'all' ? attackers : attackers.slice(0, 6);
   return <div className="app">
     <Datalists />
     <header className="top">
@@ -120,28 +129,26 @@ export default function App() {
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true}))}>Clear</button>
     </header>
 
-    <main className="top3">
-      <section className="panel">
-        <h2>Attackers <span className="tag">Team {atkIsA ? 'A' : 'B'}</span></h2>
-        <div className="cards acards">{withDivider(attackers.map((m, i) => <AttackerCard key={(atkIsA ? 'A' : 'B') + i} idx={i} set={m} onChange={v => setTeam(atkIsA, i, v)} drag={dragProps(atkIsA ? 'A' : 'B', i)} />))}</div>
-      </section>
-      <FieldPanel f={s.field} set={f => setS(p => ({...p, field: f}))} />
-      <section className="panel">
-        <h2>Defenders <span className="tag">Team {atkIsA ? 'B' : 'A'}</span></h2>
-        <div className="cards dcards">{withDivider(defenders.map((m, i) => <DefenderCard key={(atkIsA ? 'B' : 'A') + i} idx={i} set={m} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(atkIsA ? 'B' : 'A', i)} />))}</div>
-      </section>
-    </main>
-
-    <section className="panel wide">
-      <h2>Matchups by defender <span className="muted small">Top 20 moves from the whole attacking team, against 8 bulk spreads from frail to bulky</span></h2>
-      <Legend />
-      <DefenderView attackers={attackers} defenders={defenders} field={s.field} />
+    <section className="panel team atk">
+      <h2>Attackers <span className="tag">Team {atkTeam}</span><BenchTabs team={atkTeam} /></h2>
+      <div className="cards">{range(atkTeam).map(i => <AttackerCard key={atkTeam + i} idx={i} set={attackers[i]} onChange={v => setTeam(atkIsA, i, v)} drag={dragProps(atkTeam, i)} />)}</div>
+    </section>
+    <FieldPanel f={s.field} set={f => setS(p => ({...p, field: f}))} />
+    <section className="panel team def">
+      <h2>Defenders <span className="tag">Team {defTeam}</span><span className="muted small">Click a card to see its matchups</span><BenchTabs team={defTeam} /></h2>
+      <div className="cards">{range(defTeam).map(i => <DefenderCard key={defTeam + i} idx={i} set={defenders[i]} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(defTeam, i)}
+        selected={i === selDef} onSelect={() => setSelDef(i)} />)}</div>
     </section>
 
-    <section className="panel wide">
-      <h2>Attacking team type summary <span className="tag">Team {atkIsA ? 'A' : 'B'}</span></h2>
-      <TypeSummary team={attackers} />
+    <section className="panel matchups">
+      <DefenderView attackers={pooled} defenders={defenders} field={s.field} sel={selDef} setSel={setSelDef}
+        extra={<div className="pool"><span className="muted">Moves from</span><div className="seg small">
+          <button className={pool === 'all' ? 'on' : ''} onClick={() => setPool('all')}>All 10</button>
+          <button className={pool === 'top' ? 'on' : ''} onClick={() => setPool('top')}>Top 6</button></div><Legend /></div>} />
     </section>
-    <footer>Kurt's Calculator. Damage math: Smogon damage calc (Champions mode). Sprites, accuracy and descriptions: PokeAPI.</footer>
+    <section className="panel tpanel">
+      <h2>Team {atkTeam} types <span className="muted small">attacking team, {pool === 'all' ? 'all 10' : 'top 6'}</span></h2>
+      <TypeSummary team={pooled} />
+    </section>
   </div>;
 }
