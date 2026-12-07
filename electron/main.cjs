@@ -1,7 +1,7 @@
 const {app, BrowserWindow, shell, Menu} = require('electron');
 const path = require('path');
 function create() {
-  const win = new BrowserWindow({width: 1680, height: 1000, backgroundColor: '#f4f6f9', title: 'Champions 10v10 Calc',
+  const win = new BrowserWindow({width: 1680, height: 1000, backgroundColor: '#f3ebdd', title: "Kurt's Calculator", icon: path.join(__dirname, '..', 'dist', 'slowking.png'),
     webPreferences: {contextIsolation: true}});
   Menu.setApplicationMenu(null);
   win.webContents.setWindowOpenHandler(({url}) => { shell.openExternal(url); return {action: 'deny'}; });

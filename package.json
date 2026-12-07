@@ -1,5 +1,5 @@
 {
-  "name": "champions-10v10-calc",
+  "name": "kurts-calculator",
   "version": "0.1.0",
   "description": "10 vs 10 Pokemon Champions damage calculator",
   "main": "electron/main.cjs",
@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "app": "electron .",
-    "package": "npm run build && electron-packager . Champions10v10Calc --platform=win32 --arch=x64 --out=release --overwrite --prune=false --ignore=\"^/(src|release|node_modules|index.html|vite.config.ts|tsconfig.json)\""
+    "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --ignore=\"^/(src|release|node_modules|index.html|vite.config.ts|tsconfig.json)\""
   },
   "keywords": [],
   "author": "",
@@ -25,5 +25,6 @@
     "electron-packager": "^17.1.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
-  }
+  },
+  "productName": "Kurt's Calculator"
 }

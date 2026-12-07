@@ -1,4 +1,6 @@
-# Champions 10v10 Calc
+# Kurt's Calculator
+
+Themed after Kurt, the Apricorn ball maker from Azalea Town, with Slowking as the mascot.
 
 A desktop damage calculator for Pokémon Champions: 10 attackers vs 10 defenders.
 

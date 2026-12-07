@@ -4,6 +4,15 @@ import {AttackerCard, DefenderCard, Datalists, TypeSummary} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 
+const APRICORNS = ['#c8402e', '#e2a21b', '#3f7bc4', '#4e9a46', '#e07aa0', '#2b2b2b', '#f2efe6'];
+function Brand() {
+  return <div className="brand">
+    <span className="mascot"><img src="./slowking.png" alt="Slowking" /></span>
+    <div><div className="bname">Kurt's Calculator</div>
+      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · 10v10 Champions</span></div></div>
+  </div>;
+}
+
 interface State { teamA: MonSet[]; teamB: MonSet[]; attackingA: boolean; field: FieldState }
 const STORE = 'champcalc-state-v1';
 const blankTeam = () => Array.from({length: 10}, emptySet);
@@ -62,7 +71,7 @@ export default function App() {
 
   const exportTeams = () => {
     const blob = new Blob([JSON.stringify({format: 'champions', teamA: s.teamA, teamB: s.teamB, field: s.field}, null, 2)], {type: 'application/json'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'champions-10v10.json'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kurts-calculator-teams.json'; a.click();
   };
   const importTeams = async (file: File) => {
     try {
@@ -75,7 +84,7 @@ export default function App() {
   return <div className="app">
     <Datalists />
     <header className="top">
-      <div className="brand">Champions 10v10 Calc</div>
+      <Brand />
       <label className="fmt">Format<select value="champions" disabled><option value="champions">Pokémon Champions (Lv 50, SP)</option></select></label>
       <button className="flip" onClick={() => setS(p => ({...p, attackingA: !p.attackingA}))}>⇄ Flip teams</button>
       <div className="spacer" />
@@ -108,6 +117,6 @@ export default function App() {
       <h2>Attacking team type summary <span className="tag">Team {atkIsA ? 'A' : 'B'}</span></h2>
       <TypeSummary team={attackers} />
     </section>
-    <footer>Damage math: Smogon damage calc (Champions mode). Sprites, accuracy and descriptions: PokeAPI.</footer>
+    <footer>Kurt's Calculator. Damage math: Smogon damage calc (Champions mode). Sprites, accuracy and descriptions: PokeAPI.</footer>
   </div>;
 }
