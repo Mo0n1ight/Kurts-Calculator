@@ -14,7 +14,13 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout can't fetch from SHA-256 repositories yet, so clone directly.
+      - name: Checkout
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "${{ github.ref_name }}" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo
+          shopt -s dotglob && mv repo/* . && rmdir repo
+          git log -1 --oneline
 
       - uses: actions/setup-node@v4
         with:
