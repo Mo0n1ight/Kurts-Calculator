@@ -1,9 +1,9 @@
 {
   "repo": "smogon/damage-calc",
   "branch": "master",
-  "sha": "master",
-  "date": null,
-  "message": null,
+  "sha": "70dfff311e16ec61a71c6d1cbf315b5e7cfb1a8b",
+  "date": "2026-12-05T04:31:27Z",
+  "message": "Update sets",
   "files": 25,
-  "updated": "2026-12-07T23:35:06.671Z"
+  "updated": "2026-12-07T23:46:23.888Z"
 }
