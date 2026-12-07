@@ -196,11 +196,11 @@ export function TypeSummary({team}: {team: MonSet[]}) {
   ];
   const mons = team.filter(s => getSpecies(s.species));
   return <table className="tsum">
-    <thead><tr><th>Attacking type</th>{cols.map(c => <th key={c.label} title={c.title}>{c.label}</th>)}<th title="Resists and immunities minus weaknesses">Net</th></tr></thead>
+    <thead><tr><th>Type</th>{cols.map(c => <th key={c.label} title={c.title}>{c.label}</th>)}<th title="Resists and immunities minus weaknesses">Net</th></tr></thead>
     <tbody>{TYPES.map(t => {
       const es = mons.map(s => effectiveness(t, getSpecies(s.species)!.types, s.ability));
       const net = es.filter(e => e < 1).length - es.filter(e => e > 1).length;
-      return <tr key={t}><td><TypeChip t={t} small /></td>
+      return <tr key={t}><td><TypeChip t={t} small abbr /></td>
         {cols.map(c => { const n = es.filter(c.test).length; return <td key={c.label} className={n ? c.cls + Math.min(n, 4) : 'z'}>{n || ''}</td>; })}
         <td className={net < 0 ? 'neg' : net > 0 ? 'pos' : 'z'}>{net > 0 ? '+' + net : net || '0'}</td></tr>;
     })}</tbody>

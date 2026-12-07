@@ -140,6 +140,7 @@ export default function App() {
         selected={i === selDef} onSelect={() => setSelDef(i)} />)}</div>
     </section>
 
+    <div className="bottom">
     <section className="panel matchups">
       <DefenderView attackers={pooled} defenders={defenders} field={s.field} sel={selDef} setSel={setSelDef}
         extra={<div className="pool"><span className="muted">Moves from</span><div className="seg small">
@@ -147,8 +148,9 @@ export default function App() {
           <button className={pool === 'top' ? 'on' : ''} onClick={() => setPool('top')}>Top 6</button></div><Legend /></div>} />
     </section>
     <section className="panel tpanel">
-      <h2>Team {atkTeam} types <span className="muted small">attacking team, {pool === 'all' ? 'all 10' : 'top 6'}</span></h2>
+      <h2>Team {atkTeam} types <span className="muted small">{pool === 'all' ? 'all 10' : 'top 6'}</span></h2>
       <TypeSummary team={pooled} />
     </section>
+    </div>
   </div>;
 }

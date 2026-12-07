@@ -32,7 +32,7 @@ function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
   return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
-    <span className="pr">{r1(h.minPct)}-{r1(h.maxPct)}</span>
+    <span className="pr">{r1(h.minPct)}-{r1(h.maxPct)}%</span><span className="hp">{h.min}-{h.max}</span>
   </td>;
 }
 
@@ -129,6 +129,6 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
 
 export function Legend() {
   return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small number: % of HP per hit. Speed badge: green outspeeds every spread, red is slower than every spread, amber depends. Hover any cell for the full calc.">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">% of HP · <b>hits to KO</b> · small = % per hit · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> · % per hit · HP per hit · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
   </div>;
 }

@@ -16,7 +16,8 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 
 .app { width: 1920px; height: 1030px; padding: 8px; display: grid; gap: 8px;
   grid-template-columns: 968px 156px 772px; grid-template-rows: 56px 486px minmax(0, 1fr);
-  grid-template-areas: "top top top" "atk field def" "mu mu ty"; }
+  grid-template-areas: "top top top" "atk field def" "bot bot bot"; }
+.bottom { grid-area: bot; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px; min-height: 0; }
 .top { grid-area: top; display: flex; align-items: center; gap: 10px; background: linear-gradient(180deg, var(--wood2), var(--wood)); color: #fff;
   padding: 0 14px; border-radius: 10px; border-bottom: 4px solid #2a1d14; }
 .top button, .top select { background: #4a3727; border-color: #6b5442; color: #fff; height: 28px; font-size: 12px; }
@@ -37,8 +38,6 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .team.atk { grid-area: atk; }
 .field { grid-area: field; }
 .team.def { grid-area: def; }
-.matchups { grid-area: mu; }
-.tpanel { grid-area: ty; }
 .benchtabs { margin-left: auto; }
 .seg { display: flex; }
 .seg button { border-radius: 0; margin-left: -1px; padding: 2px 8px; flex: 1; }
@@ -118,7 +117,9 @@ table.stats { border-collapse: collapse; width: 100%; font-variant-numeric: tabu
 table.grid { border-collapse: separate; border-spacing: 2px 1px; font-variant-numeric: tabular-nums; width: 100%; }
 .grid th { font-weight: 600; }
 .grid th.corner { text-align: left; font-size: 11px; }
-.grid th.sp { font-size: 11px; width: 92px; line-height: 1.05; }
+.grid th.sp { font-size: 11px; line-height: 1.05; }
+.grid th.corner { width: 350px; }
+.c .hp { opacity: .7; margin-left: 6px; font-size: 9.5px; }
 .grid th.sp div { font-size: 9px; color: var(--mut); font-weight: 500; }
 .grid td.lab { white-space: nowrap; height: 16.5px; padding: 0 4px 0 0; font-size: 11px; }
 .grid td.lab > * { vertical-align: middle; margin-right: 4px; }
@@ -131,7 +132,7 @@ table.grid { border-collapse: separate; border-spacing: 2px 1px; font-variant-nu
 .c { border-radius: 4px; text-align: center; cursor: default; padding: 0 3px; font-size: 10px; white-space: nowrap; }
 .c b { font-size: 12px; }
 .c sup { font-size: 8.5px; font-weight: 700; margin-left: 1px; }
-.c .pr { opacity: .8; margin-left: 5px; font-size: 9.5px; }
+.c .pr { opacity: .85; margin-left: 6px; font-size: 10px; }
 .emptygrid { padding: 24px; text-align: center; color: var(--mut); }
 
 /* Type summary */
@@ -139,7 +140,8 @@ table.tsum { border-collapse: separate; border-spacing: 2px 1px; font-variant-nu
 .tsum th { font-size: 11px; color: var(--mut); height: 16px; }
 .tsum th:first-child { text-align: left; }
 .tsum td { height: 18.5px; text-align: center; border-radius: 3px; background: var(--soft); font-weight: 700; font-size: 11px; }
-.tsum td:first-child { background: none; text-align: left; width: 90px; }
+.tsum td:first-child { background: none; text-align: left; width: 66px; }
+.tsum th, .tsum td { font-size: 10.5px; }
 .tsum td.z { color: #c9bba8; }
 .tsum .w1 { background: #fde3dc; } .tsum .w2 { background: #f9b4a3; } .tsum .w3 { background: #ef7b63; color: #fff; } .tsum .w4 { background: #cf3a28; color: #fff; }
 .tsum .r1 { background: #dcefd9; } .tsum .r2 { background: #b3dcac; } .tsum .r3 { background: #7cbf72; color: #fff; } .tsum .r4 { background: #4b9a40; color: #fff; }
