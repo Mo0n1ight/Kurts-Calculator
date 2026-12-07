@@ -9,7 +9,7 @@ const REPO = 'smogon/damage-calc', BRANCH = 'master';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..');
 const dest = path.join(root, 'vendor', 'smogon-calc');
 const sourceFile = path.join(dest, 'SOURCE.json');
-const SKIP = /(^|\/)test\/|(^|\/)(index|adaptable)\.ts$/; // our own entry.ts replaces index/adaptable
+const SKIP = /(^|\/)test\/|^(index|adaptable)\.ts$/; // our own entry.ts replaces index/adaptable
 // Used only if the GitHub API is unreachable.
 const KNOWN = ['calc.ts', 'data/abilities.ts', 'data/index.ts', 'data/interface.ts', 'data/items.ts', 'data/moves.ts', 'data/natures.ts',
   'data/species.ts', 'data/types.ts', 'desc.ts', 'field.ts', 'items.ts', 'mechanics/champions.ts', 'mechanics/gen12.ts', 'mechanics/gen3.ts',
