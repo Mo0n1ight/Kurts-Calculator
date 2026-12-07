@@ -32,7 +32,7 @@ function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
   return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
-    <span className="pr">{r1(h.minPct)}-{r1(h.maxPct)}%</span><span className="hp">{h.min}-{h.max}</span>
+    <span className="hp">{h.min}-{h.max}</span>
   </td>;
 }
 
@@ -90,7 +90,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
       }
     }
     all.sort((x, y) => y.r.avgPct - x.r.avgPct);
-    return {rows: all.slice(0, TOP_N), skipped: skipped + Math.max(0, all.length - TOP_N)};
+    return {rows: all, skipped};
   }, [attackers, cur?.d, field, bulks]);
 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
@@ -107,10 +107,10 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
       <span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
       <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span>
-      {skipped > 0 && <span className="muted" title="Weaker moves beyond the top 20, status moves, and moves it is immune to">+{skipped} hidden</span>}{extra}</div>
-    {rows.length ? <table className="grid">
+      {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}{extra}</div>
+    {rows.length ? <div className="gscroll"><table className="grid">
       <thead>
-        <tr><th className="corner">Top {rows.length} moves <span className="muted">· columns frail → bulky (HP SP / Def·SpD SP)</span></th>
+        <tr><th className="corner">{rows.length} damaging moves <span className="muted">· frail → bulky</span></th>
           {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${b.def} Def, ${b.spd} SpD`}>{b.label}<div>{b.hp} · {b.def}/{b.spd}</div></th>)}</tr>
       </thead>
       <tbody>{rows.map(({a, move, r}, ri) => {
@@ -123,12 +123,12 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
           {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
         </tr>;
       })}</tbody>
-    </table> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
+    </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
   </div>;
 }
 
 export function Legend() {
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small number: % of HP per hit. Speed badge: green outspeeds every spread, red is slower than every spread, amber depends. Hover any cell for the full calc.">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> · % per hit · HP per hit · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: HP damage per hit. Hover a cell for the % of HP. Speed badge: green outspeeds every spread, red is slower than every spread, amber depends. Hover any cell for the full calc.">
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · HP damage per hit · hover for % · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
   </div>;
 }

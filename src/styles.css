@@ -154,3 +154,6 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .dline .pool { margin-left: auto; }
 .panel h2 { white-space: nowrap; }
 .mhead select.nature { width: 100px; }
+.gscroll { flex: 1; min-height: 0; overflow-y: auto; }
+.gscroll thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.c .hp { opacity: .85; margin-left: 8px; font-size: 10.5px; }
