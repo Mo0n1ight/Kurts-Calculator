@@ -24,3 +24,7 @@ npm run package    # Windows .exe in release/ (run on Windows)
 ```
 
 `scripts/package-win.sh` builds the portable Windows folder from Linux without Wine.
+
+## Updates and releases
+
+GitHub Actions (`.github/workflows/build.yml`) builds the Windows app on every push to `main` and publishes it under Releases. Every Monday it also checks npm for a new `@smogon/calc` (Smogon's damage engine, which carries Champions balance changes). If there is one, it updates, runs `npm test`, commits the bump and publishes a new release. Download the newest zip from the repo's Releases page.

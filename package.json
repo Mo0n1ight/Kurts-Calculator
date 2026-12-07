@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "app": "electron .",
-    "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --ignore=\"^/(src|release|node_modules|index.html|vite.config.ts|tsconfig.json)\""
+    "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --app-version=%npm_package_version% --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
+    "test": "node tests/sanity.test.cjs",
+    "package:ci": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\""
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,68 @@
+name: Update engine, test, build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 14 * * 1'   # Mondays 7 AM Arizona time: check for a new Smogon damage engine
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Update the Smogon damage engine if a new version is out
+        id: engine
+        shell: bash
+        run: |
+          current=$(node -p "require('@smogon/calc/package.json').version")
+          latest=$(npm view @smogon/calc version)
+          echo "current=$current latest=$latest"
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+          if [ "$current" != "$latest" ]; then
+            npm install --save-exact @smogon/calc@$latest
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sanity tests
+        run: npm test
+
+      - name: Type check and build the Windows app
+        run: npm run package:ci
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path release/KurtsCalculator-win32-x64 -DestinationPath KurtsCalculator-win32-x64.zip
+
+      - name: Commit the engine update
+        if: steps.engine.outputs.updated == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Update @smogon/calc to ${{ steps.engine.outputs.version }}"
+          git push
+
+      - name: Publish a release
+        if: github.event_name != 'schedule' || steps.engine.outputs.updated == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" KurtsCalculator-win32-x64.zip \
+            --title "Kurt's Calculator build ${{ github.run_number }}" \
+            --notes "Damage engine: @smogon/calc ${{ steps.engine.outputs.version }}. Commit ${GITHUB_SHA::7}."
