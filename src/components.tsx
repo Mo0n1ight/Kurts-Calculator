@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import type {StatID} from '@smogon/calc/dist/data/interface';
+import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, SPREADS, TYPES, effectiveness,

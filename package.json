@@ -7,15 +7,15 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "app": "electron .",
-    "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --app-version=%npm_package_version% --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
-    "test": "node tests/sanity.test.cjs",
-    "package:ci": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\""
+    "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --app-version=%npm_package_version% --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
+    "test": "tsx tests/sanity.test.ts",
+    "package:ci": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
+    "update-engine": "node scripts/update-engine.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@smogon/calc": "^0.12.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -25,6 +25,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.6.1",
     "electron-packager": "^17.1.2",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   },

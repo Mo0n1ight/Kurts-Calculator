@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import type {StatID} from '@smogon/calc/dist/data/interface';
+import type {StatID} from '../vendor/smogon-calc/entry';
 import {MonSet, FieldState, getMove, getSpecies, bulkProfiles, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip} from './components';

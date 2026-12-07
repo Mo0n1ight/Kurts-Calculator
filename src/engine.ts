@@ -1,6 +1,6 @@
 // Damage engine: wraps Smogon's @smogon/calc in Champions mode (gen 0).
-import {calculate, Generations, Pokemon, Move, Field} from '@smogon/calc';
-import type {StatID, TypeName} from '@smogon/calc/dist/data/interface';
+import {calculate, Generations, Pokemon, Move, Field} from '../vendor/smogon-calc/entry';
+import type {StatID, TypeName} from '../vendor/smogon-calc/entry';
 
 export const gen = Generations.get(0 as any);
 export const MAX_SP_TOTAL = 66;
@@ -52,9 +52,9 @@ export function statValue(base: number, stat: StatID, sp: number, nature: string
 export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}) {
   const sp = {...set.sp, ...(overrides?.sp || {})};
   return new Pokemon(gen, set.species, {
-    nature: overrides?.nature ?? set.nature,
+    nature: (overrides?.nature ?? set.nature) as any,
     evs: sp,
-    ability: set.ability || undefined,
+    ability: (set.ability || undefined) as any,
     item: (set.item || undefined) as any,
     status: (set.status || '') as any,
   });

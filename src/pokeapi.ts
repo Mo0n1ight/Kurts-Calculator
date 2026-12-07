@@ -24,7 +24,7 @@ const FORM_FIX: Record<string, string> = {
   'tauros-paldea-combat': 'tauros-paldea-combat-breed', 'tauros-paldea-blaze': 'tauros-paldea-blaze-breed', 'tauros-paldea-aqua': 'tauros-paldea-aqua-breed',
   'aegislash': 'aegislash-shield', 'aegislash-both': 'aegislash-shield', 'mimikyu': 'mimikyu-disguised', 'mimikyu-busted': 'mimikyu-busted',
   'lycanroc': 'lycanroc-midday', 'toxtricity': 'toxtricity-amped', 'toxtricity-low-key': 'toxtricity-low-key', 'morpeko': 'morpeko-full-belly',
-  'palafin': 'palafin-zero', 'gourgeist': 'gourgeist-average', 'kommo-o': 'kommo-o', 'floette-eternal': 'floette-eternal',
+  'palafin': 'palafin-zero', 'tatsugiri': 'tatsugiri-curly', 'greninja-bond': 'greninja-battle-bond', 'gourgeist': 'gourgeist-average', 'kommo-o': 'kommo-o', 'floette-eternal': 'floette-eternal',
   'squawkabilly': 'squawkabilly-green-plumage', 'squawkabilly-blue': 'squawkabilly-blue-plumage', 'squawkabilly-white': 'squawkabilly-white-plumage',
   'squawkabilly-yellow': 'squawkabilly-yellow-plumage', 'polteageist-antique': 'polteageist', 'sinistcha-masterpiece': 'sinistcha',
   'vivillon-fancy': 'vivillon', 'vivillon-pokeball': 'vivillon', 'eiscue': 'eiscue-ice', 'oricorio': 'oricorio-baile', 'wormadam': 'wormadam-plant',
