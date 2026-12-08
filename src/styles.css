@@ -22,8 +22,11 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
   padding: 0 14px; border-radius: 10px; border-bottom: 4px solid #2a1d14; }
 .top button, .top select { background: #4a3727; border-color: #6b5442; color: #fff; height: 28px; font-size: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: 8px; }
-.mascot { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #f6d4df, var(--pink)); display: grid; place-items: center; overflow: hidden; border: 3px solid #f2efe6; flex: none; }
-.mascot img { width: 56px; height: 56px; object-fit: contain; margin-top: 6px; }
+.kurt { width: 70px; height: 56px; position: relative; flex: none; margin-left: -4px; }
+.kurt img { position: absolute; left: 0; top: -2px; width: 72px; z-index: 5; pointer-events: none; filter: drop-shadow(0 3px 0 rgba(0,0,0,.3)); }
+.ballstrip { flex-shrink: 1000; min-width: 0; overflow: hidden; display: flex; gap: 6px; margin-left: 6px; padding: 4px 10px; border-radius: 16px; background: rgba(0,0,0,.18); }
+.ballstrip svg { display: block; flex: none; }
+.team.atk h2 { padding-left: 82px; }
 .bname { font-weight: 800; font-size: 20px; font-family: Georgia, "Times New Roman", serif; }
 .apri { display: flex; align-items: center; gap: 4px; font-size: 11px; color: #d9c8b4; }
 .apri i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); display: inline-block; }

@@ -6,11 +6,12 @@ import {defaultMoves} from './pokeapi';
 import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
+import {BallStrip} from './balls';
 
 const APRICORNS = ['#c8402e', '#e2a21b', '#3f7bc4', '#4e9a46', '#e07aa0', '#2b2b2b', '#f2efe6'];
 function Brand() {
   return <div className="brand">
-    <span className="mascot"><img src="./slowking.png" alt="Slowking" /></span>
+    <span className="kurt"><img src="./kurt.png" alt="Kurt" /></span>
     <div><div className="bname">Kurt's Calculator</div>
       <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : '10v10 Champions'}</span></div></div>
   </div>;
@@ -203,6 +204,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <Brand />
       <GamePicker game={game} set={setGameId} />
       <button className="flip" onClick={() => setS(p => ({...p, attackingA: !p.attackingA}))}>⇄ Flip teams</button>
+      <BallStrip />
       {classic && PACK && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
       <div className="spacer" />
       <button onClick={exportTeams}>Save teams</button>
