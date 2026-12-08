@@ -46,6 +46,18 @@ export function packGeneration(pack: Pack): any {
   for (const t of pack.trainers) for (const m of t.mons) {
     const id = toID(m.s);
     if (species.has(id)) continue;
+    // Platinum's "glitched" forms (Rotom-Wash-Glitched etc.): the form's types with the base Pokémon's stats.
+    const glitch = m.s.match(/^(.+)-Glitched$/);
+    if (glitch) {
+      const form = species.get(toID(glitch[1])) || find('species', toID(glitch[1]));
+      const baseName = glitch[1].split('-')[0];
+      const base = species.get(toID(baseName)) || find('species', toID(baseName));
+      // Rotom's appliance types follow Dynamic Calc (Electric plus the appliance's type), as hacks like Renegade Platinum use.
+      const ROTOM: Record<string, string> = {Heat: 'Fire', Wash: 'Water', Mow: 'Grass', Frost: 'Ice', Fan: 'Flying'};
+      const app = glitch[1].match(/^Rotom-(\w+)$/);
+      const types = app && ROTOM[app[1]] ? ['Electric', ROTOM[app[1]]] : form?.types;
+      if (form && base) { species.set(id, {...form, id, name: m.s, types, baseStats: base.baseStats, otherFormes: undefined, baseSpecies: base.name}); continue; }
+    }
     // Unknown forms (e.g. a hack's custom Mega): fall back to the base Pokémon's data under this name.
     const src = find('species', id) || species.get(toID(m.s.split('-')[0])) || find('species', toID(m.s.split('-')[0]));
     if (src) species.set(id, {...src, id, name: m.s});

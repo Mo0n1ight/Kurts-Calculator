@@ -5,7 +5,7 @@ import {
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf,
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB,
 } from './engine';
-import {usePokemon, useMoveInfo} from './pokeapi';
+import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
 
 export const TYPE_COLOR: Record<string, string> = {
   Normal: '#9a9a7a', Fire: '#e8642c', Water: '#4f7fe0', Electric: '#d9a900', Grass: '#4fa634', Ice: '#4dbdbd', Fighting: '#b8312a',
@@ -46,8 +46,8 @@ function PickInput({value, onChange, list, valid, placeholder, className}: {
 }
 
 function Sprite({species}: {species: string}) {
-  const info = usePokemon(species);
-  return <div className="sprite">{info?.sprite ? <img src={info.sprite} alt="" /> : <span>{species ? species[0] : '?'}</span>}</div>;
+  const src = useSprite(species);
+  return <div className="sprite">{src ? <img src={src} alt="" /> : <span>{species ? species[0] : '?'}</span>}</div>;
 }
 
 export interface DragProps { handle: React.HTMLAttributes<HTMLSpanElement> & {draggable: boolean}; card: React.HTMLAttributes<HTMLDivElement>; over: boolean; dragging: boolean }
@@ -58,7 +58,7 @@ function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onCha
     if (name === set.species) return;
     const s = getSpecies(name);
     onChange({...emptySet(), species: name, nature: set.nature, sp: set.sp, item: set.item, level: set.level, evs: set.evs, ivs: set.ivs,
-      ability: s ? (s.abilities as any)[0] || '' : '', moves: name ? set.moves : ['', '', '', '']});
+      ability: s ? (s.abilities as any)?.[0] || '' : '', moves: name ? set.moves : ['', '', '', '']});
   };
   return <div className="mhead">
     <span className="slot" title="Drag to reorder" {...(drag?.handle || {})}>{idx + 1}</span>
@@ -73,7 +73,7 @@ function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onCha
 function useAbilities(set: MonSet) {
   const info = usePokemon(set.species);
   const sp = getSpecies(set.species);
-  const own = sp ? Object.values(sp.abilities as any) as string[] : [];
+  const own = sp ? Object.values((sp.abilities || {}) as any) as string[] : [];
   return [...new Set([...(info?.abilities || []), ...own, set.ability].filter(Boolean))];
 }
 
@@ -122,11 +122,11 @@ function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
   const evs = set.evs || emptySP(), ivs = set.ivs || IV31();
   const total = STATS.reduce((t, k) => t + evs[k], 0);
   const nat = NATURES.find(n => n.name === set.nature);
+  const gb = isGB();
   const setEV = (k: StatID, v: number) => {
     const val = Math.max(0, Math.min(MAX_EV_STAT, MAX_EV_TOTAL - (total - evs[k]), Math.round(v) || 0));
-    onChange({...set, evs: {...evs, [k]: val}});
+    onChange({...set, evs: {...evs, [k]: val, ...(gb && (k === 'spa' || k === 'spd') ? {spa: val, spd: val} : {})}});
   };
-  const gb = isGB();
   const setIV = (k: StatID, v: number) => {
     if (!gb) { onChange({...set, ivs: {...ivs, [k]: Math.max(0, Math.min(31, Math.round(v) || 0))}}); return; }
     const iv = Math.max(0, Math.min(15, Math.round(v) || 0)) * 2 + 1; // Gen 2 DV, stored as an IV

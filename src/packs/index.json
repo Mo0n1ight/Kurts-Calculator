@@ -64,6 +64,14 @@
   "trainers": 1127
  },
  {
+  "id": "pk",
+  "title": "Platinum Kaizo",
+  "gen": 4,
+  "species": 505,
+  "moves": 466,
+  "trainers": 478
+ },
+ {
   "id": "pt",
   "title": "Platinum",
   "gen": 4,
@@ -134,14 +142,6 @@
   "species": 1390,
   "moves": 905,
   "trainers": 737
- },
- {
-  "id": "pk",
-  "title": "Platinum Kaizo",
-  "gen": 4,
-  "species": 505,
-  "moves": 466,
-  "trainers": 478
  },
  {
   "id": "bw",

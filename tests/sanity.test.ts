@@ -52,6 +52,13 @@ import('../src/engine').then(E => {
       }
     }
   }
+  // Official generations (from Smogon's data): every one listed loads and calculates.
+  ok(E.OFFICIAL_GENS.length >= 9, `expected Gens 1-9, found ${E.OFFICIAL_GENS.join(',')}`);
+  for (const g of E.OFFICIAL_GENS) {
+    E.setGame(g);
+    const a = {...E.emptySet(), species: E.SPECIES_NAMES[0], level: 50, moves: ['Tackle']};
+    ok(E.SPECIES_NAMES.length > 100 && E.calcMoveVsDefender(a, a, 'Tackle', E.defaultField(), E.defenderProfiles(a)), `gen ${g} official data`);
+  }
   E.setGame(null);
   ok(mons > 50000, `expected every trainer Pokémon, found ${mons}`);
   console.log(`sanity: ${n} checks passed across ${index.length} games (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);

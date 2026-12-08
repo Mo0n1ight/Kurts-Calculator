@@ -28,6 +28,7 @@ export interface MonSet {
   evs?: SP;
   ivs?: SP;
   auto?: boolean; // moves filled in from the default level-up moveset
+  player?: boolean; // set at calc time for Team A, which gets badge boosts in Gen 2-3 games
 }
 
 export const emptySP = (): SP => ({hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
@@ -54,12 +55,22 @@ function refreshLists() {
 refreshLists();
 
 /** Switch the active game: null = Champions. */
-export function setGame(pack: Pack | null) {
-  PACK = pack;
-  MODE = pack ? 'classic' : 'champions';
-  gen = pack ? packGeneration(pack) : Generations.get(0 as any);
+export function setGame(game: Pack | number | null) {
+  PACK = typeof game === 'object' ? game : null;
+  MODE = game === null ? 'champions' : 'classic';
+  gen = game === null ? Generations.get(0 as any) : typeof game === 'number' ? Generations.get(game as any) : packGeneration(game);
   refreshLists();
 }
+
+/** Official generations Smogon's engine has data for. A new generation shows up here (and in the Game menu)
+ *  as soon as the daily engine update pulls it from Smogon, with no code change. */
+export const OFFICIAL_GENS: number[] = (() => {
+  const out: number[] = [];
+  for (let n = 1; n <= 30; n++) {
+    try { if ([...(Generations.get(n as any) as any).species].length) out.push(n); else break; } catch { break; }
+  }
+  return out;
+})();
 /** Gen 1-2: no natures or abilities, DVs instead of IVs. */
 export const isGB = () => MODE === 'classic' && gen.num <= 2;
 export const levelOf = (s: MonSet) => (MODE === 'champions' ? 50 : s.level || 50);
@@ -67,7 +78,13 @@ export const levelOf = (s: MonSet) => (MODE === 'champions' ? 50 : s.level || 50
 export interface SpeciesData { name: string; types: TypeName[]; baseStats: Record<StatID, number>; abilities?: any; baseSpecies?: string; packAbilities?: string[] }
 export interface MoveData { name: string; type: TypeName; category?: string; basePower: number }
 export const getSpecies = (name: string): SpeciesData | undefined => (name ? gen.species.get(id(name)) : undefined);
-export const getMove = (name: string): MoveData | undefined => (name ? gen.moves.get(id(name)) : undefined);
+const GB_SPECIAL = ['Fire', 'Water', 'Grass', 'Electric', 'Ice', 'Psychic', 'Dragon', 'Dark'];
+/** Move data, with the category filled in for Gens 1-3 (where it comes from the move's type). */
+export const getMove = (name: string): MoveData | undefined => {
+  const m = name ? gen.moves.get(id(name)) : undefined;
+  if (!m || m.category) return m;
+  return {...m, name: m.name, type: m.type, basePower: m.basePower, category: !m.basePower ? 'Status' : GB_SPECIAL.includes(m.type) ? 'Special' : 'Physical'};
+};
 
 export function natureLabel(n: string) {
   const nat = NATURES.find(x => x.name === n);
@@ -99,15 +116,17 @@ export function monStat(set: MonSet, stat: StatID) {
   try { const p = makePokemon(set); return stat === 'hp' ? p.maxHP() : p.rawStats[stat]; } catch { return 0; }
 }
 
-export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}) {
+export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}, boosts?: Partial<SP>) {
   if (MODE === 'classic') {
     return new Pokemon(gen, set.species, {
+      boosts: boosts as any,
       level: levelOf(set), nature: set.nature as any, evs: set.evs || emptySP(), ivs: set.ivs || {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31},
       ability: (set.ability || undefined) as any, item: (set.item || undefined) as any, status: (set.status || '') as any,
     });
   }
   const sp = {...set.sp, ...(overrides?.sp || {})};
   return new Pokemon(gen, set.species, {
+    boosts: boosts as any,
     nature: (overrides?.nature ?? set.nature) as any,
     evs: sp,
     ability: (set.ability || undefined) as any,
@@ -125,11 +144,12 @@ export interface FieldState {
   crit: boolean; helpingHand: boolean; atkBoost: number;
   reflect: boolean; lightScreen: boolean; auroraVeil: boolean; friendGuard: boolean;
   stealthRock: boolean; spikes: number;
+  badges: number; // Gen 2-3 games: badges held by Team A (the player)
 }
 export const defaultField = (): FieldState => ({
   gameType: 'Doubles', weather: '', terrain: '', gravity: false, magicRoom: false, wonderRoom: false,
   crit: false, helpingHand: false, atkBoost: 0,
-  reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0,
+  reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0, badges: 0,
 });
 
 function toField(f: FieldState) {
@@ -180,7 +200,6 @@ export const SPREADS = [
 const PLUS_NATURE: Record<'def' | 'spd', string> = {def: 'Bold', spd: 'Calm'};
 
 export interface CaseResult { hp: number; min: number; max: number; rolls: number[]; hazard: number; ko: {n: number; p: number} | null }
-export interface CellResult { stat: 'def' | 'spd'; statValue: number; frail: CaseResult; bulky: CaseResult; desc: string }
 
 function flattenRolls(d: any): number[] {
   if (typeof d === 'number') return [d];
@@ -213,32 +232,6 @@ function koInfo(rolls: number[], hp: number): {n: number; p: number} | null {
     if (p > 0) return {n, p};
   }
   return {n: 13, p: 1};
-}
-
-export function calcCell(atkSet: MonSet, defSet: MonSet, moveName: string, field: FieldState, spreadIdx: number): CellResult | null {
-  if (!atkSet.species || !defSet.species || !moveName) return null;
-  const mv = getMove(moveName);
-  if (!mv || (mv.category || 'Status') === 'Status') return null;
-  const spread = SPREADS[spreadIdx];
-  try {
-    const attacker = makePokemon(atkSet);
-    if (field.atkBoost) { attacker.boosts.atk = field.atkBoost; attacker.boosts.spa = field.atkBoost; }
-    const move = new Move(gen, moveName, {isCrit: field.crit});
-    const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
-    const nature = spread.plus ? PLUS_NATURE[stat] : 'Hardy';
-    const f = toField(field);
-    const cases = [0, 32].map(hpSP => {
-      const defender = makePokemon(defSet, {nature, sp: {hp: hpSP, def: stat === 'def' ? spread.sp : 0, spd: stat === 'spd' ? spread.sp : 0}});
-      const r = calculate(gen, attacker, defender, move, f);
-      const rolls = flattenRolls(r.damage).slice().sort((a, b) => a - b);
-      const hp = defender.maxHP();
-      const hazard = hazardDamage(defender, field);
-      return {res: r, c: {hp, min: rolls[0], max: rolls[rolls.length - 1], rolls, hazard, ko: koInfo(rolls, hp - hazard)} as CaseResult, sv: defender.stats[stat]};
-    });
-    return {stat, statValue: cases[0].sv, frail: cases[0].c, bulky: cases[1].c, desc: cases[1].res.desc()};
-  } catch (e) {
-    return null;
-  }
 }
 
 export function koText(k: CaseResult['ko']) {
@@ -274,13 +267,101 @@ export function bulkProfiles(defSet: MonSet): Bulk[] {
 export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number }
 export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean }
 
+// ---------- Badge boosts (Gen 2-3 in-game battles, player's side only) ----------
+// Gen 3 (pokeemerald/pokefirered ShouldGetStatBadgeBoost): x1.1 to Atk at badge 1, Spe at 3, Def at 5, SpA/SpD at 7,
+//   applied to the stat before items and stages, as Dynamic Calc's badge checkboxes do.
+// Gen 2 (pokecrystal BadgeStatBoosts/BadgeTypeBoosts, as Emi's Calc models Crystal Kaizo+): x1.125 to stats after
+//   stat stages (skipped when a crit ignores stages), and x1.125 damage for each type whose badge is held.
+interface BadgeRules { mult: number; stats: Partial<Record<StatID, number>>; types: Record<string, number>; max: number }
+const CK_TYPES = ['Flying', 'Bug', 'Normal', 'Ghost', 'Fighting', 'Ice', 'Steel', 'Dragon', 'Electric', 'Psychic', 'Poison', 'Grass',
+  'Rock', 'Water', 'Fire', 'Ground'];
+export function badgeRules(): BadgeRules | null {
+  if (MODE !== 'classic' || !PACK) return null;
+  if (gen.num === 3) return {mult: 1.1, stats: {atk: 1, spe: 3, def: 5, spa: 7, spd: 7}, types: {}, max: 8};
+  if (gen.num === 2 && PACK.id === 'ckplusxp') return {mult: 1.125, stats: {}, types: {Dragon: 1, Water: 2, Fighting: 3, Ice: 4}, max: 8};
+  if (gen.num === 2) return {mult: 1.125, stats: {atk: 1, spe: 3, spa: 6, spd: 6, def: 7}, types: Object.fromEntries(CK_TYPES.map((t, i) => [t, i + 1])), max: 16};
+  return null;
+}
+function applyStatBadges(p: Pokemon, set: MonSet, field: FieldState) {
+  const rules = badgeRules();
+  if (!rules || !set.player || !field.badges) return;
+  for (const [k, need] of Object.entries(rules.stats) as [StatID, number][]) {
+    if (field.badges < need) continue;
+    if (gen.num === 2) { if (k === 'spe') p.stats.spe = Math.floor(p.stats.spe * rules.mult); } // Gen 2 damage: see gen2BadgeRolls
+    else { p.rawStats[k] = Math.floor(p.rawStats[k] * rules.mult); p.stats[k] = Math.floor(p.stats[k] * rules.mult); }
+  }
+}
+/** In-battle Speed, including badge boosts. */
+export function battleSpeed(set: MonSet, field: FieldState) {
+  try { const p = makePokemon(set); applyStatBadges(p, set, field); return p.stats.spe; } catch { return monStat(set, 'spe'); }
+}
+
+const GSC_TYPE_ORDER = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug',
+  'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel'];
+const GSC_ITEM_TYPE: Record<string, string> = {'Black Belt': 'Fighting', BlackGlasses: 'Dark', 'Black Glasses': 'Dark', Charcoal: 'Fire',
+  'Dragon Scale': 'Dragon', 'Hard Stone': 'Rock', Magnet: 'Electric', 'Metal Coat': 'Steel', 'Miracle Seed': 'Grass', 'Mystic Water': 'Water',
+  NeverMeltIce: 'Ice', 'Never-Melt Ice': 'Ice', 'Pink Bow': 'Normal', 'Polkadot Bow': 'Normal', 'Poison Barb': 'Poison', 'Sharp Beak': 'Flying',
+  SilverPowder: 'Bug', 'Silver Powder': 'Bug', 'Soft Sand': 'Ground', 'Spell Tag': 'Ghost', TwistedSpoon: 'Psychic', 'Twisted Spoon': 'Psychic'};
+const GSC_STAGES = [25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400];
+/** Gen 2 damage rolls with badge boosts: Smogon's gen12.ts steps (MIT) with pokecrystal's badge boosts where the game
+ *  applies them: stat badges after stat stages, the type badge after weather and before STAB.
+ *  Returns null for moves it doesn't model (those fall back to Smogon without badges). */
+export function gen2BadgeRolls(attacker: Pokemon, defender: Pokemon, move: Move, field: any,
+  badge: {atk?: number; def?: number; type?: number}): number[] | null {
+  if (move.hits > 1 || !move.bp || move.named('Flail', 'Reversal', 'Present', 'Pain Split', 'Seismic Toss', 'Night Shade',
+    'Dragon Rage', 'Sonic Boom', 'Psywave', 'Super Fang', 'Triple Kick')) return null;
+  const types = [...defender.types].sort((a, b) => GSC_TYPE_ORDER.indexOf(a) - GSC_TYPE_ORDER.indexOf(b));
+  const chart: any = gen.types.get(id(move.type));
+  const eff = types.reduce((m: number, t: string) => m * (chart?.effectiveness[t] ?? 1), 1);
+  if (eff === 0) return [0];
+  const physical = move.category === 'Physical';
+  const as = physical ? 'atk' : 'spa', ds = physical ? 'def' : 'spd';
+  const staged = (p: Pokemon, k: StatID) => Math.floor(p.rawStats[k] * GSC_STAGES[(p.boosts[k] || 0) + 6] / 100);
+  let at = staged(attacker, as), df = staged(defender, ds);
+  const ignoreMods = move.isCrit && attacker.boosts[as]! <= defender.boosts[ds]!;
+  if (ignoreMods) { at = attacker.rawStats[as]; df = defender.rawStats[ds]; } else {
+    if (badge.atk) at = Math.floor(at * badge.atk);
+    if (badge.def) df = Math.floor(df * badge.def);
+    if (physical && attacker.hasStatus('brn')) at = Math.floor(at / 2);
+  }
+  if (move.named('Explosion', 'Self-Destruct')) df = Math.floor(df / 2);
+  if (!ignoreMods) {
+    if (physical && field.defenderSide.isReflect) df *= 2;
+    else if (!physical && field.defenderSide.isLightScreen) df *= 2;
+  }
+  if ((attacker.named('Pikachu') && attacker.hasItem('Light Ball') && !physical) ||
+      (attacker.named('Cubone', 'Marowak') && attacker.hasItem('Thick Club') && physical)) at *= 2;
+  if (at > 255 || df > 255) { at = Math.floor(at / 4) % 256; df = Math.floor(df / 4) % 256; }
+  if (defender.named('Ditto') && defender.hasItem('Metal Powder')) df = Math.floor(df * 1.5);
+  let d = Math.floor(Math.floor((Math.floor((2 * attacker.level) / 5 + 2) * Math.max(1, at) * move.bp) / Math.max(1, df)) / 50);
+  if (move.isCrit) d *= 2;
+  const itemType = attacker.item === 'Dragon Fang' ? undefined : attacker.item === 'Dragon Scale' ? 'Dragon' : GSC_ITEM_TYPE[attacker.item || ''];
+  if (itemType === move.type) d = Math.floor(d * 1.1);
+  d = Math.min(997, d) + 2;
+  if ((field.hasWeather('Sun') && move.hasType('Fire')) || (field.hasWeather('Rain') && move.hasType('Water'))) d = Math.floor(d * 1.5);
+  else if ((field.hasWeather('Sun') && move.hasType('Water')) || (field.hasWeather('Rain') && (move.hasType('Fire') || move.named('Solar Beam')))) d = Math.floor(d / 2);
+  if (badge.type) d = Math.floor(d * badge.type);
+  if (move.hasType(...attacker.types)) d = Math.floor(d * 1.5);
+  d = Math.floor(d * eff);
+  const out: number[] = [];
+  for (let i = 217; i <= 255; i++) out.push(Math.max(1, Math.floor((d * i) / 255)));
+  return out;
+}
+
 export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: string, field: FieldState, bulks: Bulk[]): MoveVsDef | null {
   if (!atkSet.species || !defSet.species || !moveName) return null;
   const mv = getMove(moveName);
   if (!mv || (mv.category || 'Status') === 'Status') return null;
   try {
-    const attacker = makePokemon(atkSet);
-    if (field.atkBoost) { attacker.boosts.atk = field.atkBoost; attacker.boosts.spa = field.atkBoost; }
+    const attacker = makePokemon(atkSet, undefined, field.atkBoost ? {...emptySP(), atk: field.atkBoost, spa: field.atkBoost} : undefined);
+    applyStatBadges(attacker, atkSet, field);
+    const rules = badgeRules();
+    const has = (need?: number) => !!rules && need != null && need <= field.badges;
+    const gscBadge = (d: MonSet, stat: 'def' | 'spd') => gen.num !== 2 || !rules || !field.badges ? null : {
+      atk: atkSet.player && has(rules.stats[mv.category === 'Physical' ? 'atk' : 'spa']) ? rules.mult : 0,
+      def: d.player && has(rules.stats[stat]) ? rules.mult : 0,
+      type: atkSet.player && has(rules.types[mv.type]) ? rules.mult : 0,
+    };
     const move = new Move(gen, moveName, {isCrit: field.crit});
     const critMove = new Move(gen, moveName, {isCrit: true});
     const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
@@ -289,7 +370,11 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
     const hits = bulks.map((b, i) => {
       const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
       const defender = b.exact ? makePokemon(defSet) : makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
-      const r = calculate(gen, attacker, defender, b.crit ? critMove : move, f);
+      applyStatBadges(defender, defSet, field);
+      const mvUsed = b.crit ? critMove : move;
+      const r = calculate(gen, attacker, defender, mvUsed, f);
+      const gb = gscBadge(defSet, stat);
+      if (gb && (gb.atk || gb.def || gb.type)) { const rolls = gen2BadgeRolls(attacker, defender, mvUsed.clone(), f, gb); if (rolls) r.damage = rolls; }
       if (i === 0 || !b.exact && i === bulks.length - 1) desc = r.desc();
       const rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);

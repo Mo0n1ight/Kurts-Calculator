@@ -154,3 +154,52 @@ export function useMoveInfo(move: string) {
   }, [move]);
   return info;
 }
+
+// PokeAPI's HOME renders sit at different spots and sizes in their 512px canvas (Greninja low, Maushold wide).
+// Trim each to its visible pixels and re-center it in a square, so every sprite fills its slot the same way.
+const trimmed = new Map<string, string>();
+const trimming = new Map<string, Promise<string>>();
+function trimSprite(url: string): Promise<string> {
+  if (trimmed.has(url)) return Promise.resolve(trimmed.get(url)!);
+  if (trimming.has(url)) return trimming.get(url)!;
+  const p = new Promise<string>(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d', {willReadFrequently: true})!; g.drawImage(img, 0, 0);
+        const a = g.getImageData(0, 0, w, h).data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 8) {
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+        if (x1 < 0) { resolve(url); return; }
+        const side = Math.max(x1 - x0 + 1, y1 - y0 + 1) * 1.04, out = 128;
+        const o = document.createElement('canvas'); o.width = out; o.height = out;
+        const k = out / side, cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+        o.getContext('2d')!.drawImage(img, out / 2 - cx * k, out / 2 - cy * k, w * k, h * k);
+        resolve(o.toDataURL('image/png'));
+      } catch { resolve(url); } // canvas blocked: fall back to the original
+    };
+    img.onerror = () => resolve(url);
+    img.src = url;
+  }).then(r => { trimmed.set(url, r); trimming.delete(url); return r; });
+  trimming.set(url, p);
+  return p;
+}
+
+/** Sprite URL for a Pokémon, trimmed and centered. Empty until ready. */
+export function useSprite(species: string) {
+  const info = usePokemon(species);
+  const url = info?.sprite || '';
+  const [src, setSrc] = useState(trimmed.get(url) || '');
+  useEffect(() => {
+    let live = true;
+    setSrc(trimmed.get(url) || '');
+    if (url) trimSprite(url).then(s => live && setSrc(s));
+    return () => { live = false; };
+  }, [url]);
+  return src;
+}

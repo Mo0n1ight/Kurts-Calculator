@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP} from './engine';
+import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP, badgeRules, OFFICIAL_GENS, gen} from './engine';
 import {PACKS, loadPack} from './packload';
 import {VERSION_GROUP, PackMon} from './packgen';
 import {defaultMoves} from './pokeapi';
@@ -12,7 +12,7 @@ function Brand() {
   return <div className="brand">
     <span className="mascot"><img src="./slowking.png" alt="Slowking" /></span>
     <div><div className="bname">Kurt's Calculator</div>
-      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : '10v10 Champions'}</span></div></div>
+      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : '10v10 Champions'}</span></div></div>
   </div>;
 }
 
@@ -54,25 +54,32 @@ function TrainerPicker({current, onLoad}: {current?: number; onLoad: (i: number)
 export default function App() {
   const [game, setGameId] = useState(() => {
     const g = localStorage.getItem('kurt-game') || 'champions';
-    return g === 'champions' || PACKS.some(p => p.id === g) ? g : 'champions';
+    return g === 'champions' || PACKS.some(p => p.id === g) || OFFICIAL_GENS.includes(officialGen(g)) ? g : 'champions';
   });
   const [ready, setReady] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     try { localStorage.setItem('kurt-game', game); } catch { /* ignore */ }
     if (game === 'champions') { setGame(null); setReady(game); return; }
+    if (officialGen(game)) { setGame(officialGen(game)); setReady(game); return; }
     setReady(null);
     loadPack(game).then(p => { if (live) { setGame(p); setReady(game); } }).catch(() => live && setGameId('champions'));
     return () => { live = false; };
   }, [game]);
-  if (ready !== game) return <div className="loading">Loading {PACKS.find(p => p.id === game)?.title}…</div>;
+  if (ready !== game) return <div className="loading">Loading {PACKS.find(p => p.id === game)?.title || 'game'}…</div>;
   return <Calc key={game} game={game} setGameId={setGameId} />;
 }
+
+const officialGen = (id: string) => (/^gen\d+$/.test(id) ? +id.slice(3) : 0);
+const GEN_NAMES: Record<number, string> = {1: 'Red/Blue/Yellow', 2: 'Gold/Silver/Crystal', 3: 'Ruby/Sapphire/Emerald/FRLG', 4: 'Diamond/Pearl/Platinum/HGSS',
+  5: 'Black/White/B2W2', 6: 'X/Y/ORAS', 7: 'Sun/Moon/USUM', 8: 'Sword/Shield', 9: 'Scarlet/Violet'};
 
 function GamePicker({game, set}: {game: string; set: (g: string) => void}) {
   const gens = [...new Set(PACKS.map(p => p.gen))].sort();
   return <label className="fmt">Game<select value={game} onChange={e => set(e.target.value)}>
     <option value="champions">Pokémon Champions (Lv 50, SP)</option>
+    <optgroup label="Official games (all Pokémon and moves, no trainers)">
+      {[...OFFICIAL_GENS].reverse().map(n => <option key={n} value={`gen${n}`}>Gen {n}{GEN_NAMES[n] ? `: ${GEN_NAMES[n]}` : ' (new)'}</option>)}</optgroup>
     {gens.map(g => <optgroup key={g} label={`Gen ${g} mechanics`}>
       {PACKS.filter(p => p.gen === g).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
   </select></label>;
@@ -104,6 +111,8 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
     <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Scr</Toggle>
       <Toggle on={f.auroraVeil} set={v => u({auroraVeil: v})}>Aurora Veil</Toggle><Toggle on={f.friendGuard} set={v => u({friendGuard: v})}>Friend Guard</Toggle>
       <Toggle on={f.stealthRock} set={v => u({stealthRock: v})}>Stealth Rock</Toggle></div>
+    {badgeRules() && <label className="fsel" title="Badges held by Team A (your team). Gen 2-3 games boost your stats, and in Gen 2 your moves' types, as you earn them.">Badges (A)<select value={f.badges} onChange={e => u({badges: +e.target.value})}>
+      {Array.from({length: badgeRules()!.max + 1}, (_, n) => <option key={n} value={n}>{n}</option>)}</select></label>}
     <label className="fsel">Spikes<select value={f.spikes} onChange={e => u({spikes: +e.target.value})}>{[0, 1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
     <button className="reset" onClick={() => set(defaultField())}>Reset field</button>
   </div>;
@@ -121,7 +130,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     setS(p => ({...p, trainer: i, teamB: Array.from({length: 10}, (_, k) => mons[k] || emptySet()),
       field: {...p.field, gameType: t.battle === 'Doubles' ? 'Doubles' : 'Singles'}}));
     setSelDef(0);
-    const vg = VERSION_GROUP[PACK!.id];
+    const vg = PACK ? VERSION_GROUP[PACK.id] : undefined;
     if (vg) mons.forEach((m, k) => m.auto && defaultMoves(m.species, m.level || 50, vg).then(mv => setS(p => {
       const cur = p.teamB[k];
       if (p.trainer !== i || cur.species !== m.species || !cur.auto || !mv.length) return p;
@@ -132,6 +141,9 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
 
   const attackers = s.attackingA ? s.teamA : s.teamB;
   const defenders = s.attackingA ? s.teamB : s.teamA;
+  // Team A is the player's side for badge boosts.
+  const playerA = useMemo(() => s.teamA.map(m => ({...m, player: true})), [s.teamA]);
+  const calcAtk = s.attackingA ? playerA : s.teamB, calcDef = s.attackingA ? s.teamB : playerA;
   const [drag, setDrag] = useState<{team: 'A' | 'B'; from: number; over: number} | null>(null);
   const [view, setView] = useState<{A: 'top' | 'bench'; B: 'top' | 'bench'}>({A: 'top', B: 'top'});
   const [selDef, setSelDef] = useState(0);
@@ -184,14 +196,14 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
   };
 
   const atkTeam: 'A' | 'B' = atkIsA ? 'A' : 'B', defTeam: 'A' | 'B' = atkIsA ? 'B' : 'A';
-  const pooled = pool === 'all' ? attackers : attackers.slice(0, 6);
+  const pooled = pool === 'all' ? calcAtk : calcAtk.slice(0, 6);
   return <div className="app">
     <Datalists />
     <header className="top">
       <Brand />
       <GamePicker game={game} set={setGameId} />
       <button className="flip" onClick={() => setS(p => ({...p, attackingA: !p.attackingA}))}>⇄ Flip teams</button>
-      {classic && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
+      {classic && PACK && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
       <div className="spacer" />
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
@@ -213,7 +225,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
 
     <div className="bottom">
     <section className="panel matchups">
-      <DefenderView attackers={pooled} defenders={defenders} field={s.field} sel={selDef} setSel={setSelDef}
+      <DefenderView attackers={pooled} defenders={calcDef} field={s.field} sel={selDef} setSel={setSelDef}
         extra={<div className="pool"><span className="muted">Moves from</span><div className="seg small">
           <button className={pool === 'all' ? 'on' : ''} onClick={() => setPool('all')}>All 10</button>
           <button className={pool === 'top' ? 'on' : ''} onClick={() => setPool('top')}>Top 6</button></div><Legend /></div>} />

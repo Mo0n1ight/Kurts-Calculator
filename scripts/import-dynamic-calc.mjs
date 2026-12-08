@@ -75,7 +75,7 @@ function firstObject(txt) {
 }
 
 function fixSpecies(n) {
-  n = n.replace(/♂/g, '-M').replace(/♀/g, '-F').replace(/-Glitched$/, '').trim();
+  n = n.replace(/♂/g, '-M').replace(/♀/g, '-F').trim();
   const reg = {Alolan: 'Alola', Galarian: 'Galar', Hisuian: 'Hisui', Paldean: 'Paldea'};
   let m = n.match(/^(Alolan|Galarian|Hisuian|Paldean) (.+)$/); if (m) return `${m[2]}-${reg[m[1]]}`;
   m = n.match(/^(\S+) (\S+) Forme?$/); if (m) return `${m[1]}-${m[2]}`;

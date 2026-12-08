@@ -1,9 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
+import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip} from './components';
-import {usePokemon} from './pokeapi';
+import {useSprite} from './pokeapi';
 
 export const TOP_N = 20;
 
@@ -37,8 +37,8 @@ function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
 }
 
 function MiniSprite({species}: {species: string}) {
-  const info = usePokemon(species);
-  return <span className="msprite">{info?.sprite ? <img src={info.sprite} alt="" /> : species[0]}</span>;
+  const src = useSprite(species);
+  return <span className="msprite">{src ? <img src={src} alt="" /> : species[0]}</span>;
 }
 
 function DefenderHeader({d}: {d: MonSet}) {
@@ -61,9 +61,9 @@ function DefenderHeader({d}: {d: MonSet}) {
   </div>;
 }
 
-function SpeedTag({a, d}: {a: MonSet; d: MonSet}) {
+function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
   if (MODE === 'classic') {
-    const sa = monStat(a, 'spe'), sd = monStat(d, 'spe');
+    const sa = battleSpeed(a, field), sd = battleSpeed(d, field);
     const cls = sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie';
     return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
   }
@@ -111,7 +111,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
     </div>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
-      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span>Def {bulks[0]?.def}</span><span>SpD {bulks[0]?.spd}</span><span>Spe {spe[0]}</span></>
+      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span>Def {bulks[0]?.def}</span><span>SpD {bulks[0]?.spd}</span><span>Spe {battleSpeed(cur.d, field)}</span></>
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
       <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}{extra}</div>
@@ -126,7 +126,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
           <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
-            <SpeedTag a={a} d={cur.d} /></td>
+            <SpeedTag a={a} d={cur.d} field={field} /></td>
           {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
         </tr>;
       })}</tbody>
