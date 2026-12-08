@@ -141,7 +141,7 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
           return <button key={i} className={'bcell' + (pick?.set === set ? ' on' : '')} title={label}
             onClick={() => setPick({set, label, source: `${source} · ${tab < 0 ? 'Party' : save.boxes[tab].name}`, gen: save.gen})}
             onDoubleClick={() => addToTeam(set)}>
-            <BoxSprite species={set.species || m.species} /><span className="bname">{m.nickname || set.species}</span><span className="blv">Lv{m.level}</span>
+            <BoxSprite species={set.species || m.species} /><span className="bcname">{m.nickname || set.species}</span><span className="blv">Lv{m.level}</span>
           </button>;
         })}</div>
       </>}

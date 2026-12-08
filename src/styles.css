@@ -225,7 +225,7 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .bcell .bsprite { width: 72px; height: 72px; }
 .bcell.empty { border: 1px dashed var(--line); border-radius: 5px; background: transparent; }
 .bcell.on { border: 2px solid var(--pink); background: #fdf0f4; }
-.bname { font-weight: 700; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bcname { font-weight: 700; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .blv { font-size: 11px; color: var(--mut); }
 .bempty { color: var(--mut); padding: 16px 4px; font-size: 12px; line-height: 1.5; }
 .bwarn { background: #f9d6d0; color: #a3291b; border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
