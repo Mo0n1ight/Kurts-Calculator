@@ -1,8 +1,14 @@
 // Damage engine: wraps Smogon's @smogon/calc in Champions mode (gen 0).
 import {calculate, Generations, Pokemon, Move, Field} from '../vendor/smogon-calc/entry';
 import type {StatID, TypeName} from '../vendor/smogon-calc/entry';
+import {packGeneration, Pack} from './packgen';
 
-export const gen = Generations.get(0 as any);
+/** Active game. Champions (gen 0, Lv 50, Stat Points) or a classic/ROM-hack data pack (levels, EVs, IVs). */
+export let gen: any = Generations.get(0 as any);
+export let MODE: 'champions' | 'classic' = 'champions';
+export let PACK: Pack | null = null;
+export const MAX_EV_TOTAL = 510;
+export const MAX_EV_STAT = 252;
 export const MAX_SP_TOTAL = 66;
 export const MAX_SP_STAT = 32;
 export const STATS: StatID[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
@@ -17,6 +23,11 @@ export interface MonSet {
   item: string;
   moves: string[]; // 4 slots, '' if empty
   status: '' | 'brn';
+  // Classic games only:
+  level?: number;
+  evs?: SP;
+  ivs?: SP;
+  auto?: boolean; // moves filled in from the default level-up moveset
 }
 
 export const emptySP = (): SP => ({hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0});
@@ -24,16 +35,39 @@ export const emptySet = (): MonSet => ({species: '', nature: 'Hardy', sp: emptyS
 
 const id = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export const SPECIES_NAMES = [...gen.species].map(s => s.name).sort();
-export const MOVE_NAMES = [...gen.moves].map(m => m.name).filter(n => n !== '(No Move)').sort();
-export const ITEM_NAMES = [...gen.items].map(i => i.name).sort();
-export const ABILITY_NAMES = [...gen.abilities].map(a => a.name).sort();
-export const NATURES = [...gen.natures].map(n => ({name: n.name, plus: n.plus, minus: n.minus}));
-export const TYPES: TypeName[] = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground',
+const ALL_TYPES: TypeName[] = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground',
   'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'] as TypeName[];
+export let SPECIES_NAMES: string[] = [];
+export let MOVE_NAMES: string[] = [];
+export let ITEM_NAMES: string[] = [];
+export let ABILITY_NAMES: string[] = [];
+export let TYPES: TypeName[] = ALL_TYPES;
+export const NATURES = [...gen.natures].map((n: any) => ({name: n.name as string, plus: n.plus as StatID, minus: n.minus as StatID}));
 
-export const getSpecies = (name: string) => (name ? gen.species.get(id(name) as any) : undefined);
-export const getMove = (name: string) => (name ? gen.moves.get(id(name) as any) : undefined);
+function refreshLists() {
+  SPECIES_NAMES = [...gen.species].map((s: any) => s.name).sort();
+  MOVE_NAMES = (PACK ? Object.keys(PACK.moves) : [...gen.moves].map((m: any) => m.name)).filter(n => n !== '(No Move)' && n !== '-').sort();
+  ITEM_NAMES = [...gen.items].map((i: any) => i.name).sort();
+  ABILITY_NAMES = [...gen.abilities].map((a: any) => a.name).sort();
+  TYPES = ALL_TYPES.filter(t => gen.types.get(id(t)));
+}
+refreshLists();
+
+/** Switch the active game: null = Champions. */
+export function setGame(pack: Pack | null) {
+  PACK = pack;
+  MODE = pack ? 'classic' : 'champions';
+  gen = pack ? packGeneration(pack) : Generations.get(0 as any);
+  refreshLists();
+}
+/** Gen 1-2: no natures or abilities, DVs instead of IVs. */
+export const isGB = () => MODE === 'classic' && gen.num <= 2;
+export const levelOf = (s: MonSet) => (MODE === 'champions' ? 50 : s.level || 50);
+
+export interface SpeciesData { name: string; types: TypeName[]; baseStats: Record<StatID, number>; abilities?: any; baseSpecies?: string; packAbilities?: string[] }
+export interface MoveData { name: string; type: TypeName; category?: string; basePower: number }
+export const getSpecies = (name: string): SpeciesData | undefined => (name ? gen.species.get(id(name)) : undefined);
+export const getMove = (name: string): MoveData | undefined => (name ? gen.moves.get(id(name)) : undefined);
 
 export function natureLabel(n: string) {
   const nat = NATURES.find(x => x.name === n);
@@ -49,7 +83,29 @@ export function statValue(base: number, stat: StatID, sp: number, nature: string
   return Math.floor(mult * (base + sp + 20));
 }
 
+/** Classic (Gen 3+) stat formula. */
+export function classicStat(base: number, stat: StatID, level: number, ev: number, iv: number, nature: string) {
+  const core = Math.floor((2 * base + iv + Math.floor(ev / 4)) * level / 100);
+  if (stat === 'hp') return base === 1 ? 1 : core + level + 10;
+  const nat = NATURES.find(x => x.name === nature);
+  const mult = !nat || nat.plus === nat.minus ? 1 : nat.plus === stat ? 1.1 : nat.minus === stat ? 0.9 : 1;
+  return Math.floor((core + 5) * mult);
+}
+/** A set's actual stat in the active game. */
+export function monStat(set: MonSet, stat: StatID) {
+  const s = getSpecies(set.species);
+  if (!s) return 0;
+  if (MODE === 'champions') return statValue(s.baseStats[stat], stat, set.sp[stat], set.nature);
+  try { const p = makePokemon(set); return stat === 'hp' ? p.maxHP() : p.rawStats[stat]; } catch { return 0; }
+}
+
 export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}) {
+  if (MODE === 'classic') {
+    return new Pokemon(gen, set.species, {
+      level: levelOf(set), nature: set.nature as any, evs: set.evs || emptySP(), ivs: set.ivs || {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31},
+      ability: (set.ability || undefined) as any, item: (set.item || undefined) as any, status: (set.status || '') as any,
+    });
+  }
   const sp = {...set.sp, ...(overrides?.sp || {})};
   return new Pokemon(gen, set.species, {
     nature: (overrides?.nature ?? set.nature) as any,
@@ -192,7 +248,14 @@ export function koText(k: CaseResult['ko']) {
 }
 
 // ---------- Per-defender bulk profiles ----------
-export interface Bulk { hpSP: number; sp: number; plus: boolean; label: string; hp: number; def: number; spd: number }
+export interface Bulk { hpSP: number; sp: number; plus: boolean; label: string; hp: number; def: number; spd: number; exact?: boolean; crit?: boolean }
+/** Classic games: defenders are exact sets, shown as a normal roll and a crit. */
+export function exactProfiles(defSet: MonSet): Bulk[] {
+  if (!getSpecies(defSet.species)) return [];
+  const b = {hpSP: 0, sp: 0, plus: false, hp: monStat(defSet, 'hp'), def: monStat(defSet, 'def'), spd: monStat(defSet, 'spd'), exact: true};
+  return [{...b, label: 'Damage'}, {...b, label: 'Crit', crit: true}];
+}
+export const defenderProfiles = (d: MonSet) => (MODE === 'classic' ? exactProfiles(d) : bulkProfiles(d));
 /** The 8 HP x Def/SpD investment combos for a defender, ordered frail to bulky. */
 export function bulkProfiles(defSet: MonSet): Bulk[] {
   const s = getSpecies(defSet.species);
@@ -219,14 +282,15 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
     const attacker = makePokemon(atkSet);
     if (field.atkBoost) { attacker.boosts.atk = field.atkBoost; attacker.boosts.spa = field.atkBoost; }
     const move = new Move(gen, moveName, {isCrit: field.crit});
+    const critMove = new Move(gen, moveName, {isCrit: true});
     const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
     const f = toField(field);
     let desc = '';
     const hits = bulks.map((b, i) => {
       const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
-      const defender = makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
-      const r = calculate(gen, attacker, defender, move, f);
-      if (i === bulks.length - 1) desc = r.desc();
+      const defender = b.exact ? makePokemon(defSet) : makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
+      const r = calculate(gen, attacker, defender, b.crit ? critMove : move, f);
+      if (i === 0 || !b.exact && i === bulks.length - 1) desc = r.desc();
       const rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
       return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko: koInfo(rolls, eff),

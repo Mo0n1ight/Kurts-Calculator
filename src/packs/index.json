@@ -1,0 +1,282 @@
+[
+ {
+  "id": "ckplus",
+  "title": "Crystal Kaizo+",
+  "gen": 2,
+  "species": 251,
+  "moves": 267,
+  "trainers": 330
+ },
+ {
+  "id": "ckplusxp",
+  "title": "Crystal Kaizo+ (XP)",
+  "gen": 2,
+  "species": 251,
+  "moves": 267,
+  "trainers": 57
+ },
+ {
+  "id": "em",
+  "title": "Emerald",
+  "gen": 3,
+  "species": 386,
+  "moves": 354,
+  "trainers": 1099
+ },
+ {
+  "id": "fr",
+  "title": "Fire Red",
+  "gen": 3,
+  "species": 386,
+  "moves": 354,
+  "trainers": 805
+ },
+ {
+  "id": "ek",
+  "title": "Emerald Kaizo",
+  "gen": 3,
+  "species": 392,
+  "moves": 361,
+  "trainers": 922
+ },
+ {
+  "id": "fro",
+  "title": "Fire Red Omega",
+  "gen": 3,
+  "species": 386,
+  "moves": 354,
+  "trainers": 1206
+ },
+ {
+  "id": "roysaph",
+  "title": "Royal Sapphire",
+  "gen": 3,
+  "species": 389,
+  "moves": 354,
+  "trainers": 1058
+ },
+ {
+  "id": "navy",
+  "title": "Navy Sapphire",
+  "gen": 3,
+  "species": 823,
+  "moves": 621,
+  "trainers": 1127
+ },
+ {
+  "id": "pt",
+  "title": "Platinum",
+  "gen": 4,
+  "species": 496,
+  "moves": 468,
+  "trainers": 926
+ },
+ {
+  "id": "hgss",
+  "title": "HeartGold/SoulSilver",
+  "gen": 4,
+  "species": 507,
+  "moves": 468,
+  "trainers": 737
+ },
+ {
+  "id": "rp",
+  "title": "Renegade Platinum",
+  "gen": 4,
+  "species": 499,
+  "moves": 468,
+  "trainers": 1059
+ },
+ {
+  "id": "sgss",
+  "title": "Sacred Gold/Storm Silver",
+  "gen": 4,
+  "species": 507,
+  "moves": 468,
+  "trainers": 737
+ },
+ {
+  "id": "ster",
+  "title": "Sterling Silver 1.16",
+  "gen": 4,
+  "species": 507,
+  "moves": 470,
+  "trainers": 434
+ },
+ {
+  "id": "ster117",
+  "title": "Sterling Silver 1.17",
+  "gen": 4,
+  "species": 507,
+  "moves": 468,
+  "trainers": 737
+ },
+ {
+  "id": "azure",
+  "title": "Azure Platinum",
+  "gen": 4,
+  "species": 507,
+  "moves": 467,
+  "trainers": 1372
+ },
+ {
+  "id": "garbgold",
+  "title": "Garbage Gold Deluxe",
+  "gen": 4,
+  "species": 1391,
+  "moves": 906,
+  "trainers": 738
+ },
+ {
+  "id": "rg",
+  "title": "Rose Gold",
+  "gen": 4,
+  "species": 1390,
+  "moves": 905,
+  "trainers": 737
+ },
+ {
+  "id": "pk",
+  "title": "Platinum Kaizo",
+  "gen": 4,
+  "species": 505,
+  "moves": 466,
+  "trainers": 478
+ },
+ {
+  "id": "bw",
+  "title": "Black/White",
+  "gen": 5,
+  "species": 651,
+  "moves": 559,
+  "trainers": 615
+ },
+ {
+  "id": "bw2",
+  "title": "Black 2/White 2",
+  "gen": 5,
+  "species": 653,
+  "moves": 559,
+  "trainers": 813
+ },
+ {
+  "id": "bb",
+  "title": "Blaze Black/Volt White",
+  "gen": 5,
+  "species": 666,
+  "moves": 559,
+  "trainers": 615
+ },
+ {
+  "id": "bb2",
+  "title": "Blaze Black 2/Volt White 2",
+  "gen": 5,
+  "species": 676,
+  "moves": 559,
+  "trainers": 844
+ },
+ {
+  "id": "bb2redux1-4",
+  "title": "Blaze Black 2/Volt White 2 Redux 1.4",
+  "gen": 5,
+  "species": 691,
+  "moves": 559,
+  "trainers": 888
+ },
+ {
+  "id": "vw",
+  "title": "Vintage White",
+  "gen": 5,
+  "species": 666,
+  "moves": 559,
+  "trainers": 615
+ },
+ {
+  "id": "vwplus",
+  "title": "Vintage White Plus",
+  "gen": 5,
+  "species": 666,
+  "moves": 559,
+  "trainers": 616
+ },
+ {
+  "id": "casc",
+  "title": "Cascade White 2",
+  "gen": 5,
+  "species": 653,
+  "moves": 559,
+  "trainers": 813
+ },
+ {
+  "id": "pitch",
+  "title": "Pitch Black 2",
+  "gen": 5,
+  "species": 676,
+  "moves": 559,
+  "trainers": 813
+ },
+ {
+  "id": "w2k",
+  "title": "White 2 Kaizo",
+  "gen": 5,
+  "species": 676,
+  "moves": 559,
+  "trainers": 813
+ },
+ {
+  "id": "ax",
+  "title": "Ancestral X",
+  "gen": 6,
+  "species": 816,
+  "moves": 617,
+  "trainers": 346
+ },
+ {
+  "id": "exwy",
+  "title": "Eternal X/Wilting Y Insanity Rebalanced",
+  "gen": 6,
+  "species": 797,
+  "moves": 617,
+  "trainers": 1012
+ },
+ {
+  "id": "rrss",
+  "title": "Rising Ruby/Sinking Sapphire",
+  "gen": 6,
+  "species": 824,
+  "moves": 621,
+  "trainers": 1085
+ },
+ {
+  "id": "pspm",
+  "title": "Photonic Sun/Prismatic Moon",
+  "gen": 7,
+  "species": 964,
+  "moves": 728,
+  "trainers": 556
+ },
+ {
+  "id": "inc",
+  "title": "Inclement Emerald",
+  "gen": 8,
+  "species": 1212,
+  "moves": 755,
+  "trainers": 987
+ },
+ {
+  "id": "inc-noev",
+  "title": "Inclement Emerald (No EVs)",
+  "gen": 8,
+  "species": 1212,
+  "moves": 755,
+  "trainers": 988
+ },
+ {
+  "id": "lumi",
+  "title": "Luminescent Platinum",
+  "gen": 8,
+  "species": 581,
+  "moves": 809,
+  "trainers": 1069
+ }
+]

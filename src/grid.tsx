@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {MonSet, FieldState, getMove, getSpecies, bulkProfiles, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
+import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip} from './components';
 import {usePokemon} from './pokeapi';
@@ -62,6 +62,11 @@ function DefenderHeader({d}: {d: MonSet}) {
 }
 
 function SpeedTag({a, d}: {a: MonSet; d: MonSet}) {
+  if (MODE === 'classic') {
+    const sa = monStat(a, 'spe'), sd = monStat(d, 'spe');
+    const cls = sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie';
+    return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
+  }
   const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
   const spe = statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature);
   const lo = statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), hi = statValue(ds.baseStats.spe, 'spe', 32, 'Timid');
@@ -75,7 +80,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
   const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
   const cur = defs[k0];
-  const bulks = useMemo(() => (cur ? bulkProfiles(cur.d) : []), [cur?.d.species]);
+  const bulks = useMemo(() => (cur ? defenderProfiles(cur.d) : []), [MODE === 'classic' ? cur?.d : cur?.d.species]);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
     const all: {a: MonSet; move: string; r: MoveVsDef}[] = [];
@@ -95,7 +100,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
   const ds = getSpecies(cur.d.species)!;
-  const spe = [statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), statValue(ds.baseStats.spe, 'spe', 32, 'Timid')];
+  const classic = MODE === 'classic';
+  const spe = classic ? [monStat(cur.d, 'spe')] : [statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), statValue(ds.baseStats.spe, 'spe', 32, 'Timid')];
   return <div className="dview">
     <div className="dtabs" role="tablist" onKeyDown={e => {
       if (e.key === 'ArrowRight') setSel(defs[(k0 + 1) % defs.length].i);
@@ -105,12 +111,13 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
     </div>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
-      <span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
-      <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span>
+      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span>Def {bulks[0]?.def}</span><span>SpD {bulks[0]?.spd}</span><span>Spe {spe[0]}</span></>
+        : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
+      <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}{extra}</div>
-    {rows.length ? <div className="gscroll"><table className="grid">
+    {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
-        <tr><th className="corner">{rows.length} damaging moves <span className="muted">· frail → bulky</span></th>
+        <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
           {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${b.def} Def, ${b.spd} SpD`}>{b.label}<div>{b.hp} · {b.def}/{b.spd}</div></th>)}</tr>
       </thead>
       <tbody>{rows.map(({a, move, r}, ri) => {

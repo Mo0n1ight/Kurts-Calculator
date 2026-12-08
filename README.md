@@ -12,6 +12,17 @@ A desktop damage calculator for Pokémon Champions: 10 attackers vs 10 defenders
 - **Type summary** for the attacking team: 4x weak, 2x weak, 2x resist, 4x resist, immune, and net, for all 18 types.
 - Teams autosave, and can be saved or loaded as JSON.
 
+## Older games and ROM hacks
+
+The **Game** menu switches between Champions and 35 bundled games, each running on its own generation's damage mechanics with the game's own stats, types, moves and trainers:
+
+- 32 games from [Dynamic Calc](https://github.com/hzla/Dynamic-Calc) (Gen 3-8: vanilla Emerald, FireRed, Platinum, HGSS, BW, B2W2 and hacks such as Emerald Kaizo, Renegade Platinum, Sacred Gold, Blaze Black 2 Redux, Inclement Emerald, Luminescent Platinum).
+- Crystal Kaizo+, CK+ XP and Platinum Kaizo from [Emi's Calc](https://emi.dev/ck+/) (Gen 2 games use DVs, with no natures or abilities).
+
+In these games every Pokémon has a level, EVs and IVs (DVs in Gen 2), defenders use their exact stats, and the matchup grid shows a normal hit and a crit. **Opponent** lists every trainer in the game: pick one (or step with ◀ ▶) to load their team as Team B. When a trainer's moves aren't listed, the default level-up moves for that level are filled in from PokeAPI and shown in italics.
+
+The packs are a one-time pull, rebuilt with `node scripts/import-dynamic-calc.mjs` and `npx tsx scripts/import-emi.ts` (in that order). Both only parse the source data as JSON.
+
 Damage math and Champions data come from Smogon's damage calc (`@smogon/calc`, Champions mode). Sprites, learnsets, accuracy and move descriptions come from PokeAPI and are cached after the first lookup.
 
 ## Run

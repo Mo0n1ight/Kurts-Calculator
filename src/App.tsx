@@ -1,5 +1,8 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {MonSet, FieldState, defaultField, emptySet, emptySP} from './engine';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP} from './engine';
+import {PACKS, loadPack} from './packload';
+import {VERSION_GROUP, PackMon} from './packgen';
+import {defaultMoves} from './pokeapi';
 import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
@@ -9,20 +12,71 @@ function Brand() {
   return <div className="brand">
     <span className="mascot"><img src="./slowking.png" alt="Slowking" /></span>
     <div><div className="bname">Kurt's Calculator</div>
-      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · 10v10 Champions</span></div></div>
+      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : '10v10 Champions'}</span></div></div>
   </div>;
 }
 
-interface State { teamA: MonSet[]; teamB: MonSet[]; attackingA: boolean; field: FieldState }
-const STORE = 'champcalc-state-v1';
+interface State { teamA: MonSet[]; teamB: MonSet[]; attackingA: boolean; field: FieldState; trainer?: number }
+const storeKey = (game: string) => (game === 'champions' ? 'champcalc-state-v1' : `kurt-state-${game}`);
 const blankTeam = () => Array.from({length: 10}, emptySet);
-const initial = (): State => {
+const initial = (game: string) => (): State => {
   try {
-    const s = JSON.parse(localStorage.getItem(STORE) || '');
+    const s = JSON.parse(localStorage.getItem(storeKey(game)) || '');
     if (s?.teamA?.length === 10) return {...s, field: {...defaultField(), ...s.field}};
   } catch { /* first run */ }
+  if (game !== 'champions') return {teamA: blankTeam(), teamB: blankTeam(), attackingA: true, field: {...defaultField(), gameType: 'Singles'}};
   return {teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true, field: defaultField()};
 };
+
+const KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
+const toSP = (a: number[]) => Object.fromEntries(KEYS.map((k, i) => [k, a[i] ?? 0])) as SP;
+const packMonToSet = (m: PackMon): MonSet => ({...emptySet(), species: m.s, nature: m.n || 'Hardy', ability: m.a, item: m.it,
+  moves: [...m.m, '', '', '', ''].slice(0, 4), level: m.l, evs: toSP(m.ev), ivs: toSP(m.iv), auto: m.m.length === 0});
+
+/** Searchable list of every trainer in the game, with previous/next buttons. Loads into Team B. */
+function TrainerPicker({current, onLoad}: {current?: number; onLoad: (i: number) => void}) {
+  const trainers = PACK!.trainers;
+  const labels = useMemo(() => trainers.map(t => `${t.name} · Lv ${Math.max(...t.mons.map(m => m.l))}${t.battle === 'Doubles' ? ' · Doubles' : ''} · #${t.id}`), [trainers]);
+  const [text, setText] = useState(current != null ? labels[current] : '');
+  useEffect(() => setText(current != null ? labels[current] || '' : ''), [current, labels]);
+  const pick = (t: string) => { const i = labels.indexOf(t); if (i >= 0) onLoad(i); };
+  return <div className="trainer">
+    <span>Opponent</span>
+    <button className="sm" title="Previous trainer" disabled={!current} onClick={() => onLoad((current ?? 1) - 1)}>◀</button>
+    <input list="dl-trainers" value={text} placeholder={`Search ${trainers.length} trainers…`} onFocus={e => e.target.select()}
+      onChange={e => { setText(e.target.value); pick(e.target.value); }} onBlur={() => setText(current != null ? labels[current] : '')} />
+    <datalist id="dl-trainers">{labels.map(l => <option key={l} value={l} />)}</datalist>
+    <button className="sm" title="Next trainer" disabled={current != null && current >= trainers.length - 1} onClick={() => onLoad(current == null ? 0 : current + 1)}>▶</button>
+  </div>;
+}
+
+/** Picks the game, loads its data pack, then shows the calculator for it. */
+export default function App() {
+  const [game, setGameId] = useState(() => {
+    const g = localStorage.getItem('kurt-game') || 'champions';
+    return g === 'champions' || PACKS.some(p => p.id === g) ? g : 'champions';
+  });
+  const [ready, setReady] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    try { localStorage.setItem('kurt-game', game); } catch { /* ignore */ }
+    if (game === 'champions') { setGame(null); setReady(game); return; }
+    setReady(null);
+    loadPack(game).then(p => { if (live) { setGame(p); setReady(game); } }).catch(() => live && setGameId('champions'));
+    return () => { live = false; };
+  }, [game]);
+  if (ready !== game) return <div className="loading">Loading {PACKS.find(p => p.id === game)?.title}…</div>;
+  return <Calc key={game} game={game} setGameId={setGameId} />;
+}
+
+function GamePicker({game, set}: {game: string; set: (g: string) => void}) {
+  const gens = [...new Set(PACKS.map(p => p.gen))].sort();
+  return <label className="fmt">Game<select value={game} onChange={e => set(e.target.value)}>
+    <option value="champions">Pokémon Champions (Lv 50, SP)</option>
+    {gens.map(g => <optgroup key={g} label={`Gen ${g} mechanics`}>
+      {PACKS.filter(p => p.gen === g).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
+  </select></label>;
+}
 
 function Toggle({on, set, children}: {on: boolean; set: (v: boolean) => void; children: React.ReactNode}) {
   return <button className={'tog' + (on ? ' on' : '')} onClick={() => set(!on)}>{children}</button>;
@@ -55,10 +109,26 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
   </div>;
 }
 
-export default function App() {
-  const [s, setS] = useState<State>(initial);
+function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void}) {
+  const [s, setS] = useState<State>(initial(game));
   const fileRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* ignore */ } }, [s]);
+  useEffect(() => { try { localStorage.setItem(storeKey(game), JSON.stringify(s)); } catch { /* ignore */ } }, [s]);
+  const classic = MODE === 'classic';
+  const loadTrainer = (i: number) => {
+    const t = PACK?.trainers[i];
+    if (!t) return;
+    const mons = t.mons.slice(0, 10).map(packMonToSet);
+    setS(p => ({...p, trainer: i, teamB: Array.from({length: 10}, (_, k) => mons[k] || emptySet()),
+      field: {...p.field, gameType: t.battle === 'Doubles' ? 'Doubles' : 'Singles'}}));
+    setSelDef(0);
+    const vg = VERSION_GROUP[PACK!.id];
+    if (vg) mons.forEach((m, k) => m.auto && defaultMoves(m.species, m.level || 50, vg).then(mv => setS(p => {
+      const cur = p.teamB[k];
+      if (p.trainer !== i || cur.species !== m.species || !cur.auto || !mv.length) return p;
+      const teamB = [...p.teamB]; teamB[k] = {...cur, moves: [...mv, '', '', '', ''].slice(0, 4)};
+      return {...p, teamB};
+    })).catch(() => { /* offline */ }));
+  };
 
   const attackers = s.attackingA ? s.teamA : s.teamB;
   const defenders = s.attackingA ? s.teamB : s.teamA;
@@ -102,7 +172,7 @@ export default function App() {
   const atkIsA = s.attackingA;
 
   const exportTeams = () => {
-    const blob = new Blob([JSON.stringify({format: 'champions', teamA: s.teamA, teamB: s.teamB, field: s.field}, null, 2)], {type: 'application/json'});
+    const blob = new Blob([JSON.stringify({format: game, teamA: s.teamA, teamB: s.teamB, field: s.field}, null, 2)], {type: 'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kurts-calculator-teams.json'; a.click();
   };
   const importTeams = async (file: File) => {
@@ -119,14 +189,15 @@ export default function App() {
     <Datalists />
     <header className="top">
       <Brand />
-      <label className="fmt">Format<select value="champions" disabled><option value="champions">Pokémon Champions (Lv 50, SP)</option></select></label>
+      <GamePicker game={game} set={setGameId} />
       <button className="flip" onClick={() => setS(p => ({...p, attackingA: !p.attackingA}))}>⇄ Flip teams</button>
+      {classic && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
       <div className="spacer" />
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
-      <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>
-      <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true}))}>Clear</button>
+      {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
+      <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
 
     <section className="panel team atk">

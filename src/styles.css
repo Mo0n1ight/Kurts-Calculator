@@ -157,3 +157,27 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 .gscroll { flex: 1; min-height: 0; overflow-y: auto; }
 .gscroll thead th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
 .c .hp { opacity: .85; margin-left: 8px; font-size: 10.5px; }
+
+/* Classic games (ROM hacks / older gens) */
+.loading { display: grid; place-items: center; height: 100vh; font: 600 18px Georgia, serif; color: var(--mut); }
+.trainer { display: flex; align-items: center; gap: 4px; color: #d9c8b4; }
+.trainer input { width: 330px; height: 28px; background: #fffaf2; font-size: 12px; }
+.trainer button { padding: 0 8px; }
+.lvl { display: flex; align-items: center; gap: 2px; font-size: 10px; color: var(--mut); flex: none; }
+.lvl input { width: 32px; height: 20px; padding: 0 2px; font-size: 11px; text-align: center; }
+.abody.classic { grid-template-columns: 152px minmax(0, 1fr); }
+.cstats input { width: 30px; }
+.cstats input.iv { width: 22px; }
+.dbody .dmoves { display: grid; gap: 3px; font-size: 10.5px; align-content: start; padding-top: 14px; min-width: 0; }
+.dmoves > div { display: flex; gap: 3px; align-items: center; white-space: nowrap; overflow: hidden; }
+.dmoves > div span { overflow: hidden; text-overflow: ellipsis; }
+.dmoves i { color: var(--mut); font-size: 9.5px; }
+.moves.auto .move { font-style: italic; }
+.card.def .mhead .nature { width: 78px; }
+table.grid.exact td.c { min-width: 120px; }
+.trainer input { color: #222; }
+.mhead input.species { min-width: 0; flex: 1; }
+table.grid.exact { width: auto; }
+table.grid.exact td.c { width: 300px; }
+table.grid.exact th.sp { width: 300px; }
+.arow select.nature { flex: 1.3; }

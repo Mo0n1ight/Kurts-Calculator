@@ -2,7 +2,8 @@ import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
-  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, SPREADS, TYPES, effectiveness,
+  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf,
+  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB,
 } from './engine';
 import {usePokemon, useMoveInfo} from './pokeapi';
 
@@ -14,7 +15,7 @@ export const TYPE_COLOR: Record<string, string> = {
 const ABBR: Record<string, string> = {Normal: 'NOR', Fire: 'FIR', Water: 'WAT', Electric: 'ELE', Grass: 'GRA', Ice: 'ICE', Fighting: 'FIG',
   Poison: 'POI', Ground: 'GRO', Flying: 'FLY', Psychic: 'PSY', Bug: 'BUG', Rock: 'ROC', Ghost: 'GHO', Dragon: 'DRA', Dark: 'DAR', Steel: 'STE', Fairy: 'FAI'};
 export const TypeChip = ({t, small, abbr}: {t: string; small?: boolean; abbr?: boolean}) => {
-  const [base, mod] = t.split(' ');
+  const [base, mod] = (t || '???').split(' ');
   const label = abbr ? (ABBR[base] || base) + (mod === '4x' ? '×4' : mod === '1/4' ? '¼' : '') : t;
   return <span className={'ty' + (small ? ' sm' : '') + (abbr ? ' ab' : '') + (mod ? ' strong' : '')} title={t} style={{background: TYPE_COLOR[base] || '#888'}}>{label}</span>;
 };
@@ -56,7 +57,7 @@ function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onCha
   const setSpecies = (name: string) => {
     if (name === set.species) return;
     const s = getSpecies(name);
-    onChange({...emptySet(), species: name, nature: set.nature, sp: set.sp, item: set.item,
+    onChange({...emptySet(), species: name, nature: set.nature, sp: set.sp, item: set.item, level: set.level, evs: set.evs, ivs: set.ivs,
       ability: s ? (s.abilities as any)[0] || '' : '', moves: name ? set.moves : ['', '', '', '']});
   };
   return <div className="mhead">
@@ -79,13 +80,13 @@ function useAbilities(set: MonSet) {
 function AbilityItem({set, onChange, burn, nature}: {set: MonSet; onChange: (s: MonSet) => void; burn?: boolean; nature?: boolean}) {
   const abilities = useAbilities(set);
   return <div className="arow">
-    {nature && <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
+    {nature && !isGB() && <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
       {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
     </select>}
-    <select className="sm" title="Ability" value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
+    {!isGB() && <select className="sm" title="Ability" value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
       <option value="">No ability</option>
       {abilities.map(a => <option key={a}>{a}</option>)}
-    </select>
+    </select>}
     <PickInput className="sm item" value={set.item} onChange={v => onChange({...set, item: v})} list="dl-items" valid={ITEM_NAMES} placeholder="No item" />
     {burn && <label className="chk" title="Burned: halves physical damage"><input type="checkbox" checked={set.status === 'brn'} onChange={e => onChange({...set, status: e.target.checked ? 'brn' : ''})} />B</label>}
   </div>;
@@ -104,6 +105,47 @@ const NATURE_SHORT = (n: string) => {
   const nat = NATURES.find(x => x.name === n);
   return !nat || nat.plus === nat.minus ? n : `${n} +${STAT_LABEL[nat.plus as StatID]}-${STAT_LABEL[nat.minus as StatID]}`;
 };
+
+// ---------------- Classic games: level, EVs, IVs ----------------
+const IV31 = (): SP => ({hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31});
+function LevelInput({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+  return <label className="lvl" title="Level">Lv<input type="number" min={1} max={100} value={levelOf(set)}
+    onChange={e => onChange({...set, level: Math.max(1, Math.min(100, Math.round(+e.target.value) || 1))})} /></label>;
+}
+function NatureSelect({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+  return <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
+    {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
+  </select>;
+}
+function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+  const sp = getSpecies(set.species)!;
+  const evs = set.evs || emptySP(), ivs = set.ivs || IV31();
+  const total = STATS.reduce((t, k) => t + evs[k], 0);
+  const nat = NATURES.find(n => n.name === set.nature);
+  const setEV = (k: StatID, v: number) => {
+    const val = Math.max(0, Math.min(MAX_EV_STAT, MAX_EV_TOTAL - (total - evs[k]), Math.round(v) || 0));
+    onChange({...set, evs: {...evs, [k]: val}});
+  };
+  const gb = isGB();
+  const setIV = (k: StatID, v: number) => {
+    if (!gb) { onChange({...set, ivs: {...ivs, [k]: Math.max(0, Math.min(31, Math.round(v) || 0))}}); return; }
+    const iv = Math.max(0, Math.min(15, Math.round(v) || 0)) * 2 + 1; // Gen 2 DV, stored as an IV
+    onChange({...set, ivs: {...ivs, [k]: iv, ...(k === 'spa' || k === 'spd' ? {spa: iv, spd: iv} : {})}});
+  };
+  const dv = (k: StatID) => Math.floor(ivs[k] / 2);
+  const hpDV = ((dv('atk') % 2) << 3) | ((dv('def') % 2) << 2) | ((dv('spe') % 2) << 1) | (dv('spa') % 2);
+  return <table className="stats astats cstats">
+    <thead><tr><th></th><th>Base</th><th className={total < MAX_EV_TOTAL ? 'left' : ''} title="EVs used">{total}</th><th title={gb ? 'DVs (0-15). HP DV comes from the others; SpA and SpD share one Special DV.' : 'IVs'}>{gb ? 'DV' : 'IV'}</th><th>Lv{levelOf(set)}</th></tr></thead>
+    <tbody>{STATS.map(k => {
+      const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
+      return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
+        <td><input type="number" min={0} max={MAX_EV_STAT} step={4} value={evs[k]} onChange={e => setEV(k, +e.target.value)} /></td>
+        <td>{gb && k === 'hp' ? <span className="muted">{hpDV}</span>
+          : <input className="iv" type="number" min={0} max={gb ? 15 : 31} value={gb ? dv(k) : ivs[k]} onChange={e => setIV(k, +e.target.value)} />}</td>
+        <td className={'final ' + cls}>{monStat(set, k)}</td></tr>;
+    })}</tbody>
+  </table>;
+}
 
 // ---------------- Attacker card ----------------
 function MoveRow({move, learnable, onChange}: {move: string; learnable: string[] | null; onChange: (m: string) => void}) {
@@ -135,14 +177,13 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
   };
   return <div className={'card atk' + (sp ? '' : ' empty') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}>
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
-      {sp && <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
-        {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
-      </select>}
+      {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
+      {sp && MODE === 'champions' && <NatureSelect set={set} onChange={onChange} />}
     </SpeciesHeader>
     {sp && <>
-      <AbilityItem set={set} onChange={onChange} burn />
-      <div className="abody">
-        <table className="stats astats">
+      <AbilityItem set={set} onChange={onChange} burn nature={MODE === 'classic'} />
+      <div className={'abody' + (MODE === 'classic' ? ' classic' : '')}>
+        {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} /> : <table className="stats astats">
           <thead><tr><th></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
           <tbody>{STATS.map(k => {
             const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
@@ -151,10 +192,10 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
               <td className={'final ' + cls}>{statValue(sp.baseStats[k], k, set.sp[k], set.nature)}</td></tr>;
           })}
           </tbody>
-        </table>
-        <div className="moves">
-          {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={info?.moves?.length ? info.moves : null}
-            onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves}); }} />)}
+        </table>}
+        <div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
+          {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={MODE === 'champions' && info?.moves?.length ? info.moves : null}
+            onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
         </div>
       </div>
       <WRI set={set} />
@@ -167,8 +208,21 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
   const sp = getSpecies(set.species);
   return <div className={'card def' + (sp ? '' : ' empty') + (selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
     onClick={e => { if (!(e.target as HTMLElement).closest('input,select,button')) onSelect?.(); }}>
-    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag} />
-    {sp && <>
+    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
+      {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
+    </SpeciesHeader>
+    {sp && MODE === 'classic' && <>
+      <AbilityItem set={set} onChange={onChange} nature />
+      <div className="abody classic dbody">
+        <ClassicStats set={set} onChange={onChange} />
+        <div className={'dmoves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Default level-up moveset (not listed for this trainer)' : 'Moves (edit them after flipping teams)'}>
+          {set.moves.filter(Boolean).map((m, i) => { const mv = getMove(m); return <div key={i}>{mv && <TypeChip t={mv.type} small abbr />}<span>{m}</span></div>; })}
+          {set.auto && <i>default moves</i>}
+        </div>
+      </div>
+      <WRI set={set} />
+    </>}
+    {sp && MODE === 'champions' && <>
       <AbilityItem set={set} onChange={onChange} />
       <table className="stats dstats">
         <thead><tr><th></th><th>Base</th><th>0</th><th>0+</th><th>32</th><th>32+</th></tr></thead>

@@ -1,9 +1,10 @@
 // PokeAPI lookups for sprites, learnsets, accuracy and move descriptions. Cached in localStorage.
 import {useEffect, useState} from 'react';
-import {getSpecies, MOVE_NAMES, ABILITY_NAMES} from './engine';
+import {getSpecies, MOVE_NAMES, ABILITY_NAMES, MODE, gen} from './engine';
 
 const API = 'https://pokeapi.co/api/v2';
-const CACHE_KEY = 'pokeapi-cache-v2';
+const CACHE_KEY = 'pokeapi-cache-v3';
+try { localStorage.removeItem('pokeapi-cache-v2'); } catch { /* ignore */ }
 type Cache = Record<string, any>;
 let cache: Cache = {};
 try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch { cache = {}; }
@@ -37,6 +38,7 @@ async function getJSON(url: string) {
 }
 
 export interface PokeInfo { sprite: string; moves: string[]; abilities: string[] }
+interface RawInfo { sprite: string; moves: string[]; abilities: [string, boolean][] }
 export interface MoveInfo { accuracy: number | null; pp: number | null; desc: string }
 
 async function fetchPokemonRaw(name: string): Promise<any> {
@@ -46,10 +48,25 @@ async function fetchPokemonRaw(name: string): Promise<any> {
   }
 }
 
-const CHAMP_MOVE_IDS = new Map(MOVE_NAMES.map(n => [id(n), n]));
-const ABILITY_IDS = new Map(ABILITY_NAMES.map(n => [id(n), n]));
+// Name lookups for the active game (rebuilt when the game changes).
+let idsFor: any = null, moveIds = new Map<string, string>(), abilityIds = new Map<string, string>();
+function lookups() {
+  if (idsFor !== gen) { idsFor = gen; moveIds = new Map(MOVE_NAMES.map(n => [id(n), n])); abilityIds = new Map(ABILITY_NAMES.map(n => [id(n), n])); }
+}
+/** Learnable moves and legal abilities in the active game. */
+function present(raw: RawInfo, species: string): PokeInfo {
+  lookups();
+  const moves = [...new Set(raw.moves.map(n => moveIds.get(id(n))).filter(Boolean) as string[])].sort();
+  const packAb: string[] | undefined = (getSpecies(species) as any)?.packAbilities;
+  const abilities = packAb || raw.abilities.filter(([, hidden]) => MODE === 'champions' || !hidden || gen.num >= 5)
+    .map(([n]) => abilityIds.get(id(n))).filter(Boolean) as string[];
+  return {sprite: raw.sprite, moves, abilities};
+}
 
 export function fetchPokemon(species: string): Promise<PokeInfo> {
+  return fetchRaw(species).then(r => present(r, species));
+}
+function fetchRaw(species: string): Promise<RawInfo> {
   const key = `p:${species}`;
   if (cache[key]) return Promise.resolve(cache[key]);
   if (inflight.has(key)) return inflight.get(key)!;
@@ -63,9 +80,8 @@ export function fetchPokemon(species: string): Promise<PokeInfo> {
       const b = slug(base || species.split('-')[0]);
       try { moveNames = moveNames.concat((await fetchPokemonRaw(FORM_FIX[b] || b)).moves.map((m: any) => m.move.name)); } catch { /* ignore */ }
     }
-    const legal = [...new Set(moveNames.map(n => CHAMP_MOVE_IDS.get(id(n))).filter(Boolean) as string[])].sort();
-    const abilities = (raw.abilities || []).map((a: any) => ABILITY_IDS.get(id(a.ability.name))).filter(Boolean) as string[];
-    const info: PokeInfo = {sprite: raw.sprites?.other?.home?.front_default || raw.sprites?.front_default || '', moves: legal, abilities};
+    const info: RawInfo = {sprite: raw.sprites?.other?.home?.front_default || raw.sprites?.front_default || '', moves: [...new Set(moveNames)],
+      abilities: (raw.abilities || []).map((a: any) => [a.ability.name, !!a.is_hidden])};
     cache[key] = info; save();
     return info;
   })();
@@ -92,11 +108,36 @@ export function fetchMove(name: string): Promise<MoveInfo> {
   return p;
 }
 
+/** Default trainer moveset: the last four level-up moves learned at or below `level` in a version group. */
+export async function defaultMoves(species: string, level: number, versionGroup: string): Promise<string[]> {
+  const key = `lu:${versionGroup}:${species}`;
+  let list: [number, string][] = cache[key];
+  if (!list) {
+    const s = slug(species);
+    const raw = await fetchPokemonRaw(FORM_FIX[s] || s);
+    list = [];
+    for (const m of raw.moves) for (const d of m.version_group_details)
+      if (d.version_group.name === versionGroup && d.move_learn_method.name === 'level-up') list.push([d.level_learned_at, m.move.name]);
+    list.sort((a, b) => a[0] - b[0]);
+    cache[key] = list; save();
+  }
+  lookups();
+  const out: string[] = [];
+  for (const [lv, n] of list) {
+    const name = moveIds.get(id(n));
+    if (lv > level || !name) continue;
+    const at = out.indexOf(name); if (at >= 0) out.splice(at, 1);
+    out.push(name);
+  }
+  return out.slice(-4);
+}
+
+const cachedInfo = (species: string) => (cache[`p:${species}`] ? present(cache[`p:${species}`], species) : null);
 export function usePokemon(species: string) {
-  const [info, setInfo] = useState<PokeInfo | null>(cache[`p:${species}`] || null);
+  const [info, setInfo] = useState<PokeInfo | null>(() => cachedInfo(species));
   useEffect(() => {
     let live = true;
-    setInfo(cache[`p:${species}`] || null);
+    setInfo(cachedInfo(species));
     if (species && getSpecies(species)) fetchPokemon(species).then(i => live && setInfo(i)).catch(() => live && setInfo(null));
     return () => { live = false; };
   }, [species]);

@@ -30,4 +30,30 @@ for (const s of sets) {
     ok(Array.isArray(r.range()) && r.range().length === 2, `calc failed: ${s.species} ${m}`);
   }
 }
-console.log(`sanity: ${n} checks passed (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);
+// Classic games: every bundled data pack loads, and every trainer's Pokémon and moves resolve and calculate.
+import('../src/engine').then(E => {
+  ok(E.classicStat(130, 'atk', 100, 252, 31, 'Adamant') === 394, 'classic stat formula: Garchomp Adamant 252 Atk = 394');
+  ok(E.classicStat(108, 'hp', 100, 0, 31, 'Hardy') === 357, 'classic HP formula: Garchomp 0 HP = 357');
+  const dir = path.join(__dirname, '..', 'src', 'packs');
+  const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+  let mons = 0;
+  for (const info of index) {
+    const pack = JSON.parse(fs.readFileSync(path.join(dir, info.id + '.json'), 'utf8'));
+    E.setGame(pack);
+    const sp = (a: number[]) => ({hp: a[0], atk: a[1], def: a[2], spa: a[3], spd: a[4], spe: a[5]});
+    const set = (m: any) => ({...E.emptySet(), species: m.s, nature: m.n, ability: m.a, item: m.it, moves: m.m, level: m.l, evs: sp(m.ev), ivs: sp(m.iv)});
+    const target = set(pack.trainers[pack.trainers.length - 1].mons[0]);
+    for (const t of pack.trainers) for (const m of t.mons) {
+      mons++;
+      ok(E.getSpecies(m.s), `${info.id}: species missing: ${m.s} (${t.name})`);
+      for (const mv of m.m) {
+        ok(E.getMove(mv)?.type, `${info.id}: move missing or untyped: ${mv} (${t.name})`);
+        E.calcMoveVsDefender(set(m), target, mv, E.defaultField(), E.defenderProfiles(target));
+      }
+    }
+  }
+  E.setGame(null);
+  ok(mons > 50000, `expected every trainer Pokémon, found ${mons}`);
+  console.log(`sanity: ${n} checks passed across ${index.length} games (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);
+}).catch(e => { console.error(e); process.exit(1); });
+console.log(`sanity: ${n} champions checks passed (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);
