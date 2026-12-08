@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 const {spawn} = require('child_process');
 
-const REPO = 'Mo0n1ight/Kurt-s-Calculator';
+const REPO = 'Mo0n1ight/Kurts-Calculator';
 const parse = v => (String(v).match(/(\d+)\.(\d+)/) || [0, 0, 0]).slice(1).map(Number); // "v0.02" or "0.2.0" -> [0, 2]
 const newer = (a, b) => a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1];
 
