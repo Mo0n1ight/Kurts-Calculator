@@ -3,7 +3,14 @@ import {MonSet, emptySet, emptySP, getSpecies, getMove, SPECIES_NAMES, MOVE_NAME
   monStat, STATS, STAT_LABEL, levelOf} from './engine';
 import {TypeChip} from './components';
 import {useSprite} from './pokeapi';
-import {parseSave, SaveFile, SaveMon} from './saves';
+import {parseSave, SaveFile, SaveMon, SaveTables} from './saves';
+
+// ROM hacks that number species, moves or items their own way ship index tables (see scripts/import-save-tables.mjs).
+const tableLoaders = import.meta.glob('./savetables/*.json');
+const loadTables = async (packId?: string): Promise<SaveTables | null> => {
+  const l = packId && tableLoaders[`./savetables/${packId}.json`];
+  return l ? ((await l()) as any).default as SaveTables : null;
+};
 
 // ---------- Saved Pokémon (presets) ----------
 export interface Preset { id: string; label: string; source: string; gen: number; set: MonSet }
@@ -89,8 +96,8 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
   const updatePresets = (p: Preset[]) => { setPresets(p); storePresets(p); };
 
   const loadFile = async (f: File) => {
-    const parsed = parseSave(await f.arrayBuffer());
-    if (!parsed) { setError(`${f.name} isn't a save this page can read. It reads Gen 1-4 battery saves and Gen 6-7 decrypted main saves.`); return; }
+    const parsed = parseSave(await f.arrayBuffer(), await loadTables(PACK?.id));
+    if (!parsed) { setError(`${f.name} isn't a save this page can read. It reads Gen 1-5 battery saves and Gen 6-7 decrypted main saves. For a ROM hack, pick that hack as the game first.`); return; }
     setError(''); setSave(parsed); setSaveName(f.name); setTab(-1); setPick(null);
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(parsed)); localStorage.setItem(SAVE_KEY + '-name', f.name); } catch { /* too big */ }
   };
@@ -125,7 +132,7 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
         {save && <span className="muted small">{saveName} · {save.game} · {save.trainer} (ID {save.tid}) · calc game: {gameLabel}</span>}
       </h2>
       {error && <div className="bwarn">{error}</div>}
-      {!save && !error && <div className="bempty">Load a save from Gen 1 (Red, Blue, Yellow), Gen 2 (Gold, Silver, Crystal), Gen 3 (Ruby, Sapphire, Emerald, FireRed, LeafGreen), Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver), Gen 6 (X, Y, Omega Ruby, Alpha Sapphire) or Gen 7 (Sun, Moon, Ultra Sun, Ultra Moon). For 3DS games, use the decrypted main save that Checkpoint or JKSM exports. ROM hacks that keep the original save layout, like Storm Silver or Platinum Kaizo, work too.</div>}
+      {!save && !error && <div className="bempty">Load a save from Gen 1 (Red, Blue, Yellow), Gen 2 (Gold, Silver, Crystal), Gen 3 (Ruby, Sapphire, Emerald, FireRed, LeafGreen), Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver), Gen 5 (Black, White, Black 2, White 2), Gen 6 (X, Y, Omega Ruby, Alpha Sapphire) or Gen 7 (Sun, Moon, Ultra Sun, Ultra Moon). For 3DS games, use the decrypted main save that Checkpoint or JKSM exports. ROM hacks work too: pick the hack as the game first, so hacks that renumber Pokémon (Garbage Gold, Rose Gold, Inclement Emerald) read correctly.</div>}
       {save && <>
         <div className="btabs">
           <button className={tab < 0 ? 'on' : ''} onClick={() => setTab(-1)}>Party</button>

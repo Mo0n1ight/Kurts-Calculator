@@ -5,7 +5,7 @@ import data from './data/savedata.json';
 
 const D = data as unknown as {
   species: Record<string, [string, number]>; exp: Record<string, number[]>; moves: Record<string, string>;
-  abilities: Record<string, string>; items2: Record<string, string>; items3: Record<string, string>; items4: Record<string, string>;
+  abilities: Record<string, string>; items2: Record<string, string>; items3: Record<string, string>; items4: Record<string, string>; items5: Record<string, string>;
   items7: Record<string, string>; g1species: Record<string, number>; g3species: Record<string, number>;
 };
 
@@ -14,6 +14,25 @@ export interface SaveMon {
   moves: string[]; ivs: number[]; evs: number[]; // hp atk def spa spd spe
   ability: string; abilitySlot: number; form: number; female: boolean; pid: number;
 }
+/** Index tables for ROM hacks that renumber species, moves or items (from Dynamic Calc's data). */
+export interface SaveTables {
+  format: 'tables' | 'expansion'; poks: string[]; moves: string[]; abilities?: string[]; items?: string[];
+  growths: number[] | Record<string, number>; shift?: {above: number; add: number};
+}
+// The games' growth-rate order -> PokeAPI growth rate ids
+const GAME_GROWTH = [2, 5, 6, 4, 3, 1];
+const tableName = (n: string) => n.replace(/_(\w)/g, (_, c) => '-' + c.toUpperCase()).trim();
+/** How a Gen 4-5 save's numbers become names: official numbering, or a hack's own tables. */
+interface Names { species(i: number): {name: string; growth?: number} | null; move(i: number): string; item(i: number): string; ability(i: number): string }
+const officialNames = (gen: 4 | 5): Names => ({
+  species: i => (i > 0 && i <= (gen === 4 ? 493 : 649) && D.species[i] ? {name: D.species[i][0]} : null),
+  move: i => D.moves[i] || '', item: i => (gen === 4 ? D.items4 : D.items5)[i] || '', ability: i => D.abilities[i] || '',
+});
+const tableNames = (t: SaveTables): Names => ({
+  species: i => { const n = t.poks[i]; return n && !/^(-+|None|Egg|Bad Egg|\s*)$/.test(n) ? {name: tableName(n), growth: GAME_GROWTH[(t.growths as number[])[i] ?? 0]} : null; },
+  move: i => (i && t.moves[i] && t.moves[i] !== '-' ? t.moves[i] : ''), item: i => (i && t.items?.[i]) || '', ability: i => (i && t.abilities?.[i]) || '',
+});
+
 export interface SaveBox { name: string; mons: (SaveMon | null)[] }
 export interface SaveFile { gen: number; game: string; trainer: string; tid: number; party: SaveMon[]; boxes: SaveBox[] }
 
@@ -23,8 +42,8 @@ export const NATURE_ORDER = ['Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', '
 const ORDERS = ['ABCD', 'ABDC', 'ACBD', 'ACDB', 'ADBC', 'ADCB', 'BACD', 'BADC', 'BCAD', 'BCDA', 'BDAC', 'BDCA',
   'CABD', 'CADB', 'CBAD', 'CBDA', 'CDAB', 'CDBA', 'DABC', 'DACB', 'DBAC', 'DBCA', 'DCAB', 'DCBA'];
 
-const levelFromExp = (dex: number, exp: number) => {
-  const table = D.exp[String(D.species[dex]?.[1] ?? 2)] || [];
+const levelFromExp = (dex: number, exp: number, growthId?: number) => {
+  const table = D.exp[String(growthId ?? D.species[dex]?.[1] ?? 2)] || [];
   let lv = 1;
   while (lv < 100 && exp >= table[lv]) lv++;
   return lv;
@@ -41,7 +60,7 @@ for (let i = 0; i < 26; i++) { G3_CHARS[0xBB + i] = String.fromCharCode(65 + i);
 const g3text = (b: Uint8Array, off: number, len: number) => {
   let s = '';
   for (let i = 0; i < len && b[off + i] !== 0xFF; i++) s += G3_CHARS[b[off + i]] ?? '';
-  return s;
+  return s.trim();
 };
 
 function readG3Mon(b: Uint8Array, off: number, party: boolean): SaveMon | null {
@@ -123,10 +142,12 @@ const g4text = (v: DataView, off: number, len: number) => {
   return s;
 };
 
-function readG4Mon(b: Uint8Array, off: number, party: boolean): SaveMon | null {
-  const v = new DataView(b.buffer, b.byteOffset + off, party ? 236 : 136);
+function readG45Mon(b: Uint8Array, off: number, party: boolean, N: Names, gen5: boolean): SaveMon | null {
+  const size = party ? (gen5 ? 220 : 236) : 136;
+  if (off + size > b.length) return null;
+  const v = new DataView(b.buffer, b.byteOffset + off, size);
   const pid = v.getUint32(0, true), chk = v.getUint16(6, true);
-  const dec = new DataView(new ArrayBuffer(party ? 236 : 136));
+  const dec = new DataView(new ArrayBuffer(size));
   let seed = chk, sum = 0;
   for (let i = 8; i < 136; i += 2) {
     seed = (Math.imul(seed, 0x41C64E6D) + 0x6073) >>> 0;
@@ -138,36 +159,44 @@ function readG4Mon(b: Uint8Array, off: number, party: boolean): SaveMon | null {
   const order = ORDERS[((pid & 0x3E000) >>> 13) % 24];
   const at = (blk: string) => 8 + order.indexOf(blk) * 32;
   const A = at('A'), B = at('B'), C = at('C');
-  const dex = dec.getUint16(A, true);
+  const index = dec.getUint16(A, true);
+  const sp = N.species(index);
   const ivw = dec.getUint32(B + 0x10, true);
-  if (!dex || dex > 493 || ivw & (1 << 30)) return null;
-  let level = levelFromExp(dex, dec.getUint32(A + 8, true));
+  if (!sp || ivw & (1 << 30)) return null;
+  let level = levelFromExp(index, dec.getUint32(A + 8, true), sp.growth);
   if (party) {
     seed = pid;
-    for (let i = 136; i < 236; i += 2) {
+    for (let i = 136; i < size; i += 2) {
       seed = (Math.imul(seed, 0x41C64E6D) + 0x6073) >>> 0;
       dec.setUint16(i, v.getUint16(i, true) ^ (seed >>> 16), true);
     }
     level = dec.getUint8(0x8C) || level;
   }
   const flags = dec.getUint8(B + 0x18);
+  let nick = '';
+  if (gen5) for (let i = 0; i < 11; i++) { const c = dec.getUint16(C + 2 * i, true); if (c === 0xFFFF || !c) break; nick += String.fromCharCode(c); }
+  else nick = g4text(dec, C, 11);
   return {
-    dex, species: D.species[dex][0], nickname: g4text(dec, C, 11), level, nature: NATURE_ORDER[pid % 25],
-    item: D.items4[dec.getUint16(A + 2, true)] || '',
-    moves: [0, 1, 2, 3].map(i => D.moves[dec.getUint16(B + 2 * i, true)] || '').filter(Boolean),
+    dex: index, species: sp.name, nickname: nick, level,
+    nature: gen5 ? NATURE_ORDER[dec.getUint8(B + 0x19)] || 'Hardy' : NATURE_ORDER[pid % 25],
+    item: N.item(dec.getUint16(A + 2, true)),
+    moves: [0, 1, 2, 3].map(i => N.move(dec.getUint16(B + 2 * i, true))).filter(Boolean),
     ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => dec.getUint8(A + 0x10 + i))),
-    ability: D.abilities[dec.getUint8(A + 0x0D)] || '', abilitySlot: pid & 1, form: flags >>> 3, female: !!(flags & 2), pid,
+    ability: N.ability(dec.getUint8(A + 0x0D)), abilitySlot: pid & 1, form: flags >>> 3, female: !!(flags & 2), pid,
   };
 }
 
 const G4_LAYOUTS = [
   // general block size, storage start, storage size, party count offset, party offset, trainer name, boxes start, box stride, box names
   {game: 'HeartGold / SoulSilver', gen: 0xF628, st: 0xF700, ss: 0x12310, cnt: 0x94, party: 0x98, name: 0x64, box0: 0, stride: 0x1000, names: 0x12008},
+  // HG-Engine hacks (Garbage Gold, Rose Gold, ...): a bigger general block, and storage moved to 0x10000
+  {game: 'HeartGold / SoulSilver (HG-Engine)', gen: 0xFFA0, st: 0x10000, ss: 0x12310, cnt: 0x94, party: 0x98, name: 0x64, box0: 0, stride: 0x1000, names: 0x12008},
+  {game: 'HeartGold / SoulSilver (expanded save)', gen: 0xF628, st: 0x10000, ss: 0x12310, cnt: 0x94, party: 0x98, name: 0x64, box0: 0, stride: 0x1000, names: 0x12008},
   {game: 'Platinum', gen: 0xCF2C, st: 0xCF2C, ss: 0x121E4, cnt: 0x9C, party: 0xA0, name: 0x68, box0: 4, stride: 0xFF0, names: 0x11EE4},
   {game: 'Diamond / Pearl', gen: 0xC100, st: 0xC100, ss: 0x121E0, cnt: 0x94, party: 0x98, name: 0x64, box0: 4, stride: 0xFF0, names: 0x11EE4},
 ];
 
-function parseGen4(b: Uint8Array): SaveFile | null {
+function parseGen4(b: Uint8Array, N: Names): SaveFile | null {
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
   for (const L of G4_LAYOUTS) {
     const valid = (start: number, size: number) => start + size <= b.length && view.getUint32(start + size - 0x08, true) === 0x20060623;
@@ -180,11 +209,11 @@ function parseGen4(b: Uint8Array): SaveFile | null {
     if (g === undefined || s === undefined) continue;
     const count = Math.min(6, view.getUint8(g + L.cnt));
     const party: SaveMon[] = [];
-    for (let i = 0; i < count; i++) { const mon = readG4Mon(b, g + L.party + i * 236, true); if (mon) party.push(mon); }
+    for (let i = 0; i < count; i++) { const mon = readG45Mon(b, g + L.party + i * 236, true, N, false); if (mon) party.push(mon); }
     const boxes: SaveBox[] = [];
     for (let bx = 0; bx < 18; bx++) {
       const mons: (SaveMon | null)[] = [];
-      for (let i = 0; i < 30; i++) mons.push(readG4Mon(b, s + L.box0 + bx * L.stride + i * 136, false));
+      for (let i = 0; i < 30; i++) mons.push(readG45Mon(b, s + L.box0 + bx * L.stride + i * 136, false, N, false));
       const name = g4text(view, s + L.names + bx * 40, 20) || `Box ${bx + 1}`;
       boxes.push({name, mons});
     }
@@ -193,6 +222,72 @@ function parseGen4(b: Uint8Array): SaveFile | null {
   return null;
 }
 
+
+// ---------------- Gen 5 (Black/White, Black 2/White 2) ----------------
+function parseGen5(b: Uint8Array, N: Names): SaveFile | null {
+  const count = b[0x18E04];
+  if (count < 1 || count > 6) return null;
+  const party: SaveMon[] = [];
+  for (let i = 0; i < count; i++) { const m = readG45Mon(b, 0x18E08 + i * 220, true, N, true); if (m) party.push(m); }
+  if (!party.length) return null;
+  const boxes: SaveBox[] = [];
+  for (let bx = 0; bx < 24; bx++) {
+    const mons: (SaveMon | null)[] = [];
+    for (let i = 0; i < 30; i++) mons.push(readG45Mon(b, 0x400 + bx * 0x1000 + i * 136, false, N, true));
+    boxes.push({name: `Box ${bx + 1}`, mons});
+  }
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let trainer = '';
+  for (let i = 0; i < 8; i++) { const c = v.getUint16(0x19404 + 2 * i, true); if (c === 0xFFFF || !c) break; trainer += String.fromCharCode(c); }
+  return {gen: 5, game: 'Black / White / Black 2 / White 2', trainer, tid: v.getUint16(0x19414, true), party, boxes};
+}
+
+// ---------------- Emerald on pokeemerald-expansion (Inclement Emerald) ----------------
+// The box struct keeps Gen 3's size and encryption but packs species (11 bits), item, 21-bit experience,
+// 11-bit moves and a separate nature field into the substructures. Mons are found by their language/flags
+// bytes and checked with the usual checksum, as Dynamic Calc's reader does.
+function parseExpansion(b: Uint8Array, T: SaveTables): SaveFile | null {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const idxA = view.getUint32(0xFFC, true), idxB = view.getUint32(0xE000 + 0xFFC, true);
+  const base = idxB > idxA && idxB !== 0xFFFFFFFF ? 0xE000 : 0;
+  const growths = T.growths as Record<string, number>;
+  const party: SaveMon[] = [], found: SaveMon[] = [];
+  const seen = new Set<number>();
+  for (let o = base + 18; o < base + 0xE000 - 62; o += 2) {
+    if (view.getUint16(o, true) !== 0x0202) continue;
+    const off = o - 18, pid = view.getUint32(off, true), key = (pid ^ view.getUint32(off + 4, true)) >>> 0;
+    const d = new DataView(new ArrayBuffer(48));
+    let sum = 0;
+    for (let i = 0; i < 48; i += 4) d.setUint32(i, (view.getUint32(off + 32 + i, true) ^ key) >>> 0, true);
+    for (let i = 0; i < 48; i += 2) sum = (sum + d.getUint16(i, true)) & 0xFFFF;
+    if (sum !== view.getUint16(off + 28, true)) continue;
+    const order = ORDERS[pid % 24], at = (blk: string) => order.indexOf(blk) * 12;
+    const g = at('A'), mv = at('B'), e = at('C'), m = at('D');
+    let sid = d.getUint32(g, true) & 0x7FF;
+    if (T.shift && sid > T.shift.above) sid += T.shift.add;
+    const raw = T.poks[sid];
+    if (!raw || /^(-+|None)$/.test(raw) || seen.has(off)) continue;
+    const ivw = d.getUint32(m + 4, true);
+    if (ivw & (1 << 30)) continue;
+    seen.add(off);
+    const name = tableName(raw);
+    const w0 = d.getUint32(mv, true), w1 = d.getUint32(mv + 4, true);
+    const moves = [w0 & 0x7FF, (w0 >>> 16) & 0x7FF, w1 & 0x7FF, (w1 >>> 16) & 0x7FF].map(i => (i ? T.moves[i] || '' : '')).filter(Boolean);
+    const sec = Math.floor((off - base) / 0x1000), secId = view.getUint16(base + sec * 0x1000 + 0xFF4, true);
+    const mon: SaveMon = {
+      dex: sid, species: name, nickname: g3text(b, off + 8, 10),
+      level: levelFromExp(sid, d.getUint32(g + 4, true) & 0x1FFFFF, GAME_GROWTH[growths[raw] ?? growths[name] ?? 0]),
+      nature: NATURE_ORDER[(d.getUint32(m, true) >>> 26) & 0x1F] || NATURE_ORDER[pid % 25],
+      item: '', moves, ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => d.getUint8(e + i))),
+      ability: '', abilitySlot: (d.getUint32(m + 8, true) >>> 5) & 3, form: 0, female: false, pid,
+    };
+    if (secId === 1 && party.length < 6) party.push(mon); else found.push(mon);
+  }
+  if (!party.length && !found.length) return null;
+  const boxes: SaveBox[] = [];
+  for (let i = 0; i < found.length; i += 30) boxes.push({name: `PC ${i / 30 + 1}`, mons: found.slice(i, i + 30)});
+  return {gen: 3, game: 'Emerald (expansion engine)', trainer: g3text(b, base + 0, 7), tid: 0, party, boxes};
+}
 
 // ---------------- Gens 1 and 2 (Game Boy) ----------------
 const GB_CHARS: Record<number, string> = {0x7F: ' ', 0xE0: '’', 0xE3: '-', 0xE6: '?', 0xE7: '!', 0xE8: '.', 0xEF: '♂', 0xF5: '♀', 0xF4: ','};
@@ -336,12 +431,20 @@ function parse3DS(b: Uint8Array): SaveFile | null {
   return {gen: L.gen, game: L.game, trainer, tid: v.getUint16(L.me, true), party, boxes};
 }
 
-/** Reads a .sav file. Returns null when the format isn't recognised. */
-export function parseSave(buf: ArrayBuffer): SaveFile | null {
+/** Reads a .sav file. Returns null when the format isn't recognised.
+ *  `tables` are the current ROM hack's own index tables, when it renumbers species, moves or items. */
+export function parseSave(buf: ArrayBuffer, tables?: SaveTables | null): SaveFile | null {
   const b = new Uint8Array(buf);
   if (b.length >= 0x8000 && b.length < 0x10000) return parseGB(b.subarray(0, 0x8000));
   if (LAYOUTS_3DS[b.length]) return parse3DS(b);
-  if (b.length >= 0x20000 && b.length < 0x40000) return parseGen3(b.subarray(0, 0x20000));
-  if (b.length >= 0x80000) return parseGen4(b.subarray(0, 0x80000));
+  if (b.length >= 0x20000 && b.length < 0x40000) {
+    const g3 = b.subarray(0, 0x20000);
+    return tables?.format === 'expansion' ? parseExpansion(g3, tables) || parseGen3(g3) : parseGen3(g3);
+  }
+  if (b.length >= 0x80000) {
+    const g45 = b.subarray(0, 0x80000);
+    const custom = tables?.format === 'tables' ? tableNames(tables) : null;
+    return parseGen4(g45, custom || officialNames(4)) || parseGen5(g45, custom || officialNames(5));
+  }
   return null;
 }

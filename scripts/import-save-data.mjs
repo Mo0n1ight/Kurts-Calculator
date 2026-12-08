@@ -16,7 +16,7 @@ const out = {
   exp: {},
   moves: Object.fromEntries(moves.filter(m => +m.id < 10000).map(m => [m.id, m.identifier])),
   abilities: Object.fromEntries(abilities.filter(a => +a.id < 10000).map(a => [a.id, a.identifier])),
-  items2: {}, items3: {}, items4: {}, items7: {},
+  items2: {}, items3: {}, items4: {}, items5: {}, items7: {},
   // Gen 1 internal species index -> national dex
   g1species: {},
   // Gen 3 internal species index -> national dex
@@ -26,6 +26,7 @@ for (const e of exp) (out.exp[e.growth_rate_id] ||= [])[+e.level - 1] = +e.exper
 const itemName = Object.fromEntries(items.map(i => [i.item_id ?? i.id, i.identifier]));
 for (const r of itemIdx) {
   if (r.generation_id === '2') out.items2[r.game_index] = itemName[r.item_id];
+  if (r.generation_id === '5') out.items5[r.game_index] = itemName[r.item_id];
   if (r.generation_id === '7') out.items7[r.game_index] = itemName[r.item_id];
   if (r.generation_id === '3') out.items3[r.game_index] = itemName[r.item_id];
   if (r.generation_id === '4') out.items4[r.game_index] = itemName[r.item_id];
