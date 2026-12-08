@@ -5,7 +5,8 @@ import data from './data/savedata.json';
 
 const D = data as unknown as {
   species: Record<string, [string, number]>; exp: Record<string, number[]>; moves: Record<string, string>;
-  abilities: Record<string, string>; items3: Record<string, string>; items4: Record<string, string>; g3species: Record<string, number>;
+  abilities: Record<string, string>; items2: Record<string, string>; items3: Record<string, string>; items4: Record<string, string>;
+  items7: Record<string, string>; g1species: Record<string, number>; g3species: Record<string, number>;
 };
 
 export interface SaveMon {
@@ -14,7 +15,7 @@ export interface SaveMon {
   ability: string; abilitySlot: number; form: number; female: boolean; pid: number;
 }
 export interface SaveBox { name: string; mons: (SaveMon | null)[] }
-export interface SaveFile { gen: 3 | 4; game: string; trainer: string; tid: number; party: SaveMon[]; boxes: SaveBox[] }
+export interface SaveFile { gen: number; game: string; trainer: string; tid: number; party: SaveMon[]; boxes: SaveBox[] }
 
 export const NATURE_ORDER = ['Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', 'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax', 'Timid', 'Hasty',
   'Serious', 'Jolly', 'Naive', 'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash', 'Calm', 'Gentle', 'Sassy', 'Careful', 'Quirky'];
@@ -192,9 +193,154 @@ function parseGen4(b: Uint8Array): SaveFile | null {
   return null;
 }
 
+
+// ---------------- Gens 1 and 2 (Game Boy) ----------------
+const GB_CHARS: Record<number, string> = {0x7F: ' ', 0xE0: '’', 0xE3: '-', 0xE6: '?', 0xE7: '!', 0xE8: '.', 0xEF: '♂', 0xF5: '♀', 0xF4: ','};
+for (let i = 0; i < 26; i++) { GB_CHARS[0x80 + i] = String.fromCharCode(65 + i); GB_CHARS[0xA0 + i] = String.fromCharCode(97 + i); }
+for (let i = 0; i < 10; i++) GB_CHARS[0xF6 + i] = String(i);
+const gbtext = (b: Uint8Array, off: number, len: number) => {
+  let s = '';
+  for (let i = 0; i < len && b[off + i] !== 0x50; i++) s += GB_CHARS[b[off + i]] ?? '';
+  return s;
+};
+const be16 = (b: Uint8Array, o: number) => (b[o] << 8) | b[o + 1];
+const be24 = (b: Uint8Array, o: number) => (b[o] << 16) | (b[o + 1] << 8) | b[o + 2];
+/** Gen 1-2 mons as the calc stores them: DV d becomes IV 2d+1, stat experience becomes EVs (ceil of the square root, max 252). */
+function gbMon(b: Uint8Array, o: number, dex: number, g2: boolean, nick: string, partyLevel?: number): SaveMon {
+  // Gen 1 box struct: species, hp(2), level, status, types(2), catch rate/item, moves(4) @8, OT @12, exp @14, stat exp @17, DVs @27
+  // Gen 2 box struct: species, item, moves(4) @2, OT @6, exp @8, stat exp @11, DVs @21, ..., level @31
+  const mv = g2 ? 2 : 8, ex = g2 ? 8 : 14, se = g2 ? 11 : 17, dv = g2 ? 21 : 27;
+  const dvs = [b[o + dv] >> 4, b[o + dv] & 15, b[o + dv + 1] >> 4, b[o + dv + 1] & 15]; // atk def spe spc
+  const hpDV = ((dvs[0] & 1) << 3) | ((dvs[1] & 1) << 2) | ((dvs[2] & 1) << 1) | (dvs[3] & 1);
+  const sexp = [0, 1, 2, 3, 4].map(i => Math.min(252, Math.ceil(Math.sqrt(be16(b, o + se + 2 * i))))); // hp atk def spe spc
+  const iv = (d: number) => d * 2 + 1;
+  const level = (partyLevel ?? (g2 ? b[o + 31] : 0)) || levelFromExp(dex, be24(b, o + ex));
+  return {
+    dex, species: D.species[dex][0], nickname: nick, level, nature: 'Hardy',
+    item: g2 ? D.items2[b[o + 1]] || '' : '',
+    moves: [0, 1, 2, 3].map(i => D.moves[b[o + mv + i]] || '').filter(Boolean),
+    ivs: [iv(hpDV), iv(dvs[0]), iv(dvs[1]), iv(dvs[3]), iv(dvs[3]), iv(dvs[2])],
+    evs: [sexp[0], sexp[1], sexp[2], sexp[4], sexp[4], sexp[3]],
+    ability: '', abilitySlot: 0, form: 0, female: false, pid: 0,
+  };
+}
+/** A Gen 1-2 Pokémon list: count, species list, mons, OT names, nicknames. */
+function gbList(b: Uint8Array, o: number, cap: number, size: number, g2: boolean, party: boolean): SaveMon[] {
+  const count = b[o];
+  if (count > cap) return [];
+  const monsAt = o + 2 + cap, otAt = monsAt + cap * size, nickAt = otAt + cap * 11;
+  const out: SaveMon[] = [];
+  for (let i = 0; i < count; i++) {
+    const key = b[o + 1 + i];
+    if (g2 && key === 0xFD) continue; // egg
+    const dex = g2 ? key : D.g1species[key];
+    if (!dex || dex > 251 || !D.species[dex]) continue;
+    const mo = monsAt + i * size;
+    out.push(gbMon(b, mo, dex, g2, gbtext(b, nickAt + i * 11, 11), party ? b[mo + (g2 ? 31 : 33)] : undefined));
+  }
+  return out;
+}
+const sumBytes = (b: Uint8Array, from: number, to: number) => { let s = 0; for (let i = from; i <= to; i++) s += b[i]; return s; };
+
+function parseGB(b: Uint8Array): SaveFile | null {
+  // Gen 2: Crystal and Gold/Silver have different layouts; the checksum tells them apart.
+  const crystal = (sumBytes(b, 0x2009, 0x2B82) & 0xFFFF) === (b[0x2D0D] | (b[0x2D0E] << 8));
+  const gs = (sumBytes(b, 0x2009, 0x2D68) & 0xFFFF) === (b[0x2D69] | (b[0x2D6A] << 8));
+  if (crystal || gs) {
+    const L = crystal ? {party: 0x2865, cur: 0x2D10, curNo: 0x2700, names: 0x2703, game: 'Crystal'}
+      : {party: 0x288A, cur: 0x2D6C, curNo: 0x2724, names: 0x2727, game: 'Gold / Silver'};
+    const curNo = b[L.curNo] & 0x0F;
+    const boxes: SaveBox[] = [];
+    for (let i = 0; i < 14; i++) {
+      const at = i === curNo ? L.cur : (i < 7 ? 0x4000 : 0x6000) + (i % 7) * 0x450;
+      const mons = gbList(b, at, 20, 32, true, false);
+      boxes.push({name: gbtext(b, L.names + i * 9, 9) || `Box ${i + 1}`, mons: Array.from({length: 20}, (_, k) => mons[k] || null)});
+    }
+    return {gen: 2, game: L.game, trainer: gbtext(b, 0x200B, 11), tid: be16(b, 0x2009), party: gbList(b, L.party, 6, 48, true, true), boxes};
+  }
+  // Gen 1
+  if (((~sumBytes(b, 0x2598, 0x3522)) & 0xFF) !== b[0x3523]) return null;
+  const curNo = b[0x284C] & 0x7F;
+  const boxes: SaveBox[] = [];
+  for (let i = 0; i < 12; i++) {
+    const at = i === curNo ? 0x30C0 : (i < 6 ? 0x4000 : 0x6000) + (i % 6) * 0x462;
+    const mons = gbList(b, at, 20, 33, false, false);
+    boxes.push({name: `Box ${i + 1}`, mons: Array.from({length: 20}, (_, k) => mons[k] || null)});
+  }
+  return {gen: 1, game: 'Red / Blue / Yellow', trainer: gbtext(b, 0x2598, 11), tid: be16(b, 0x2605), party: gbList(b, 0x2F2C, 6, 44, false, true), boxes};
+}
+
+// ---------------- Gens 6 and 7 (3DS) ----------------
+const ALOLA = new Set(['rattata', 'raticate', 'raichu', 'sandshrew', 'sandslash', 'vulpix', 'ninetales', 'diglett', 'dugtrio', 'meowth', 'persian',
+  'geodude', 'graveler', 'golem', 'grimer', 'muk', 'exeggutor', 'marowak']);
+function read3DSMon(b: Uint8Array, off: number, party: boolean): SaveMon | null {
+  const v = new DataView(b.buffer, b.byteOffset + off, party ? 260 : 232);
+  const ec = v.getUint32(0, true), chk = v.getUint16(6, true);
+  if (!ec && !chk) return null;
+  const raw = new DataView(new ArrayBuffer(260));
+  let seed = ec, sum = 0;
+  for (let i = 8; i < 232; i += 2) {
+    seed = (Math.imul(seed, 0x41C64E6D) + 0x6073) >>> 0;
+    const w = v.getUint16(i, true) ^ (seed >>> 16);
+    raw.setUint16(i, w, true); sum = (sum + w) & 0xFFFF;
+  }
+  if (sum !== chk) return null;
+  let level = 0;
+  if (party) {
+    seed = ec;
+    for (let i = 232; i < 260; i += 2) { seed = (Math.imul(seed, 0x41C64E6D) + 0x6073) >>> 0; raw.setUint16(i, v.getUint16(i, true) ^ (seed >>> 16), true); }
+    level = raw.getUint8(0xEC);
+  }
+  // Unshuffle the four 56-byte blocks.
+  const order = ORDERS[((ec >>> 13) & 31) % 24];
+  const d = new DataView(new ArrayBuffer(232));
+  for (const blk of 'ABCD') {
+    const from = 8 + order.indexOf(blk) * 56, to = 8 + 'ABCD'.indexOf(blk) * 56;
+    for (let i = 0; i < 56; i++) d.setUint8(to + i, raw.getUint8(from + i));
+  }
+  const dex = d.getUint16(0x08, true), ivw = d.getUint32(0x74, true);
+  if (!dex || dex > 809 || !D.species[dex] || ivw & (1 << 30)) return null;
+  let nick = '';
+  for (let i = 0; i < 12; i++) { const c = d.getUint16(0x40 + 2 * i, true); if (!c) break; nick += String.fromCharCode(c); }
+  const flags = d.getUint8(0x1D), form = flags >>> 3, name = D.species[dex][0];
+  return {
+    dex, species: ALOLA.has(name) && form === 1 ? `${name}-alola` : name, nickname: nick,
+    level: level || levelFromExp(dex, d.getUint32(0x10, true)), nature: NATURE_ORDER[d.getUint8(0x1C)] || 'Hardy',
+    item: D.items7[d.getUint16(0x0A, true)] || '',
+    moves: [0, 1, 2, 3].map(i => D.moves[d.getUint16(0x5A + 2 * i, true)] || '').filter(Boolean),
+    ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => d.getUint8(0x1E + i))),
+    ability: D.abilities[d.getUint8(0x14)] || '', abilitySlot: 0, form, female: (flags & 6) === 2, pid: d.getUint32(0x18, true),
+  };
+}
+const LAYOUTS_3DS: Record<number, {game: string; gen: number; party: number; box: number; boxes: number; me: number; name: number}> = {
+  0x65600: {game: 'X / Y', gen: 6, party: 0x14200, box: 0x22600, boxes: 31, me: 0x14000, name: 0x48},
+  0x76000: {game: 'Omega Ruby / Alpha Sapphire', gen: 6, party: 0x14200, box: 0x33000, boxes: 31, me: 0x14000, name: 0x48},
+  0x6BE00: {game: 'Sun / Moon', gen: 7, party: 0x01400, box: 0x04E00, boxes: 32, me: 0x01200, name: 0x38},
+  0x6CC00: {game: 'Ultra Sun / Ultra Moon', gen: 7, party: 0x01600, box: 0x05200, boxes: 32, me: 0x01400, name: 0x38},
+};
+function parse3DS(b: Uint8Array): SaveFile | null {
+  const L = LAYOUTS_3DS[b.length];
+  if (!L) return null;
+  const count = Math.min(6, b[L.party + 6 * 260]);
+  const party: SaveMon[] = [];
+  for (let i = 0; i < count; i++) { const m = read3DSMon(b, L.party + i * 260, true); if (m) party.push(m); }
+  const boxes: SaveBox[] = [];
+  for (let bx = 0; bx < L.boxes; bx++) {
+    const mons: (SaveMon | null)[] = [];
+    for (let i = 0; i < 30; i++) mons.push(read3DSMon(b, L.box + (bx * 30 + i) * 232, false));
+    boxes.push({name: `Box ${bx + 1}`, mons});
+  }
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let trainer = '';
+  for (let i = 0; i < 13; i++) { const c = v.getUint16(L.me + L.name + 2 * i, true); if (!c) break; trainer += String.fromCharCode(c); }
+  return {gen: L.gen, game: L.game, trainer, tid: v.getUint16(L.me, true), party, boxes};
+}
+
 /** Reads a .sav file. Returns null when the format isn't recognised. */
 export function parseSave(buf: ArrayBuffer): SaveFile | null {
   const b = new Uint8Array(buf);
+  if (b.length >= 0x8000 && b.length < 0x10000) return parseGB(b.subarray(0, 0x8000));
+  if (LAYOUTS_3DS[b.length]) return parse3DS(b);
   if (b.length >= 0x20000 && b.length < 0x40000) return parseGen3(b.subarray(0, 0x20000));
   if (b.length >= 0x80000) return parseGen4(b.subarray(0, 0x80000));
   return null;

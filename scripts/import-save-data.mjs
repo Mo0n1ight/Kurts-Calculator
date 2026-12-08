@@ -16,17 +16,22 @@ const out = {
   exp: {},
   moves: Object.fromEntries(moves.filter(m => +m.id < 10000).map(m => [m.id, m.identifier])),
   abilities: Object.fromEntries(abilities.filter(a => +a.id < 10000).map(a => [a.id, a.identifier])),
-  items3: {}, items4: {},
+  items2: {}, items3: {}, items4: {}, items7: {},
+  // Gen 1 internal species index -> national dex
+  g1species: {},
   // Gen 3 internal species index -> national dex
   g3species: {},
 };
 for (const e of exp) (out.exp[e.growth_rate_id] ||= [])[+e.level - 1] = +e.experience;
 const itemName = Object.fromEntries(items.map(i => [i.item_id ?? i.id, i.identifier]));
 for (const r of itemIdx) {
+  if (r.generation_id === '2') out.items2[r.game_index] = itemName[r.item_id];
+  if (r.generation_id === '7') out.items7[r.game_index] = itemName[r.item_id];
   if (r.generation_id === '3') out.items3[r.game_index] = itemName[r.item_id];
   if (r.generation_id === '4') out.items4[r.game_index] = itemName[r.item_id];
 }
+for (const r of monIdx) if (r.version_id === '1' && +r.pokemon_id <= 151) out.g1species[r.game_index] = +r.pokemon_id;
 for (const r of monIdx) if (r.version_id === '9' && +r.pokemon_id <= 386) out.g3species[r.game_index] = +r.pokemon_id;
-if (Object.keys(out.g3species).length !== 386 || Object.keys(out.items4).length < 400) throw new Error('Unexpected PokeAPI data');
+if (Object.keys(out.g1species).length !== 151 || Object.keys(out.g3species).length !== 386 || Object.keys(out.items4).length < 400) throw new Error('Unexpected PokeAPI data');
 writeFileSync(new URL('../src/data/savedata.json', import.meta.url), JSON.stringify(out));
 console.log(`savedata: ${Object.keys(out.species).length} species, ${Object.keys(out.moves).length} moves, ${Object.keys(out.items3).length}/${Object.keys(out.items4).length} items`);

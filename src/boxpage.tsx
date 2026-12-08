@@ -13,9 +13,10 @@ const storePresets = (p: Preset[]) => { try { localStorage.setItem(PRESET_KEY, J
 
 // ---------- Save file Pokémon -> calculator set ----------
 const tid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const lookup = (names: string[]) => { const m = new Map(names.map(n => [tid(n), n])); return (ident: string) => m.get(tid(ident)) || ''; };
+const lookup = (names: string[]) => { const m = new Map(names.map(n => [tid(n), n])); return (ident: string) => m.get(tid(ident.replace(/--(held|bag)$/, ''))) || ''; };
 const FORMS: Record<string, string[]> = {
-  rotom: ['', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow'], deoxys: ['', 'Attack', 'Defense', 'Speed'], wormadam: ['', 'Sandy', 'Trash'],
+  rotom: ['', 'Heat', 'Wash', 'Frost', 'Fan', 'Mow'], oricorio: ['', 'Pom-Pom', "Pa'u", 'Sensu'], lycanroc: ['', 'Midnight', 'Dusk'],
+  meowstic: ['', 'F'], hoopa: ['', 'Unbound'], kyurem: ['', 'White', 'Black'], necrozma: ['', 'Dusk-Mane', 'Dawn-Wings'], deoxys: ['', 'Attack', 'Defense', 'Speed'], wormadam: ['', 'Sandy', 'Trash'],
   giratina: ['', 'Origin'], shaymin: ['', 'Sky'],
 };
 export function saveMonToSet(m: SaveMon): MonSet {
@@ -89,7 +90,7 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
 
   const loadFile = async (f: File) => {
     const parsed = parseSave(await f.arrayBuffer());
-    if (!parsed) { setError(`${f.name} isn't a Gen 3 or Gen 4 save this page can read yet.`); return; }
+    if (!parsed) { setError(`${f.name} isn't a save this page can read. It reads Gen 1-4 battery saves and Gen 6-7 decrypted main saves.`); return; }
     setError(''); setSave(parsed); setSaveName(f.name); setTab(-1); setPick(null);
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(parsed)); localStorage.setItem(SAVE_KEY + '-name', f.name); } catch { /* too big */ }
   };
@@ -120,11 +121,11 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
     <section className="panel bsave">
       <h2>Save file
         <button onClick={() => fileRef.current?.click()}>Load .sav</button>
-        <input ref={fileRef} type="file" accept=".sav,.dsv,.SAV" hidden onChange={e => { const f = e.target.files?.[0]; if (f) loadFile(f); e.target.value = ''; }} />
+        <input ref={fileRef} type="file" accept=".sav,.dsv,.SAV,main,*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) loadFile(f); e.target.value = ''; }} />
         {save && <span className="muted small">{saveName} · {save.game} · {save.trainer} (ID {save.tid}) · calc game: {gameLabel}</span>}
       </h2>
       {error && <div className="bwarn">{error}</div>}
-      {!save && !error && <div className="bempty">Load a Gen 3 (Ruby, Sapphire, Emerald, FireRed, LeafGreen) or Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver) battery save. ROM hacks that keep the original save layout, like Storm Silver or Platinum Kaizo, work too.</div>}
+      {!save && !error && <div className="bempty">Load a save from Gen 1 (Red, Blue, Yellow), Gen 2 (Gold, Silver, Crystal), Gen 3 (Ruby, Sapphire, Emerald, FireRed, LeafGreen), Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver), Gen 6 (X, Y, Omega Ruby, Alpha Sapphire) or Gen 7 (Sun, Moon, Ultra Sun, Ultra Moon). For 3DS games, use the decrypted main save that Checkpoint or JKSM exports. ROM hacks that keep the original save layout, like Storm Silver or Platinum Kaizo, work too.</div>}
       {save && <>
         <div className="btabs">
           <button className={tab < 0 ? 'on' : ''} onClick={() => setTab(-1)}>Party</button>
