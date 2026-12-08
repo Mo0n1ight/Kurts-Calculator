@@ -76,6 +76,6 @@ jobs:
             gh release create "$tag" KurtsCalculator-win32-x64.zip --title "Kurt's Calculator v${version}" --notes-file notes.md --latest
           fi
           # Remove releases from the old build-number scheme.
-          gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^(build-[0-9]+|v[0-9.]+-alpha\.[0-9]+)$' | while read old; do
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | { grep -E '^(build-[0-9]+|v[0-9.]+-alpha\.[0-9]+)$' || true; } | while read old; do
             gh release delete "$old" --yes --cleanup-tag || true
           done
