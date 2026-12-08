@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
+import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip} from './components';
 import {useSprite} from './pokeapi';
@@ -68,11 +68,12 @@ function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
     return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
   }
   const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
-  const spe = statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature);
-  const lo = statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), hi = statValue(ds.baseStats.spe, 'spe', 32, 'Timid');
+  const spe = withItemSpeed(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a);
+  const lo = withItemSpeed(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d), hi = withItemSpeed(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d);
   const cls = spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie';
   const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
-  return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.`}>{spe}</span>;
+  const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
+  return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.${note}`}>{spe}</span>;
 }
 
 export function DefenderView({attackers, defenders, field, sel, setSel, extra}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
@@ -97,6 +98,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
     all.sort((x, y) => y.r.avgPct - x.r.avgPct);
     return {rows: all, skipped};
   }, [attackers, cur?.d, field, bulks]);
+  const itemNote = [...new Set(rows.map(x => x.r.itemNote).filter(Boolean))][0]
+    ?.replace(/ counted$/, ' counted in KOs').replace(/: first hit only$/, ' counted on the first hit');
 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
   const ds = getSpecies(cur.d.species)!;
@@ -114,7 +117,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
       {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span>Def {bulks[0]?.def}</span><span>SpD {bulks[0]?.spd}</span><span>Spe {battleSpeed(cur.d, field)}</span></>
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
       <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span></>}
-      {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}{extra}</div>
+      {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}
+      {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
         <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
@@ -135,7 +139,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
 }
 
 export function Legend() {
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: HP damage per hit. Hover a cell for the % of HP. Speed badge: green outspeeds every spread, red is slower than every spread, amber depends. Hover any cell for the full calc.">
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: HP damage per hit. Hover a cell for the % of HP. Speed badge: green outspeeds every spread, red is slower than every spread, yellow depends. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
     <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · HP damage per hit · hover for % · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
   </div>;
 }

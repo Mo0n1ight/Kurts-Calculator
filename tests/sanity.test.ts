@@ -60,6 +60,15 @@ import('../src/engine').then(E => {
     ok(E.SPECIES_NAMES.length > 100 && E.calcMoveVsDefender(a, a, 'Tackle', E.defaultField(), E.defenderProfiles(a)), `gen ${g} official data`);
   }
   E.setGame(null);
+  // KO counts with defender items: Leftovers must match Smogon's own end-of-turn KO chance.
+  const mk = (species: string, item: string): any => ({...E.emptySet(), species, item, ability: '', moves: ['', '', '', '']});
+  const lefties = mk('Toxapex', 'Leftovers'), chomp = {...mk('Garchomp', ''), moves: ['Earthquake', 'Dragon Claw', '', '']};
+  const rl = E.calcMoveVsDefender(chomp, lefties, 'Earthquake', E.defaultField(), E.bulkProfiles(lefties))!;
+  ok(rl.itemNote === 'Leftovers counted' && rl.desc.includes('97.2% chance to 3HKO'), `Leftovers KO: ${rl.desc}`);
+  const haban = mk('Hydreigon', 'Haban Berry');
+  const rh = E.calcMoveVsDefender(chomp, haban, 'Dragon Claw', E.defaultField(), E.bulkProfiles(haban))!;
+  ok(rh.hits[0].ko?.n === 2 && rh.hits[0].min === 126, `Haban Berry only softens the first hit: ${JSON.stringify(rh.hits[0])}`);
+  ok(E.battleSpeed({...mk('Garchomp', 'Choice Scarf')}, E.defaultField()) === Math.floor(E.battleSpeed(mk('Garchomp', ''), E.defaultField()) * 1.5), 'Choice Scarf speed');
   ok(mons > 50000, `expected every trainer Pokémon, found ${mons}`);
   console.log(`sanity: ${n} checks passed across ${index.length} games (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);
 }).catch(e => { console.error(e); process.exit(1); });

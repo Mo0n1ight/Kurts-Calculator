@@ -6,6 +6,7 @@ import {
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB,
 } from './engine';
 import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
+import accuracyData from './data/accuracy.json';
 
 export const TYPE_COLOR: Record<string, string> = {
   Normal: '#9a9a7a', Fire: '#e8642c', Water: '#4f7fe0', Electric: '#d9a900', Grass: '#4fa634', Ice: '#4dbdbd', Fighting: '#b8312a',
@@ -25,7 +26,6 @@ export function Datalists() {
     <datalist id="dl-species">{SPECIES_NAMES.map(n => <option key={n} value={n} />)}</datalist>
     <datalist id="dl-items">{ITEM_NAMES.map(n => <option key={n} value={n} />)}</datalist>
     <datalist id="dl-abilities">{ABILITY_NAMES.map(n => <option key={n} value={n} />)}</datalist>
-    <datalist id="dl-moves-all">{MOVE_NAMES.map(n => <option key={n} value={n} />)}</datalist>
   </>;
 }
 
@@ -58,7 +58,7 @@ function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onCha
     if (name === set.species) return;
     const s = getSpecies(name);
     onChange({...emptySet(), species: name, nature: set.nature, sp: set.sp, item: set.item, level: set.level, evs: set.evs, ivs: set.ivs,
-      ability: s ? (s.abilities as any)?.[0] || '' : '', moves: name ? set.moves : ['', '', '', '']});
+      ability: s ? (s.abilities as any)?.[0] || '' : '', moves: ['', '', '', '']});
   };
   return <div className="mhead">
     <span className="slot" title="Drag to reorder" {...(drag?.handle || {})}>{idx + 1}</span>
@@ -148,19 +148,79 @@ function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
 }
 
 // ---------------- Attacker card ----------------
+const ACC = accuracyData as Record<string, number | true>;
+/** Accuracy as shown on cards: a number, or a dash for moves that never miss. */
+export const accLabel = (move: string) => { const a = ACC[move]; return a === true ? '—' : a ?? '-'; };
+const catLetter = (c: string) => (c === 'Physical' ? 'P' : c === 'Special' ? 'S' : '-');
+
+let validMoves: {list: string[]; set: Set<string>} | null = null;
+const VALID_MOVES = () => { if (validMoves?.list !== MOVE_NAMES) validMoves = {list: MOVE_NAMES, set: new Set(MOVE_NAMES)}; return validMoves.set; };
+
+/** Move input with its own scrolling list. Each option shows type, category, power and accuracy. */
+function MovePicker({value, onChange, options}: {value: string; onChange: (v: string) => void; options: string[]}) {
+  const [text, setText] = useState(value);
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const [pos, setPos] = useState<{left: number; top: number; up: boolean} | null>(null);
+  const ref = React.useRef<HTMLInputElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  useEffect(() => setText(value), [value]);
+  const q = text.trim().toLowerCase();
+  const shown = useMemo(() => {
+    if (!open) return [];
+    const all = options.filter(n => VALID_MOVES().has(n) && getMove(n)?.type);
+    if (!q || q === value.toLowerCase()) return all;
+    const starts = all.filter(n => n.toLowerCase().startsWith(q));
+    return [...starts, ...all.filter(n => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q))];
+  }, [open, q, options, value]);
+  useEffect(() => { setHi(0); listRef.current?.scrollTo(0, 0); }, [q]);
+  useEffect(() => { listRef.current?.querySelector('.hi')?.scrollIntoView({block: 'nearest'}); }, [hi]);
+  const place = () => {
+    const r = ref.current!.getBoundingClientRect();
+    const up = r.bottom + 300 > window.innerHeight;
+    setPos({left: r.left, top: up ? r.top - 2 : r.bottom + 2, up});
+  };
+  const pick = (n: string) => { setText(n); setOpen(false); onChange(n); ref.current?.blur(); };
+  const commit = () => {
+    setOpen(false);
+    if (!text.trim()) { onChange(''); return; }
+    const hit = MOVE_NAMES.find(v => v.toLowerCase() === q);
+    if (hit) onChange(hit); else setText(value);
+  };
+  return <>
+    <input ref={ref} className="move" value={text} placeholder="Move"
+      onFocus={e => { place(); setOpen(true); e.target.select(); }}
+      onChange={e => { setText(e.target.value); if (!open) { place(); setOpen(true); } }}
+      onBlur={commit}
+      onKeyDown={e => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(h + 1, shown.length - 1)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setHi(h => Math.max(h - 1, 0)); }
+        else if (e.key === 'Enter') { if (open && shown[hi] && q && q !== value.toLowerCase()) pick(shown[hi]); else ref.current?.blur(); }
+        else if (e.key === 'Escape') { setText(value); setOpen(false); ref.current?.blur(); }
+      }} />
+    {open && pos && shown.length > 0 && <div ref={listRef} className={'mpick' + (pos.up ? ' up' : '')} style={{left: pos.left, top: pos.top}}
+      onMouseDown={e => e.preventDefault()}>
+      <div className="mphead"><span>Move</span><span>Type</span><span>Cat</span><span>Pow</span><span>Acc</span></div>
+      {shown.map((n, i) => { const mv = getMove(n)!; const c = mv.category || 'Status';
+        return <div key={n} className={'mpopt' + (i === hi ? ' hi' : '') + (n === value ? ' cur' : '')} onMouseEnter={() => setHi(i)} onClick={() => pick(n)}>
+          <span className="mpname">{n}</span><TypeChip t={mv.type} small abbr />
+          <span className={'cat ' + c.toLowerCase()}>{catLetter(c)}</span>
+          <span className="num">{mv.basePower || '-'}</span><span className="num">{accLabel(n)}</span></div>; })}
+    </div>}
+  </>;
+}
+
 function MoveRow({move, learnable, onChange}: {move: string; learnable: string[] | null; onChange: (m: string) => void}) {
   const mv = getMove(move);
   const info = useMoveInfo(mv ? move : '');
-  const uid = React.useId();
-  const listId = learnable ? `dl-l${uid.replace(/:/g, '')}` : 'dl-moves-all';
   const cat = mv?.category || 'Status';
-  return <div className="moverow" title={mv ? `${move}: ${mv.type}, ${cat}, power ${mv.basePower || '-'}, accuracy ${info?.accuracy ?? '-'}\n${info?.desc || ''}` : ''}>
-    {learnable && <datalist id={listId}>{learnable.map(n => <option key={n} value={n} />)}</datalist>}
-    <PickInput className="move" value={move} onChange={onChange} list={listId} valid={MOVE_NAMES} placeholder="Move" />
+  const acc = accLabel(move);
+  return <div className="moverow" title={mv ? `${move}: ${mv.type}, ${cat}, power ${mv.basePower || '-'}, accuracy ${acc === '—' ? 'never misses' : acc}\n${info?.desc || ''}` : ''}>
+    <MovePicker value={move} onChange={onChange} options={learnable || MOVE_NAMES} />
     {mv ? <>
       <TypeChip t={mv.type} small abbr />
-      <span className={'cat ' + cat.toLowerCase()}>{cat === 'Physical' ? 'P' : cat === 'Special' ? 'S' : '-'}</span>
-      <span className="num" title="Power">{mv.basePower || '-'}</span>
+      <span className={'num pw ' + cat.toLowerCase()} title="Power">{mv.basePower || '-'}</span>
+      <span className="num acc" title="Accuracy">{acc}</span>
     </> : <span />}
   </div>;
 }

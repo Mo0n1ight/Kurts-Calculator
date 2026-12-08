@@ -84,7 +84,17 @@ table.stats { border-collapse: collapse; width: 100%; font-variant-numeric: tabu
 .dstats tr.key td { background: #f8ebef; }
 .dstats td { border-bottom: 1px solid #f1e9de; height: 15px; }
 .moves { display: grid; gap: 3px; }
-.moverow { display: grid; grid-template-columns: minmax(0, 1fr) 26px 12px 22px; gap: 2px; align-items: center; }
+.moverow { display: grid; grid-template-columns: minmax(0, 1fr) 26px 19px 19px; gap: 3px; align-items: center; }
+.moverow .pw.physical { color: #a4401c; } .moverow .pw.special { color: #2a55a8; } .moverow .pw.status { color: #888; }
+.moverow .num { text-align: right; font-size: 10px; } .moverow .acc { color: #8a7560; font-weight: 400; }
+.mpick { position: fixed; z-index: 50; width: 300px; max-height: 300px; overflow-y: auto; background: #fffdf8; border: 1px solid #b8a48c;
+  border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.25); font-size: 11px; }
+.mpick.up { transform: translateY(-100%); }
+.mphead, .mpopt { display: grid; grid-template-columns: minmax(0, 1fr) 30px 16px 28px 28px; gap: 4px; align-items: center; padding: 2px 6px; }
+.mphead { position: sticky; top: 0; background: #efe5d4; font-size: 9px; font-weight: 700; color: #6b5442; }
+.mphead span:nth-child(n+3), .mpopt .num { text-align: right; }
+.mpopt { cursor: pointer; } .mpopt.hi { background: #f6e3c4; } .mpopt.cur .mpname { font-weight: 700; }
+.mpname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .moverow .move { width: 100%; height: 22px; font-size: 11px; }
 .cat { font-size: 9px; font-weight: 700; border-radius: 3px; padding: 0 3px; text-align: center; }
 .cat.physical { background: #f6dfd4; color: #a4401c; } .cat.special { background: #dbe5f8; color: #2a55a8; } .cat.status { background: #e8e8e8; color: #666; }
@@ -131,7 +141,7 @@ table.grid { border-collapse: separate; border-spacing: 2px 1px; font-variant-nu
 .who { display: inline-block; width: 92px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .mvn { display: inline-block; width: 104px; overflow: hidden; text-overflow: ellipsis; }
 .spe { display: inline-block; min-width: 26px; text-align: center; font-size: 9px; font-weight: 700; border-radius: 8px; padding: 0 4px; }
-.spe.fast { background: #d6f0d2; color: #2c7a22; } .spe.slow { background: #f9d6d0; color: #a3291b; } .spe.tie { background: #f3ead0; color: #8a6a12; }
+.spe.fast { background: #d6f0d2; color: #2c7a22; } .spe.slow { background: #f9d6d0; color: #a3291b; } .spe.tie { background: #fbe27a; color: #6b5200; }
 .c { border-radius: 4px; text-align: center; cursor: default; padding: 0 3px; font-size: 10px; white-space: nowrap; }
 .c b { font-size: 12px; }
 .c sup { font-size: 8.5px; font-weight: 700; margin-left: 1px; }
@@ -187,3 +197,5 @@ table.grid.exact th.sp { width: 300px; }
 /* Sprites are pre-trimmed and centered (see useSprite), so they fill the slot without cropping. */
 .sprite img { width: 24px; height: 24px; object-fit: contain; }
 .msprite img, .grid .msprite img { width: 100%; height: 100%; object-fit: contain; padding: 1px; box-sizing: border-box; }
+
+.itemnote { font-size: 10px; font-weight: 700; color: #2c6a7a; background: #d9eef2; border-radius: 8px; padding: 0 6px; }

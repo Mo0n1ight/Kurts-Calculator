@@ -40,4 +40,4 @@ npm run package    # Windows .exe in release/ (run on Windows)
 
 The damage engine is Smogon's `calc/src` from github.com/smogon/damage-calc (the same branch calc.pokemonshowdown.com deploys from), copied into `vendor/smogon-calc/src`. `vendor/smogon-calc/SOURCE.json` records which commit it came from. Run `npm run update-engine` to pull the newest one.
 
-GitHub Actions (`.github/workflows/build.yml`) builds the Windows app on every push to `main` and publishes it under Releases. Every day it also checks Smogon's GitHub for engine changes. If there are any, it pulls them, runs `npm test`, commits the update and publishes a new release.
+GitHub Actions (`.github/workflows/build.yml`) builds the Windows app on every push to `main` and publishes it under Releases as a pre-release tagged with the version and build (for example `v0.1.0-alpha.12`). The release notes are the newest section of [CHANGELOG.md](CHANGELOG.md), which lists every change by version. Every day it also checks Smogon's GitHub for engine changes. If there are any, it pulls them, runs `npm test`, commits the update and publishes a new release.

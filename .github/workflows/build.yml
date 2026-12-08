@@ -62,7 +62,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="build-${{ github.run_number }}"
-          gh release create "$tag" KurtsCalculator-win32-x64.zip \
-            --title "Kurt's Calculator build ${{ github.run_number }}" \
-            --notes "Damage engine: $(node -p "const s=require('./vendor/smogon-calc/SOURCE.json');s.repo+'@'+String(s.sha).slice(0,7)+' ('+(s.date||'unknown date')+')'"). App commit ${GITHUB_SHA::7}."
+          version=$(node -p "require('./package.json').version")
+          tag="v${version}-alpha.${{ github.run_number }}"
+          # Release notes: the newest CHANGELOG section, then the engine and commit.
+          awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          echo "" >> notes.md
+          echo "Damage engine: $(node -p "const s=require('./vendor/smogon-calc/SOURCE.json');s.repo+'@'+String(s.sha).slice(0,7)+' ('+(s.date||'unknown date')+')'"). App commit ${GITHUB_SHA::7}." >> notes.md
+          gh release create "$tag" KurtsCalculator-win32-x64.zip --prerelease \
+            --title "Kurt's Calculator v${version%.0} alpha (build ${{ github.run_number }})" \
+            --notes-file notes.md

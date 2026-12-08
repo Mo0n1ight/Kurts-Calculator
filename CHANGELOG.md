@@ -1,0 +1,42 @@
+# Changelog
+
+Kurt's Calculator is in alpha testing. Each version lists what changed since the one before it. Every push to `main` publishes a Windows build under Releases, tagged with the version and build number (for example `v0.1.0-alpha.12`).
+
+## 0.1 alpha (in testing)
+
+### Fixes from alpha testing
+- Changing an attacker's species now clears its four moves, so a new Pokémon never keeps the old one's moveset. Ability resets to the new species' first ability; nature, stat points and item stay.
+- Move rows on attacker cards show power and accuracy (a dash means the move never misses). The P/S category letter is gone; power is colored red for physical, blue for special and grey for status.
+- The move box has its own scrolling list. With nothing typed it shows every move the Pokémon can learn; typing narrows it. Each option shows type, category, power and accuracy. Arrow keys and Enter pick, Esc cancels.
+- The "depends" speed badge is now yellow, so fast (green), depends (yellow) and slow (red) are easy to tell apart.
+- Speed badges count held items that change the Speed stat: Choice Scarf (×1.5), Iron Ball, Macho Brace and the Power items (×0.5), Quick Powder on Ditto (×2). Choice Band and Choice Specs were already counted in damage.
+- Hits-to-KO counts include the defender's item: Leftovers and Black Sludge heal 1/16 between hits (Black Sludge hurts non-Poison types), Sitrus, Oran, Berry Juice and the Gen 2 Berry and Gold Berry heal once at half HP, the Figy family heals at their generation's threshold, and resist berries (Colbur, Haban and the rest) only soften the first hit. Damage per hit is shown without the item. A note after "status / no-effect hidden" says which item is counted. The Leftovers result matches Smogon's own end-of-turn KO chance.
+- Accuracy comes from Pokémon Showdown's move data (`scripts/import-accuracy.mjs` builds `src/data/accuracy.json`).
+
+### Art
+- Kurt (Ken Sugimori's official art) leans out of the top-left of the header, replacing Slowking. The Attackers title moved right to make room.
+- Kurt's seven Apricorn balls (Level, Lure, Moon, Friend, Love, Heavy, Fast) sit next to Flip teams. On long game names the strip clips its last ball so nothing else shrinks.
+
+### Games
+- 35 older games and ROM hacks alongside Champions: the 32 Dynamic Calc games (Gens 3-7), plus Crystal Kaizo+, Crystal Kaizo+ XP and Platinum Kaizo from Emi's calc. Every trainer loads as Team B with one click, and default level-up moves fill in when a trainer's moves aren't listed.
+- Every official generation, Gens 1-9, as its own game. A future Gen 10 appears automatically once Smogon's engine adds it.
+- Classic mode for these games: levels, EVs, IVs (DVs in Gens 1-2), exact defender stats with a crit column, and the Gen 1-2 Special stat.
+- Badge boosts for Team A: Gen 3 stat badges (×1.1) and the Crystal Kaizo+ stat and type badges (×1.125), which match Emi's calc.
+- Hack mechanics: Fairy is added only when a hack uses it, -Glitched forms keep their types, and Rotom appliance forms use Dynamic Calc's types and stats.
+
+### Accuracy checks
+- The damage formula was checked for every generation against the games' documentation and the tools we pulled from (Smogon, Dynamic Calc, Emi's calc): 30,000 damage calcs (every roll) and 180,000 stats match. The write-up is in the Claude Doc "Kurt's Calculator: damage formula check by generation".
+- Pokémon sprites are trimmed and re-centered so every sprite fills its slot the same way.
+- `npm test` runs about 331,000 checks: every trainer Pokémon in every game resolves and calculates.
+- Known gap: Cascade White 2's custom mechanics (1.35× Plates, its Heatproof, Toxic Boost, Hail Defense boost, Corrosion and Dream Eater changes) are not modelled yet.
+
+### Updates and builds
+- The damage engine is Smogon's damage-calc, tracked from GitHub master. GitHub Actions checks for engine changes every day at 7 AM Arizona time, tests them and publishes a new build.
+- Windows builds are published under Releases on every push.
+
+## 0.0 (first builds, December 7, 2026)
+- Pokémon Champions 10 vs 10 calculator on a fixed 1920×1030 screen: six per side with a bench of four, drag to reorder.
+- Attacker cards with stat points, natures, legal abilities and weak/resist/immune lists. Defender cards with every HP and Def/SpD investment.
+- Per-defender matchup grid ordered frail to bulky: hits to KO with odds, HP damage per hit, heat colors and speed badges.
+- Field panel (singles/doubles, weather, terrain, screens, hazards, boosts) and a Team A type summary.
+- Kurt's Calculator theme with Azalea Town colors.

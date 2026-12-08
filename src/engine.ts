@@ -216,6 +216,62 @@ function hazardDamage(p: Pokemon, f: FieldState) {
   return dmg;
 }
 
+// ---------- Defender items that change how many hits a KO takes ----------
+/** Healing and resist items the KO counts account for (damage per hit is unchanged). */
+export interface KOItems { eot: number; pinch: {at: number; heal: number} | null; resistType: string | null; label: string }
+const RESIST_BERRIES: Record<string, string> = {'Chilan Berry': 'Normal', 'Occa Berry': 'Fire', 'Passho Berry': 'Water', 'Wacan Berry': 'Electric',
+  'Rindo Berry': 'Grass', 'Yache Berry': 'Ice', 'Chople Berry': 'Fighting', 'Kebia Berry': 'Poison', 'Shuca Berry': 'Ground', 'Coba Berry': 'Flying',
+  'Payapa Berry': 'Psychic', 'Tanga Berry': 'Bug', 'Charti Berry': 'Rock', 'Kasib Berry': 'Ghost', 'Haban Berry': 'Dragon', 'Colbur Berry': 'Dark',
+  'Babiri Berry': 'Steel', 'Roseli Berry': 'Fairy'};
+const PINCH_BERRIES = ['Figy Berry', 'Wiki Berry', 'Mago Berry', 'Aguav Berry', 'Iapapa Berry'];
+export function koItems(set: MonSet, maxHP: number): KOItems | null {
+  const item = set.item || '', g = gen.num || 9, sp = getSpecies(set.species);
+  if (!item || id(set.ability || '') === 'klutz') return null;
+  const none = {eot: 0, pinch: null, resistType: null};
+  if (item === 'Leftovers') return {...none, eot: Math.max(1, Math.floor(maxHP / 16)), label: 'Leftovers'};
+  if (item === 'Black Sludge') return {...none, eot: (sp?.types.includes('Poison') ? 1 : -2) * Math.max(1, Math.floor(maxHP / 16)), label: 'Black Sludge'};
+  if (item === 'Sitrus Berry') return {...none, pinch: {at: Math.floor(maxHP / 2), heal: g <= 3 ? 30 : Math.floor(maxHP / 4)}, label: item};
+  if (item === 'Oran Berry' || item === 'Berry') return {...none, pinch: {at: Math.floor(maxHP / 2), heal: 10}, label: item};
+  if (item === 'Gold Berry') return {...none, pinch: {at: Math.floor(maxHP / 2), heal: 30}, label: item};
+  if (item === 'Berry Juice') return {...none, pinch: {at: Math.floor(maxHP / 2), heal: 20}, label: item};
+  if (PINCH_BERRIES.includes(item)) return {...none, label: item, pinch: g >= 8 ? {at: Math.floor(maxHP / 4), heal: Math.floor(maxHP / 3)}
+    : g === 7 ? {at: Math.floor(maxHP / 4), heal: Math.floor(maxHP / 2)} : {at: Math.floor(maxHP / 2), heal: Math.floor(maxHP / 8)}};
+  if (RESIST_BERRIES[item]) return {...none, resistType: RESIST_BERRIES[item], label: item};
+  return null;
+}
+
+/** Like koInfo, but follows the defender's HP hit by hit: the first hit can use different rolls (a resist berry),
+ *  a pinch berry heals once when HP drops to its threshold, and Leftovers-style items heal between hits (one hit per turn). */
+function koInfoItems(first: number[], rolls: number[], hp: number, maxHP: number, it: KOItems): {n: number; p: number} | null {
+  if (!rolls.length || Math.max(first[first.length - 1], rolls[rolls.length - 1]) <= 0) return null;
+  if (hp <= 0) return {n: 0, p: 1};
+  // state key: hp * 2 + (pinch berry used ? 1 : 0); KO'd mass is tracked separately
+  let dist = new Map<number, number>([[hp * 2, 1]]);
+  let ko = 0;
+  for (let n = 1; n <= 12; n++) {
+    const rs = n === 1 ? first : rolls;
+    const next = new Map<number, number>();
+    for (const [k, p] of dist) {
+      const cur = k >> 1; let used = k & 1;
+      for (const r of rs) {
+        const q = p / rs.length;
+        let h = cur - r;
+        if (h <= 0) { ko += q; continue; }
+        if (it.pinch && !used && h <= it.pinch.at) { h = Math.min(maxHP, h + it.pinch.heal); used = 1; }
+        if (it.eot) h = Math.min(maxHP, h + it.eot);
+        if (h <= 0) { ko += q; used = k & 1; continue; }
+        const key = h * 2 + used;
+        next.set(key, (next.get(key) || 0) + q);
+        used = k & 1;
+      }
+    }
+    dist = next;
+    if (ko > 1e-9) return {n, p: Math.min(1, ko)};
+    if (!dist.size) break;
+  }
+  return {n: 13, p: 1};
+}
+
 /** Probability that n hits KO, plus the smallest n with any chance. */
 function koInfo(rolls: number[], hp: number): {n: number; p: number} | null {
   if (!rolls.length || rolls[rolls.length - 1] <= 0) return null;
@@ -236,6 +292,7 @@ function koInfo(rolls: number[], hp: number): {n: number; p: number} | null {
 
 export function koText(k: CaseResult['ko']) {
   if (!k) return 'no damage';
+  if (k.n > 12) return 'no KO within 12 hits';
   const name = k.n === 1 ? 'OHKO' : `${k.n}HKO`;
   return k.p >= 1 ? `guaranteed ${name}` : `${(k.p * 100).toFixed(1)}% chance to ${name}`;
 }
@@ -265,7 +322,7 @@ export function bulkProfiles(defSet: MonSet): Bulk[] {
 }
 
 export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number }
-export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean }
+export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean; itemNote?: string }
 
 // ---------- Badge boosts (Gen 2-3 in-game battles, player's side only) ----------
 // Gen 3 (pokeemerald/pokefirered ShouldGetStatBadgeBoost): x1.1 to Atk at badge 1, Spe at 3, Def at 5, SpA/SpD at 7,
@@ -292,8 +349,21 @@ function applyStatBadges(p: Pokemon, set: MonSet, field: FieldState) {
   }
 }
 /** In-battle Speed, including badge boosts. */
+/** Held items that change the Speed stat itself (not move order, like Quick Claw). */
+export function itemSpeedMod(set: MonSet) {
+  switch (set.item) {
+    case 'Choice Scarf': return 1.5;
+    case 'Iron Ball': case 'Macho Brace': case 'Power Anklet': case 'Power Band': case 'Power Belt': case 'Power Bracer':
+    case 'Power Lens': case 'Power Weight': return 0.5;
+    case 'Quick Powder': return set.species === 'Ditto' ? 2 : 1;
+    default: return 1;
+  }
+}
+export const withItemSpeed = (spe: number, set: MonSet) => Math.floor(spe * itemSpeedMod(set));
 export function battleSpeed(set: MonSet, field: FieldState) {
-  try { const p = makePokemon(set); applyStatBadges(p, set, field); return p.stats.spe; } catch { return monStat(set, 'spe'); }
+  let spe: number;
+  try { const p = makePokemon(set); applyStatBadges(p, set, field); spe = p.stats.spe; } catch { spe = monStat(set, 'spe'); }
+  return withItemSpeed(spe, set);
 }
 
 const GSC_TYPE_ORDER = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug',
@@ -366,7 +436,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
     const critMove = new Move(gen, moveName, {isCrit: true});
     const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
     const f = toField(field);
-    let desc = '';
+    let desc = '', itemNote = '';
     const hits = bulks.map((b, i) => {
       const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
       const defender = b.exact ? makePokemon(defSet) : makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
@@ -375,13 +445,29 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       const r = calculate(gen, attacker, defender, mvUsed, f);
       const gb = gscBadge(defSet, stat);
       if (gb && (gb.atk || gb.def || gb.type)) { const rolls = gen2BadgeRolls(attacker, defender, mvUsed.clone(), f, gb); if (rolls) r.damage = rolls; }
-      if (i === 0 || !b.exact && i === bulks.length - 1) desc = r.desc();
-      const rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
+      let rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
-      return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko: koInfo(rolls, eff),
+      const it = koItems(defSet, hp);
+      let ko: {n: number; p: number} | null;
+      if (!it) ko = koInfo(rolls, eff);
+      else {
+        let first = rolls;
+        if (it.resistType) {
+          // Smogon halves every hit for a resist berry; it is eaten on the first hit, so later hits use the plain rolls.
+          const plainDef = defender.clone(); plainDef.item = undefined as any;
+          const plain = flattenRolls(calculate(gen, attacker, plainDef, mvUsed, f).damage).slice().sort((x, y) => x - y);
+          if (plain.join() !== rolls.join()) { first = rolls; rolls = plain; itemNote = `${it.label}: first hit only`; }
+        } else itemNote = `${it.label} counted`;
+        ko = koInfoItems(first, rolls, eff, hp, it);
+      }
+      if (i === 0 || !b.exact && i === bulks.length - 1) {
+        desc = r.desc();
+        if (it && itemNote) desc = desc.split(' -- ')[0] + ' -- ' + koText(ko) + ` (${it.resistType ? it.label + ' eaten on the first hit' : 'after ' + it.label})`;
+      }
+      return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko,
         minPct: rolls[0] / eff * 100, maxPct: rolls[rolls.length - 1] / eff * 100, statValue: defender.stats[stat]};
     });
     const immune = hits.every(h => h.max <= 0);
-    return {stat, hits, desc, immune, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
+    return {stat, hits, desc, immune, itemNote: itemNote || undefined, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
   } catch { return null; }
 }
