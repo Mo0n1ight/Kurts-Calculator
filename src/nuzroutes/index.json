@@ -1,0 +1,404 @@
+{
+ "nr-as": {
+  "title": "Alpha Sapphire",
+  "from": "Nuzlocke Redux",
+  "areas": 80,
+  "bosses": 28
+ },
+ "nr-b2w2": {
+  "title": "Black 2 / White 2",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-bd": {
+  "title": "Brilliant Diamond",
+  "from": "Nuzlocke Redux",
+  "areas": 73,
+  "bosses": 26
+ },
+ "nr-bdsp": {
+  "title": "Brilliant Diamond / Shining Pearl",
+  "from": "Nuzlocke Redux",
+  "areas": 73,
+  "bosses": 26
+ },
+ "nr-bl": {
+  "title": "Black",
+  "from": "Nuzlocke Redux",
+  "areas": 47,
+  "bosses": 38
+ },
+ "nr-bl2c": {
+  "title": "Black 2 (Challenge Mode)",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-bl2n": {
+  "title": "Black 2",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-blaze": {
+  "title": "Blaze Black",
+  "from": "Nuzlocke Redux",
+  "areas": 49,
+  "bosses": 36
+ },
+ "nr-blazevolt2_c": {
+  "title": "Blaze Black 2 / Volt White 2 Redux (Challenge)",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 46
+ },
+ "nr-blazevolt2_n": {
+  "title": "Blaze Black 2 / Volt White 2 Redux",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 46
+ },
+ "nr-blazingem": {
+  "title": "Blazing Emerald",
+  "from": "Nuzlocke Redux",
+  "areas": 77,
+  "bosses": 14
+ },
+ "nr-blue": {
+  "title": "Blue",
+  "from": "Nuzlocke Redux",
+  "areas": 45,
+  "bosses": 22
+ },
+ "nr-chb2w2": {
+  "title": "Black 2 / White 2 (Challenge)",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-crys": {
+  "title": "Crystal",
+  "from": "Nuzlocke Redux",
+  "areas": 84,
+  "bosses": 35
+ },
+ "nr-d": {
+  "title": "Diamond",
+  "from": "Nuzlocke Redux",
+  "areas": 58,
+  "bosses": 26
+ },
+ "nr-dp": {
+  "title": "Diamond / Pearl",
+  "from": "Nuzlocke Redux",
+  "areas": 58,
+  "bosses": 26
+ },
+ "nr-em": {
+  "title": "Emerald",
+  "from": "Nuzlocke Redux",
+  "areas": 70,
+  "bosses": 29
+ },
+ "nr-emkaizo": {
+  "title": "Emerald Kaizo",
+  "from": "Nuzlocke Redux",
+  "areas": 67,
+  "bosses": 37
+ },
+ "nr-emrunbun": {
+  "title": "Emerald Run & Bun",
+  "from": "Nuzlocke Redux",
+  "areas": 71,
+  "bosses": 35
+ },
+ "nr-fr": {
+  "title": "Fire Red",
+  "from": "Nuzlocke Redux",
+  "areas": 52,
+  "bosses": 22
+ },
+ "nr-frlg": {
+  "title": "FireRed / LeafGreen",
+  "from": "Nuzlocke Redux",
+  "areas": 52,
+  "bosses": 22
+ },
+ "nr-glazed": {
+  "title": "Glazed",
+  "from": "Nuzlocke Redux",
+  "areas": 104,
+  "bosses": 81
+ },
+ "nr-gold": {
+  "title": "Gold",
+  "from": "Nuzlocke Redux",
+  "areas": 84,
+  "bosses": 35
+ },
+ "nr-gsc": {
+  "title": "Gold / Silver / Crystal",
+  "from": "Nuzlocke Redux",
+  "areas": 85,
+  "bosses": 35
+ },
+ "nr-hg": {
+  "title": "Heart Gold",
+  "from": "Nuzlocke Redux",
+  "areas": 94,
+  "bosses": 38
+ },
+ "nr-incem": {
+  "title": "Inclement Emerald",
+  "from": "Nuzlocke Redux",
+  "areas": 78,
+  "bosses": 38
+ },
+ "nr-lg": {
+  "title": "Leaf Green",
+  "from": "Nuzlocke Redux",
+  "areas": 52,
+  "bosses": 22
+ },
+ "nr-moon": {
+  "title": "Moon",
+  "from": "Nuzlocke Redux",
+  "areas": 69,
+  "bosses": 37
+ },
+ "nr-newgen": {
+  "title": "New Generations",
+  "from": "Nuzlocke Redux",
+  "areas": 47,
+  "bosses": 50
+ },
+ "nr-or": {
+  "title": "Omega Ruby",
+  "from": "Nuzlocke Redux",
+  "areas": 80,
+  "bosses": 28
+ },
+ "nr-p": {
+  "title": "Pearl",
+  "from": "Nuzlocke Redux",
+  "areas": 58,
+  "bosses": 26
+ },
+ "nr-plat": {
+  "title": "Platinum",
+  "from": "Nuzlocke Redux",
+  "areas": 56,
+  "bosses": 29
+ },
+ "nr-pt": {
+  "title": "Platinum",
+  "from": "Nuzlocke Redux",
+  "areas": 57,
+  "bosses": 28
+ },
+ "nr-radred": {
+  "title": "Radical Red",
+  "from": "Nuzlocke Redux",
+  "areas": 54,
+  "bosses": 49
+ },
+ "nr-radred_hard": {
+  "title": "Radical Red (Hardcore)",
+  "from": "Nuzlocke Redux",
+  "areas": 53,
+  "bosses": 46
+ },
+ "nr-rb": {
+  "title": "Red / Blue",
+  "from": "Nuzlocke Redux",
+  "areas": 45,
+  "bosses": 22
+ },
+ "nr-red": {
+  "title": "Red",
+  "from": "Nuzlocke Redux",
+  "areas": 45,
+  "bosses": 22
+ },
+ "nr-rejuv": {
+  "title": "Rejuvenation",
+  "from": "Nuzlocke Redux",
+  "areas": 198,
+  "bosses": 0
+ },
+ "nr-renplat": {
+  "title": "Renegade Platinum",
+  "from": "Nuzlocke Redux",
+  "areas": 59,
+  "bosses": 57
+ },
+ "nr-rrss": {
+  "title": "Rising Ruby",
+  "from": "Nuzlocke Redux",
+  "areas": 80,
+  "bosses": 27
+ },
+ "nr-ruby": {
+  "title": "Ruby",
+  "from": "Nuzlocke Redux",
+  "areas": 67,
+  "bosses": 25
+ },
+ "nr-sacredgold": {
+  "title": "Sacred Gold",
+  "from": "Nuzlocke Redux",
+  "areas": 96,
+  "bosses": 43
+ },
+ "nr-saph": {
+  "title": "Sapphire",
+  "from": "Nuzlocke Redux",
+  "areas": 67,
+  "bosses": 25
+ },
+ "nr-sc": {
+  "title": "Scarlet",
+  "from": "Nuzlocke Redux",
+  "areas": 32,
+  "bosses": 32
+ },
+ "nr-sh": {
+  "title": "Shield",
+  "from": "Nuzlocke Redux",
+  "areas": 72,
+  "bosses": 36
+ },
+ "nr-silv": {
+  "title": "Silver",
+  "from": "Nuzlocke Redux",
+  "areas": 84,
+  "bosses": 35
+ },
+ "nr-sp": {
+  "title": "Shining Pearl",
+  "from": "Nuzlocke Redux",
+  "areas": 73,
+  "bosses": 26
+ },
+ "nr-ss": {
+  "title": "Soul Silver",
+  "from": "Nuzlocke Redux",
+  "areas": 94,
+  "bosses": 38
+ },
+ "nr-ssaph": {
+  "title": "Sinking Sapphire",
+  "from": "Nuzlocke Redux",
+  "areas": 80,
+  "bosses": 27
+ },
+ "nr-stormsilv": {
+  "title": "Storm Silver",
+  "from": "Nuzlocke Redux",
+  "areas": 96,
+  "bosses": 43
+ },
+ "nr-sun": {
+  "title": "Sun",
+  "from": "Nuzlocke Redux",
+  "areas": 70,
+  "bosses": 37
+ },
+ "nr-sw": {
+  "title": "Sword",
+  "from": "Nuzlocke Redux",
+  "areas": 72,
+  "bosses": 36
+ },
+ "nr-umoon": {
+  "title": "Ultra Moon",
+  "from": "Nuzlocke Redux",
+  "areas": 72,
+  "bosses": 54
+ },
+ "nr-unbound": {
+  "title": "Unbound",
+  "from": "Nuzlocke Redux",
+  "areas": 61,
+  "bosses": 31
+ },
+ "nr-unbound_exp": {
+  "title": "Unbound (Expert)",
+  "from": "Nuzlocke Redux",
+  "areas": 61,
+  "bosses": 31
+ },
+ "nr-usun": {
+  "title": "Ultra Sun",
+  "from": "Nuzlocke Redux",
+  "areas": 72,
+  "bosses": 54
+ },
+ "nr-vi": {
+  "title": "Violet",
+  "from": "Nuzlocke Redux",
+  "areas": 32,
+  "bosses": 32
+ },
+ "nr-volt": {
+  "title": "Volt White",
+  "from": "Nuzlocke Redux",
+  "areas": 49,
+  "bosses": 36
+ },
+ "nr-wh": {
+  "title": "White",
+  "from": "Nuzlocke Redux",
+  "areas": 47,
+  "bosses": 38
+ },
+ "nr-wh2n": {
+  "title": "White 2",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-wh2c": {
+  "title": "White 2 (Challenge Mode)",
+  "from": "Nuzlocke Redux",
+  "areas": 63,
+  "bosses": 29
+ },
+ "nr-x": {
+  "title": "X",
+  "from": "Nuzlocke Redux",
+  "areas": 42,
+  "bosses": 39
+ },
+ "nr-xy": {
+  "title": "X / Y",
+  "from": "Nuzlocke Redux",
+  "areas": 42,
+  "bosses": 39
+ },
+ "nr-y": {
+  "title": "Y",
+  "from": "Nuzlocke Redux",
+  "areas": 42,
+  "bosses": 39
+ },
+ "nr-yel": {
+  "title": "Yellow",
+  "from": "Nuzlocke Redux",
+  "areas": 45,
+  "bosses": 26
+ },
+ "emi-ckplus": {
+  "title": "Crystal Kaizo+",
+  "from": "Emi's Calc",
+  "areas": 83,
+  "bosses": 0
+ },
+ "emi-pk": {
+  "title": "Platinum Kaizo",
+  "from": "Emi's Calc",
+  "areas": 93,
+  "bosses": 0
+ }
+}

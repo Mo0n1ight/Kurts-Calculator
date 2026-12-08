@@ -365,3 +365,6 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nnteam .tmon { padding: 5px 6px; } .nnteam .tmhead .bsprite { width: 52px; height: 52px; }
 .btn-name { cursor: pointer; } .btn-name:hover { text-decoration: underline; }
 .brow.shown { background: #fdf0f4; }
+.atile .ainfo { font-size: 9px; color: var(--mut); }
+.eboss.elabel { background: #f6f1e7; border-style: dashed; padding: 3px 8px; } .eboss.elabel .ebname { font-size: 13px; }
+.nsrc { max-width: 260px; }

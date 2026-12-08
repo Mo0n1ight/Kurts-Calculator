@@ -7,7 +7,8 @@ import {TypeChip} from './components';
 import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
-import {R, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
+import SRC_JSON from './nuzroutes/index.json';
+import {PACK_SRC, VG_SRC, R, words, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
 
@@ -16,7 +17,7 @@ export type Status = '' | 'caught' | 'dead' | 'failed' | 'skipped';
 export interface Enc { species: string; nick: string; status: Status; pid?: number; level?: number }
 export interface Grave { key: string; area: string; species: string; nick: string; level: number; killer: string; move: string; epitaph: string; date: string; respects: number }
 export interface Run {
-  name: string; vg: string; dupes: boolean;
+  name: string; vg: string; src?: string; dupes: boolean;
   beaten: string[]; hidden: string[]; order: string[]; variant: string; showAll: boolean;
   extra: {key: string; name: string}[]; enc: Record<string, Enc>; graves: Grave[];
 }
@@ -32,9 +33,29 @@ const VG_LABEL: Record<string, string> = {
 const GEN_VG: Record<number, string> = {1: 'red-blue', 2: 'crystal', 3: 'emerald', 4: 'platinum', 5: 'black-white', 6: 'x-y', 7: 'sun-moon', 8: 'sword-shield'};
 const defaultVg = () => (PACK ? VERSION_GROUP[PACK.id] : MODE === 'classic' ? GEN_VG[gen.num] : '') || '';
 const runKey = (game: string) => `kurt-nuz-${game}`;
-const newRun = (): Run => ({name: '', vg: defaultVg(), dupes: true, beaten: [], hidden: [], order: [], variant: '', showAll: false, extra: [], enc: {}, graves: []});
+
+// Area lists in play order, with boss battles, from Nuzlocke Redux and Emi's Calc (see scripts/import-nuzlocke-routes.mjs).
+// Older lists from PokeAPI ("pa:<version group>") are ordered by their wild Pokémon's levels.
+interface SrcInfo { title: string; from: string; areas: number; bosses: number }
+const SRC_INDEX = SRC_JSON as Record<string, SrcInfo>;
+const srcLoaders = import.meta.glob(['./nuzroutes/*.json', '!./nuzroutes/index.json']);
+type SrcRow = {a: string; m: [string, number?, number?, string?][]} | {b: string; g: string; at: string};
+const defaultSrc = () => (PACK ? PACK_SRC[PACK.id] : '') || VG_SRC[defaultVg()] || (defaultVg() ? `pa:${defaultVg()}` : '');
+const srcOf = (run: Run) => run.src ?? defaultSrc();
+const areaKey = (name: string) => `a:${tid(name)}`;
+const newRun = (): Run => ({name: '', vg: defaultVg(), src: defaultSrc(), dupes: true, beaten: [], hidden: [], order: [], variant: '', showAll: false, extra: [], enc: {}, graves: []});
 export const loadRun = (game: string): Run => {
-  try { const r = JSON.parse(localStorage.getItem(runKey(game)) || ''); if (r?.enc) return {...newRun(), ...r}; } catch { /* new run */ }
+  try {
+    const r = JSON.parse(localStorage.getItem(runKey(game)) || '');
+    if (r?.enc) {
+      // 0.03 runs keyed areas by PokeAPI location id; they are keyed by name now, so any area list can match them.
+      const names = new Map((R.games[r.vg] || []).map(a => [`loc:${a[0]}`, a[1]]));
+      const fix = (k: string) => (names.has(k) ? areaKey(names.get(k)!) : k);
+      const enc = Object.fromEntries(Object.entries(r.enc).map(([k, e]) => [fix(k), e]));
+      return {...newRun(), ...r, src: r.src ?? srcOf(r), enc, graves: (r.graves || []).map((g: Grave) => ({...g, key: fix(g.key)})),
+        extra: (r.extra || []).map((x: {key: string; name: string}) => ({...x, key: x.key.startsWith('loc:') ? areaKey(x.name) : x.key}))};
+    }
+  } catch { /* new run */ }
   return newRun();
 };
 /** Personality values of the Pokémon that died in this game's run (the Box page marks them). */
@@ -84,7 +105,8 @@ function BossTeam({t}: {t: Trainer}) {
 }
 
 // ---------- Picking an area's encounter ----------
-function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: string[]; dupe: (s: string) => boolean; onPick: (s: string) => void}) {
+interface Mon { s: string; lv?: number; pct?: number; how?: string }
+function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; dupe: (s: string) => boolean; onPick: (s: string) => void}) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const btn = useRef<HTMLButtonElement>(null);
@@ -95,13 +117,15 @@ function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: string[];
   return <>
     <button ref={btn} className={'apick' + (value ? ' has' : '')} onClick={show} title={mons.length ? `${mons.length} Pokémon in this area` : 'Pick a Pokémon'}>
       {value ? <><BoxSprite species={value} /><span>{value}</span></>
-        : mons.length ? <span className="astrip">{mons.slice(0, 8).map(m => <BoxSprite key={m} species={m} />)}{mons.length > 8 && <span className="muted">+{mons.length - 8}</span>}</span>
+        : mons.length ? <span className="astrip">{mons.slice(0, 8).map(m => <BoxSprite key={m.s} species={m.s} />)}{mons.length > 8 && <span className="muted">+{mons.length - 8}</span>}</span>
         : <span className="muted">Pick a Pokémon</span>}
     </button>
     {open && <div className="apop-bg" onClick={() => setOpen(false)}>
       <div className="apop" style={{left: pos.left, top: Math.max(0, pos.top)}} onClick={e => e.stopPropagation()}>
-        {mons.length > 0 && <div className="agrid">{mons.map(m => <button key={m} className={'atile' + (dupe(m) ? ' dupe' : '') + (m === value ? ' on' : '')} onClick={() => pick(m)}>
-          <BoxSprite species={m} /><span>{m}</span>{dupe(m) && <i>dupe</i>}</button>)}</div>}
+        {mons.length > 0 && <div className="agrid">{mons.map(m => <button key={m.s} className={'atile' + (dupe(m.s) ? ' dupe' : '') + (m.s === value ? ' on' : '')} onClick={() => pick(m.s)}
+          title={m.how ? `${m.s}: ${m.how}` : m.s}>
+          <BoxSprite species={m.s} /><span>{m.s}</span>{(m.lv || m.pct) ? <span className="ainfo">{m.lv ? `Lv ${m.lv}` : ''}{m.lv && m.pct ? ' · ' : ''}{m.pct ? `${m.pct}%` : ''}</span> : null}
+          {dupe(m.s) && <i>dupe</i>}</button>)}</div>}
         <div className="aother">
           <input autoFocus list="dl-species" value={text} placeholder={mons.length ? 'Something else (gift, trade, hack change)…' : 'Search any Pokémon…'}
             onChange={e => { setText(e.target.value); if (SPECIES_NAMES.includes(e.target.value)) pick(e.target.value); }}
@@ -182,37 +206,93 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     return all.filter(b => (run.showAll || b.boss) && !run.hidden.includes(b.key) && (!run.variant || !b.variant || b.variant === run.variant))
       .sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9) || a.ace - b.ace || a.i - b.i);
   }, [all, run.order, run.hidden, run.variant, run.showAll]);
-  const next = bosses.find(b => !run.beaten.includes(b.key));
-  const cap = next?.ace || 0;
   const [focus, setFocus] = useState('');
-  const shown = bosses.find(b => b.key === focus) || next;
   const move = (k: number, by: number) => setRun(r => {
-    const keys = bosses.map(b => b.key); const j = k + by;
+    const keys = ordered.map(b => b.key); const j = k + by;
     if (j < 0 || j >= keys.length) return r;
     [keys[k], keys[j]] = [keys[j], keys[k]];
     return {...r, order: keys};
   });
   const toggle = (list: 'beaten' | 'hidden', key: string) => setRun(r => ({...r, [list]: r[list].includes(key) ? r[list].filter(k => k !== key) : [...r[list], key]}));
 
-  // Areas: the game's list, then any added by hand or by a save.
-  const areas = useMemo(() => [{key: 'starter', name: 'Starter', lv: 0, mons: [] as string[]},
-    ...(R.games[run.vg] || []).map(([id, name, lv, mons]) => ({key: `loc:${id}`, name, lv, mons: mons.map(calcName)})),
-    ...run.extra.map(x => ({...x, lv: 0, mons: [] as string[]}))], [run.vg, run.extra]);
+  // Areas: the chosen list (with its boss battles), then any added by hand or by a save.
+  const src = srcOf(run);
+  const [srcRows, setSrcRows] = useState<SrcRow[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    setSrcRows(null);
+    if (src.startsWith('pa:')) setSrcRows((R.games[src.slice(3)] || []).map(([, name, lv, mons]) => ({a: name, m: mons.map(x => [x, lv] as [string, number])})));
+    else if (srcLoaders[`./nuzroutes/${src}.json`]) srcLoaders[`./nuzroutes/${src}.json`]().then((m: any) => live && setSrcRows(m.default || m));
+    else setSrcRows([]);
+    return () => { live = false; };
+  }, [src]);
+  const byLevel = src.startsWith('pa:') || !SRC_INDEX[src]?.bosses;
+  type AreaT = {key: string; name: string; lv: number; mons: Mon[]};
+  type SrcBoss = {label: string; group: string; at: string};
+  const {areas, srcBosses} = useMemo(() => {
+    const out: (AreaT | SrcBoss)[] = []; const seen = new Set<string>();
+    if (!(srcRows || []).some(r => 'a' in r && tid(r.a) === 'starter')) { out.push({key: areaKey('Starter'), name: 'Starter', lv: 0, mons: []}); seen.add(areaKey('Starter')); }
+    for (const r of srcRows || []) {
+      if ('b' in r) { out.push({label: r.b, group: r.g, at: r.at}); continue; }
+      let key = areaKey(r.a); for (let n = 2; seen.has(key); n++) key = areaKey(`${r.a} ${n}`);
+      seen.add(key);
+      const mons = r.m.map(([x, lv, pct, how]) => ({s: calcName(x), lv: src.startsWith('pa:') ? undefined : lv || undefined, pct, how}));
+      out.push({key, name: r.a, lv: src.startsWith('pa:') ? r.m[0]?.[1] || 0 : Math.min(...r.m.map(x => x[1] || 999)) % 999, mons});
+    }
+    for (const x of run.extra) if (!seen.has(x.key)) out.push({...x, lv: 0, mons: []});
+    return {areas: out.filter((x): x is AreaT => 'key' in x), srcBosses: out};
+  }, [srcRows, run.extra, src]);
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
   // Bosses sit in the area list after the areas whose wild Pokémon are weaker than their ace (when levels say anything).
-  type Row = (typeof areas)[number] | {boss: (typeof bosses)[number]};
+  // When the list places its boss battles, each is matched to this game's trainer of that name; the game's other bosses
+  // slot in by level. Lists without bosses get them after the areas whose wild Pokémon are weaker than their ace.
+  type BossT = (typeof bosses)[number];
+  type Row = AreaT | {boss: BossT} | {label: string; group: string};
   const rows = useMemo(() => {
-    const inline = bosses.filter(b => b.boss);
-    if (!run.vg || new Set(inline.map(b => b.ace)).size < 2) return areas as Row[];
-    const out: Row[] = []; let k = 0;
-    for (const a of areas) {
-      while (k < inline.length && a.lv && a.lv > inline[k].ace) out.push({boss: inline[k++]});
-      out.push(a);
+    const inline = bosses.filter(b => b.boss || !byLevel);
+    if (byLevel) {
+      if (new Set(inline.map(b => b.ace)).size < 2) return areas as Row[];
+      const out: Row[] = []; let k = 0;
+      for (const a of areas) {
+        while (k < inline.length && a.lv && a.lv > inline[k].ace) out.push({boss: inline[k++]});
+        out.push(a);
+      }
+      while (k < inline.length) out.push({boss: inline[k++]});
+      return out;
     }
-    while (k < inline.length) out.push({boss: inline[k++]});
+    const left = [...inline];
+    const used = new Set(inline.map(b => b.key));
+    let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it
+    const take = (label: string) => {
+      const w = words(label).filter(x => !['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'admin', 'rocket', 'team', 'pkmn', 'trainer'].includes(x));
+      const name = w[w.length - 1];
+      if (!name) return null;
+      const fits = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 3;
+      const j = left.findIndex(fits);
+      // Not one of the detected bosses (Sage Li, ...): any trainer of that name.
+      const found = j >= 0 ? left.splice(j, 1)[0] : all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b)).sort((x, y) => x.ace - y.ace)[0];
+      if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
+      return found || null;
+    };
+    const out: Row[] = srcBosses.map(r => ('key' in r ? r : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label))));
+    // The game's remaining bosses (rematches, extra rival fights): before the first placed boss with a stronger ace.
+    for (const b of left) {
+      const at = out.findIndex(r => 'boss' in r && r.boss.ace > b.ace);
+      out.splice(at < 0 ? out.length : at, 0, {boss: b});
+    }
     return out;
-  }, [areas, bosses, run.vg]);
+  }, [areas, srcBosses, bosses, byLevel, all, run.hidden]);
+  // The boss order follows the area list, unless it was rearranged by hand.
+  const ordered = useMemo(() => {
+    if (run.order.length) return bosses;
+    const seq = rows.flatMap(r => ('boss' in r ? [r.boss] : []));
+    const inSeq = new Set(seq);
+    return [...seq, ...bosses.filter(b => !inSeq.has(b))];
+  }, [rows, bosses, run.order]);
+  const next = ordered.find(b => !run.beaten.includes(b.key));
+  const cap = next?.ace || 0;
+  const shown = ordered.find(b => b.key === focus) || next;
   const setEnc = (key: string, p: Partial<Enc>) => setRun(r => ({...r, enc: {...r.enc, [key]: {...{species: '', nick: '', status: '' as Status}, ...r.enc[key], ...p}}}));
 
   // The save's Pokémon, by personality value: current level and whether they're in the party.
@@ -249,8 +329,11 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
         if (had) { enc[had] = {...enc[had], species, level: m.level}; updated++; continue; }
         if (!m.metLevel) continue; // hatched from an egg: not an area's encounter
         const loc = met[String(m.met)];
-        const key = loc ? `loc:${loc[0]}` : `met:${m.met}`;
-        if (!known.has(key)) { extra.push({key, name: loc ? loc[1] : `Location #${m.met}`}); known.add(key); }
+        const name = loc ? loc[1] : `Location #${m.met}`;
+        // Match the list's area by name ("Union Cave" also matches "Union Cave 1F").
+        const t = tid(name);
+        const key = areas.find(a => tid(a.name) === t)?.key || areas.find(a => tid(a.name).startsWith(t))?.key || areaKey(name);
+        if (!known.has(key)) { extra.push({key, name}); known.add(key); }
         if (enc[key]?.species) continue; // first encounter there is already logged
         enc[key] = {species, nick: m.nickname && tid(m.nickname) !== tid(species) ? m.nickname : '', status: 'caught', pid: m.pid, level: m.level};
         byPid.set(m.pid, key); added++;
@@ -281,9 +364,13 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     <section className="panel nbar">
       <h2>Nuzlocke run</h2>
       <input className="nname" value={run.name} placeholder="Name this run" onChange={e => setRun(r => ({...r, name: e.target.value}))} />
-      <label className="small">Areas from<select value={run.vg} onChange={e => setRun(r => ({...r, vg: e.target.value}))}>
+      <label className="small">Areas from<select className="nsrc" value={src} onChange={e => setRun(r => ({...r, src: e.target.value}))}>
         <option value="">None (add areas by hand)</option>
-        {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={v}>{VG_LABEL[v]}</option>)}</select></label>
+        {['Nuzlocke Redux', "Emi's Calc"].map(from => <optgroup key={from} label={`${from} (play order)`}>
+          {Object.entries(SRC_INDEX).filter(([, v]) => v.from === from).sort((x, y) => x[1].title.localeCompare(y[1].title))
+            .map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</optgroup>)}
+        <optgroup label="PokeAPI (base games, by level)">
+          {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={`pa:${v}`}>{VG_LABEL[v]}</option>)}</optgroup></select></label>
       <label className="small nchk"><input type="checkbox" checked={run.dupes} onChange={e => setRun(r => ({...r, dupes: e.target.checked}))} />Dupes clause</label>
       <div className="nstats">
         <span className="alive">{alive} alive</span><span className="dead">{dead} dead</span><span>{done}/{areas.length} areas</span>
@@ -297,13 +384,13 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     </section>
 
     <section className="panel nboss">
-      <h2>Boss order <span className="muted small">{bosses.length}</span>
+      <h2>Boss order <span className="muted small">{ordered.length}</span>
         {variants.length > 0 && <select value={run.variant} onChange={e => setRun(r => ({...r, variant: e.target.value}))} title="Rival and boss teams that depend on a starter">
           <option value="">All variants</option>{variants.map(v => <option key={v} value={v}>{v}</option>)}</select>}
         {trainers.length > 0 && <label className="small nchk"><input type="checkbox" checked={run.showAll} onChange={e => setRun(r => ({...r, showAll: e.target.checked}))} />All trainers</label>}
       </h2>
       {!trainers.length && <div className="bempty">This game has no trainer data. Pick a ROM hack or remake with trainers (Renegade Platinum, Storm Silver, Emerald, Black 2 and more) to get its boss order and level caps.</div>}
-      <div className="blist">{bosses.map((b, k) => {
+      <div className="blist">{ordered.map((b, k) => {
         const beaten = run.beaten.includes(b.key);
         return <div key={b.key} className={'brow' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '') + (current === b.i ? ' loaded' : '') + (shown === b ? ' shown' : '')}>
           <input type="checkbox" checked={beaten} title="Beaten" onChange={() => toggle('beaten', b.key)} />
@@ -319,14 +406,14 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     </section>
 
     <section className="panel nenc">
-      <h2>Encounters <span className="muted small">First Pokémon in each area. {run.vg ? 'Areas are in rough game order, by their wild Pokémon\'s levels.' : ''}</span>
+      <h2>Encounters <span className="muted small">First Pokémon in each area. {!src ? '' : byLevel && src.startsWith('pa:') ? 'Areas are in rough game order, by their wild Pokémon\'s levels.' : `Areas in play order from ${SRC_INDEX[src]?.from}.`}</span>
         <span className="spacer" />
         <input value={newArea} placeholder="Add an area (gift, static, …)" onChange={e => setNewArea(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && newArea.trim()) { const name = newArea.trim(); setRun(r => ({...r, extra: [...r.extra, {key: `x:${name}:${Date.now()}`, name}]})); setNewArea(''); } }} />
       </h2>
       <div className="elist">
         <div className="erow ehead"><span>Area</span><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Status</span></div>
-        {rows.map(row => {
+        {rows.map((row, ri) => {
           if ('boss' in row) { const b = row.boss, beaten = run.beaten.includes(b.key);
             const showTeam = !beaten || peek.includes(b.key);
             return <div key={'b' + b.key} className={'eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
@@ -343,6 +430,8 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
               </div>
               {showTeam && <BossTeam t={b.t} />}
             </div>; }
+          if ('label' in row) return <div key={'l' + ri} className="eboss elabel">
+            <div className="ebhead"><span className="ebname">{row.label}</span><span className="muted small">{row.group.replace(/-/g, ' ')} · not in this game's trainer data</span></div></div>;
           const a = row;
           const e = run.enc[a.key] || {species: '', nick: '', status: '' as Status};
           const dupe = run.dupes && isDupe(a.key, e.species) && e.status !== 'skipped';

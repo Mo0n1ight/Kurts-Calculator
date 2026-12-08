@@ -22,7 +22,7 @@ const NAMES = new Set(('brock misty surge erika koga janine sabrina blaine giova
   'cilan chili cress lenora burgh elesa clay skyla brycen drayden iris roxie marlon shauntal marshal grimsley caitlin alder ghetsis colress cheren bianca hugh ' +
   'viola grant korrina ramos clemont valerie olympia wulfric malva siebold wikstrom drasna diantha lysandre ' +
   'hala olivia nanu hapu kahili molayne acerola hau gladion guzma lusamine lorelei bruno agatha lance karen will silver blue red').split(' '));
-const words = (name: string) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+export const words = (name: string) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
 // A title anywhere ("Leader Falkner", "Elite_Four Will"), or a known boss's name first ("Roxanne1", "WallyVR1") or after
 // "Pkmn Trainer" ("Pkmn Trainer Lance"). A name alone after another class ("Beauty Valerie") is a regular trainer.
 export const isBoss = (t: Trainer) => {
@@ -42,3 +42,16 @@ export const tKey = (t: Trainer) => `${t.id}|${t.name}`;
 export const aceLevel = (t: Trainer) => Math.max(0, ...t.mons.map(m => m.l));
 export const trainerLabel = (t: Trainer) => t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim();
 
+
+// Calc games and official version groups -> their area list.
+export const PACK_SRC: Record<string, string> = {
+  hgss: 'nr-hg', sgss: 'nr-stormsilv', ster: 'nr-hg', ster117: 'nr-hg', garbgold: 'nr-hg', rg: 'nr-hg', pt: 'nr-pt', rp: 'nr-renplat', azure: 'nr-pt',
+  pk: 'emi-pk', ckplus: 'emi-ckplus', ckplusxp: 'emi-ckplus', em: 'nr-em', ek: 'nr-emkaizo', inc: 'nr-incem', 'inc-noev': 'nr-incem', navy: 'nr-em',
+  roysaph: 'nr-saph', fr: 'nr-fr', fro: 'nr-fr', bw: 'nr-bl', bb: 'nr-blaze', vw: 'nr-volt', vwplus: 'nr-volt', bw2: 'nr-bl2n', bb2: 'nr-blazevolt2_n',
+  'bb2redux1-4': 'nr-blazevolt2_n', casc: 'nr-bl2n', pitch: 'nr-bl2n', w2k: 'nr-bl2n', ax: 'nr-x', exwy: 'nr-x', rrss: 'nr-rrss', pspm: 'nr-sun', lumi: 'nr-bd',
+};
+export const VG_SRC: Record<string, string> = {
+  'red-blue': 'nr-red', yellow: 'nr-yel', 'gold-silver': 'nr-gold', crystal: 'nr-crys', 'ruby-sapphire': 'nr-ruby', emerald: 'nr-em',
+  'firered-leafgreen': 'nr-fr', 'diamond-pearl': 'nr-d', platinum: 'nr-pt', 'heartgold-soulsilver': 'nr-hg', 'black-white': 'nr-bl',
+  'black-2-white-2': 'nr-bl2n', 'x-y': 'nr-x', 'omega-ruby-alpha-sapphire': 'nr-or', 'sun-moon': 'nr-sun', 'ultra-sun-ultra-moon': 'nr-usun', 'sword-shield': 'nr-sw',
+};

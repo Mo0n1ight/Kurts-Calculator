@@ -2,7 +2,15 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.04 (alpha, in testing)
+## 0.05 (alpha, in testing)
+
+### Nuzlocke page
+- **Areas in real play order** for 59 games, with the encounters each game actually has, from Nuzlocke Redux's data. That covers the official games and ROM hacks like Storm Silver, Sacred Gold, Renegade Platinum, Inclement Emerald, Emerald Kaizo, Blaze Black 2 / Volt White 2 Redux, Radical Red and Unbound. Each calc game picks its list automatically, and **Areas from** switches it.
+- Crystal Kaizo+ and Platinum Kaizo use Emi's Calc data, so the encounter picker also shows each Pokémon's level and encounter rate.
+- Boss battles sit where that game places them, and the boss order follows the same order. The calc game's own trainer for each fight is matched by name (Sage Li, Ethan and Lyra, Eusine and the like are found too). Fights a list names but the calc has no team for are shown as a plain label.
+- Runs from 0.03 and 0.04 keep their encounters: areas are now matched by name, so switching lists keeps what you logged.
+
+## 0.04
 
 ### Nuzlocke page
 - **Next battle** panel on the right: the next unbeaten boss's whole team, with sprites, levels, types, items, abilities, natures, moves (type and power) and actual stats. Click any boss in the boss order to preview their team there instead. **Fight in calc** loads them as Team B.
