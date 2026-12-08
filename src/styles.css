@@ -199,3 +199,45 @@ table.grid.exact th.sp { width: 300px; }
 .msprite img, .grid .msprite img { width: 100%; height: 100%; object-fit: contain; padding: 1px; box-sizing: border-box; }
 
 .itemnote { font-size: 10px; font-weight: 700; color: #2c6a7a; background: #d9eef2; border-radius: 8px; padding: 0 6px; }
+
+/* ---------- Pokémon Box page ---------- */
+.boxbtn.on { background: var(--pink) !important; border-color: var(--pink) !important; }
+.boxpage { grid-row: 2 / 4; grid-column: 1 / 4; display: grid; gap: 8px; min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 340px 420px; grid-template-rows: 96px minmax(0, 1fr); grid-template-areas: "team team team" "save side presets"; }
+.boxpage h2 .small, .boxpage .small { font-size: 11px; font-family: "Segoe UI", system-ui, sans-serif; font-weight: 400; }
+.boxpage h2 button, .boxpage h2 input { font-family: "Segoe UI", system-ui, sans-serif; font-size: 11px; font-weight: 400; height: 22px; }
+.bteam { grid-area: team; } .bteam h2 { padding-left: 82px; } .bsave { grid-area: save; display: flex; flex-direction: column; } .bside { grid-area: side; overflow-y: auto; }
+.bpresets { grid-area: presets; display: flex; flex-direction: column; }
+.bslots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.bslot { display: flex; align-items: center; gap: 4px; height: 50px; padding: 2px 6px; text-align: left; font-size: 11px; background: #fff; }
+.bslot.bench { background: var(--soft); } .bslot.on { border: 2px solid var(--pink); }
+.bnum { width: 18px; height: 18px; border-radius: 50%; background: var(--wood); color: #fff; display: grid; place-items: center; font-size: 10px; flex: none; }
+.bsprite { width: 40px; height: 40px; display: grid; place-items: center; flex: none; font-weight: 700; color: var(--mut); }
+.bsprite img { width: 100%; height: 100%; object-fit: contain; }
+.btabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
+.btabs button { font-size: 11px; padding: 2px 8px; } .btabs button.on { background: var(--wood); color: #fff; border-color: var(--wood); }
+.btabs button.none { opacity: .55; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.primary:disabled { opacity: .5; cursor: default; }
+.bgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+.bgrid.party { grid-template-rows: repeat(5, 1fr); }
+.bcell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #fff; padding: 4px; }
+.bcell .bsprite { width: 72px; height: 72px; }
+.bcell.empty { border: 1px dashed var(--line); border-radius: 5px; background: transparent; }
+.bcell.on { border: 2px solid var(--pink); background: #fdf0f4; }
+.bname { font-weight: 700; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blv { font-size: 11px; color: var(--mut); }
+.bempty { color: var(--mut); padding: 16px 4px; font-size: 12px; line-height: 1.5; }
+.bwarn { background: #f9d6d0; color: #a3291b; border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+.bdhead { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; } .bdhead .bsprite { width: 96px; height: 96px; }
+.bdname { font: 700 16px Georgia, serif; } .bdhead .ty { margin-right: 3px; }
+.bdtable, .bdstats { border-collapse: collapse; width: 100%; margin-bottom: 8px; font-size: 12px; }
+.bdtable td, .bdstats td, .bdstats th { padding: 2px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.bdtable td:first-child { color: var(--mut); width: 70px; }
+.bdstats th { font-size: 10px; color: var(--mut); } .bdstats td:not(:first-child), .bdstats th:not(:first-child) { text-align: right; }
+.bdmoves { display: grid; gap: 3px; margin-bottom: 8px; } .bdmoves div { display: grid; grid-template-columns: 30px 1fr 30px; gap: 6px; align-items: center; font-size: 12px; }
+.bdmoves div .muted { text-align: right; }
+.bdbtns { display: flex; flex-wrap: wrap; gap: 6px; } .bdbtns button { height: 28px; }
+.plist { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 4px; }
+.pitem { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; text-align: left; background: #fff; padding: 2px 6px; }
+.pitem .bsprite { grid-row: 1 / 3; } .pitem .pl { font-weight: 700; align-self: end; } .pitem.on { border: 2px solid var(--pink); }

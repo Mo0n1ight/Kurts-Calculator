@@ -4,6 +4,14 @@ Kurt's Calculator is in alpha testing. Each version lists what changed since the
 
 ## 0.1 alpha (in testing)
 
+### Pokémon Box page
+- A new **Pokémon Box** button in the header opens a separate page, so the calculator's species boxes stay clean.
+- Load a Gen 3 (Ruby, Sapphire, Emerald, FireRed, LeafGreen) or Gen 4 (Diamond, Pearl, Platinum, HeartGold, SoulSilver) battery save (.sav). ROM hacks that keep the original save layout work too; tested on Emerald, Sapphire and Storm Silver saves. The page shows the party and every box with sprites, nicknames and levels.
+- Click a Pokémon to see its nature, ability, item, moves, IVs, EVs and its real stats in the current game. Add it to any Team A slot (click a slot first to choose), double-click to add it straight away, or put the whole party in Team A at once.
+- Saved Pokémon (presets): save any boxed Pokémon, or all of Team A, to a list that works across every game, with search. Click to view, double-click to add to Team A.
+- The last loaded save and the saved Pokémon are kept between sessions.
+- Save data tables (species, moves, items, abilities, growth rates and the Gen 3 species order) come from PokeAPI (`scripts/import-save-data.mjs` builds `src/data/savedata.json`).
+
 ### Fixes from alpha testing
 - Changing an attacker's species now clears its four moves, so a new Pokémon never keeps the old one's moveset. Ability resets to the new species' first ability; nature, stat points and item stay.
 - Move rows on attacker cards show power and accuracy (a dash means the move never misses). The P/S category letter is gone; power is colored red for physical, blue for special and grey for status.
