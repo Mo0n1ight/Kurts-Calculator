@@ -62,12 +62,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./package.json').version")
-          tag="v${version}-alpha.${{ github.run_number }}"
-          # Release notes: the newest CHANGELOG section, then the engine and commit.
+          # Versions read 0.02, 0.03 ... (1.00 at release): package.json 0.2.0 -> v0.02. One release per version:
+          # pushes and engine updates refresh the current version's download until the version goes up.
+          version=$(node -p "const [a,b]=require('./package.json').version.split('.');a+'.'+String(b).padStart(2,'0')")
+          tag="v${version}"
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
           echo "" >> notes.md
           echo "Damage engine: $(node -p "const s=require('./vendor/smogon-calc/SOURCE.json');s.repo+'@'+String(s.sha).slice(0,7)+' ('+(s.date||'unknown date')+')'"). App commit ${GITHUB_SHA::7}." >> notes.md
-          gh release create "$tag" KurtsCalculator-win32-x64.zip --prerelease \
-            --title "Kurt's Calculator v${version%.0} alpha (build ${{ github.run_number }})" \
-            --notes-file notes.md
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" KurtsCalculator-win32-x64.zip --clobber
+            gh release edit "$tag" --notes-file notes.md --latest
+          else
+            gh release create "$tag" KurtsCalculator-win32-x64.zip --title "Kurt's Calculator v${version}" --notes-file notes.md --latest
+          fi
+          # Remove releases from the old build-number scheme.
+          gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -E '^(build-[0-9]+|v[0-9.]+-alpha\.[0-9]+)$' | while read old; do
+            gh release delete "$old" --yes --cleanup-tag || true
+          done

@@ -1,8 +1,12 @@
 # Changelog
 
-Kurt's Calculator is in alpha testing. Each version lists what changed since the one before it. Every push to `main` publishes a Windows build under Releases, tagged with the version and build number (for example `v0.1.0-alpha.12`).
+Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.1 alpha (in testing)
+## 0.02 (alpha, in testing)
+
+### Versions and updates
+- Versions are now 0.02, 0.03 and so on (1.00 at the first full release), shown next to the title. One release per version replaces the old per-build releases.
+- The app checks GitHub for a newer version when it starts and every six hours. A green button in the header shows the new version and its changes, and **Update and restart** downloads it, copies it over the app folder and reopens the app. Your teams, presets and settings are kept.
 
 ### Pokémon Box page
 - A new **Pokémon Box** button in the header opens a separate page, so the calculator's species boxes stay clean.
@@ -46,7 +50,7 @@ Kurt's Calculator is in alpha testing. Each version lists what changed since the
 - The damage engine is Smogon's damage-calc, tracked from GitHub master. GitHub Actions checks for engine changes every day at 7 AM Arizona time, tests them and publishes a new build.
 - Windows builds are published under Releases on every push.
 
-## 0.0 (first builds, December 7, 2026)
+## 0.01 (first builds, December 7, 2026)
 - Pokémon Champions 10 vs 10 calculator on a fixed 1920×1030 screen: six per side with a bench of four, drag to reorder.
 - Attacker cards with stat points, natures, legal abilities and weak/resist/immune lists. Defender cards with every HP and Def/SpD investment.
 - Per-defender matchup grid ordered frail to bulky: hits to KO with odds, HP damage per hit, heat colors and speed badges.

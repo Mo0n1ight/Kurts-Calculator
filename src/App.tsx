@@ -8,12 +8,13 @@ import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 import {BallStrip} from './balls';
 import {BoxPage} from './boxpage';
+import {UpdateButton, VERSION} from './update';
 
 const APRICORNS = ['#c8402e', '#e2a21b', '#3f7bc4', '#4e9a46', '#e07aa0', '#2b2b2b', '#f2efe6'];
 function Brand() {
   return <div className="brand">
     <span className="kurt"><img src="./kurt.png" alt="Kurt" /></span>
-    <div><div className="bname">Kurt's Calculator</div>
+    <div><div className="bname">Kurt's Calculator <span className="ver">v{VERSION}</span></div>
       <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : '10v10 Champions'}</span></div></div>
   </div>;
 }
@@ -209,6 +210,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <BallStrip />
       {classic && PACK && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
       <div className="spacer" />
+      <UpdateButton />
       <button className={'boxbtn' + (boxOpen ? ' on' : '')} onClick={() => setBoxOpen(o => !o)}>{boxOpen ? '← Back to calc' : 'Pokémon Box'}</button>
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
