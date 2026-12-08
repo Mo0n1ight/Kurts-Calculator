@@ -7,7 +7,7 @@ Kurt's Calculator is in alpha testing. Each version lists what changed since the
 ### Pokémon Box page
 - A new **Pokémon Box** button in the header opens a separate page, so the calculator's species boxes stay clean.
 - Reads saves from Gens 1-4 and 6-7: Red/Blue/Yellow, Gold/Silver/Crystal, Ruby/Sapphire/Emerald/FireRed/LeafGreen, Diamond/Pearl/Platinum/HeartGold/SoulSilver, X/Y/Omega Ruby/Alpha Sapphire and Sun/Moon/Ultra Sun/Ultra Moon (3DS saves must be the decrypted main file from Checkpoint or JKSM). Tested on Red, Yellow, Gold, Crystal, Emerald, Sapphire, Storm Silver and Ultra Moon saves. Gen 1-2 DVs and stat experience convert to the calc's IVs and EVs; Alolan forms and Gen 4-7 alternate forms are kept.
-- ROM hacks that keep the original save layout work too (Storm Silver, Crystal Kaizo+, Platinum Kaizo). The page shows the party and every box with sprites, nicknames and levels.
+- ROM hacks that keep the original save layout work too (tested on Storm Silver; Crystal Kaizo+ and Platinum Kaizo should work the same way). The page shows the party and every box with sprites, nicknames and levels.
 - Click a Pokémon to see its nature, ability, item, moves, IVs, EVs and its real stats in the current game. Add it to any Team A slot (click a slot first to choose), double-click to add it straight away, or put the whole party in Team A at once.
 - Saved Pokémon (presets): save any boxed Pokémon, or all of Team A, to a list that works across every game, with search. Click to view, double-click to add to Team A.
 - The last loaded save and the saved Pokémon are kept between sessions.
