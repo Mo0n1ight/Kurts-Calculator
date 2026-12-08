@@ -1,8 +1,11 @@
 // Nuzlocke run tracker: boss order with level caps, an encounter log by area, and a graveyard.
 // One run per calc game, kept in localStorage. Marks follow each Pokémon by its personality value (DVs before Gen 3),
 // so loading a newer save keeps them.
-import React, {useEffect, useMemo, useState} from 'react';
-import {MonSet, SPECIES_NAMES, MOVE_NAMES, PACK, MODE, gen} from './engine';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {MonSet, SPECIES_NAMES, MOVE_NAMES, PACK, MODE, gen, emptySet, getSpecies, getMove, monStat, STATS, STAT_LABEL} from './engine';
+import {TypeChip} from './components';
+import {defaultMoves} from './pokeapi';
+import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import {R, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
 import {BoxSprite, saveMonToSet} from './boxpage';
@@ -45,6 +48,71 @@ const calcName = (ident: string) => {
   if (!nameMap || nameMap.size !== SPECIES_NAMES.length) nameMap = new Map(SPECIES_NAMES.map(n => [tid(n), n]));
   return nameMap.get(tid(ident)) || ident.split('-').map(w => w[0]?.toUpperCase() + w.slice(1)).join('-');
 };
+// ---------- A boss's team, ready to read ----------
+const KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'] as const;
+const packSet = (m: PackMon): MonSet => ({...emptySet(), species: m.s, nature: m.n || 'Hardy', ability: m.a, item: m.it, moves: [...m.m, '', '', '', ''].slice(0, 4),
+  level: m.l, evs: Object.fromEntries(KEYS.map((k, i) => [k, m.ev[i] ?? 0])) as any, ivs: Object.fromEntries(KEYS.map((k, i) => [k, m.iv[i] ?? 0])) as any});
+
+function TeamMon({m}: {m: PackMon}) {
+  const set = useMemo(() => packSet(m), [m]);
+  const [auto, setAuto] = useState<string[]>([]);
+  useEffect(() => {
+    const vg = PACK ? VERSION_GROUP[PACK.id] : undefined;
+    if (m.m.length || !vg) return;
+    let live = true;
+    defaultMoves(m.s, m.l || 50, vg).then(mv => live && setAuto(mv)).catch(() => { /* offline */ });
+    return () => { live = false; };
+  }, [m]);
+  const sp = getSpecies(set.species);
+  const moves = m.m.length ? m.m : auto;
+  return <div className="tmon">
+    <div className="tmhead"><BoxSprite species={m.s} /><div>
+      <div className="tmname">{m.s} <span className="muted">Lv {m.l}</span></div>
+      <div>{sp?.types.map(t => <TypeChip key={t} t={t} small />)}</div>
+      {m.it && <div className="tmitem" title="Held item">{m.it}</div>}
+      <div className="muted small">{[m.a, gen.num >= 3 && m.n].filter(Boolean).join(' · ')}</div>
+    </div></div>
+    <div className={'tmmoves' + (m.m.length ? '' : ' auto')} title={m.m.length ? '' : 'Moves not listed: default level-up moves'}>
+      {moves.map(mv => { const d = getMove(mv); return <div key={mv}>{d && <TypeChip t={d.type} small abbr />}<span>{mv}</span>
+        <span className={'muted pw ' + (d?.category === 'Physical' ? 'phys' : d?.category === 'Special' ? 'spec' : '')}>{d?.basePower || ''}</span></div>; })}
+    </div>
+    {sp && <div className="tmstats">{STATS.map(k => <span key={k}><b>{STAT_LABEL[k]}</b>{monStat(set, k)}</span>)}</div>}
+  </div>;
+}
+function BossTeam({t}: {t: Trainer}) {
+  return <div className="bteamgrid">{t.mons.map((m, i) => <TeamMon key={i} m={m} />)}</div>;
+}
+
+// ---------- Picking an area's encounter ----------
+function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: string[]; dupe: (s: string) => boolean; onPick: (s: string) => void}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const btn = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState({left: 0, top: 0});
+  const show = () => { const r = btn.current!.getBoundingClientRect(); // same coordinates the move picker uses
+    setPos({left: r.left, top: r.bottom + 330 > window.innerHeight ? r.top - 330 : r.bottom + 2}); setText(''); setOpen(true); };
+  const pick = (s: string) => { onPick(s); setOpen(false); };
+  return <>
+    <button ref={btn} className={'apick' + (value ? ' has' : '')} onClick={show} title={mons.length ? `${mons.length} Pokémon in this area` : 'Pick a Pokémon'}>
+      {value ? <><BoxSprite species={value} /><span>{value}</span></>
+        : mons.length ? <span className="astrip">{mons.slice(0, 8).map(m => <BoxSprite key={m} species={m} />)}{mons.length > 8 && <span className="muted">+{mons.length - 8}</span>}</span>
+        : <span className="muted">Pick a Pokémon</span>}
+    </button>
+    {open && <div className="apop-bg" onClick={() => setOpen(false)}>
+      <div className="apop" style={{left: pos.left, top: Math.max(0, pos.top)}} onClick={e => e.stopPropagation()}>
+        {mons.length > 0 && <div className="agrid">{mons.map(m => <button key={m} className={'atile' + (dupe(m) ? ' dupe' : '') + (m === value ? ' on' : '')} onClick={() => pick(m)}>
+          <BoxSprite species={m} /><span>{m}</span>{dupe(m) && <i>dupe</i>}</button>)}</div>}
+        <div className="aother">
+          <input autoFocus list="dl-species" value={text} placeholder={mons.length ? 'Something else (gift, trade, hack change)…' : 'Search any Pokémon…'}
+            onChange={e => { setText(e.target.value); if (SPECIES_NAMES.includes(e.target.value)) pick(e.target.value); }}
+            onKeyDown={e => { if (e.key === 'Enter' && text.trim()) pick(text.trim()); if (e.key === 'Escape') setOpen(false); }} />
+          {value && <button onClick={() => pick('')}>Clear</button>}
+        </div>
+      </div>
+    </div>}
+  </>;
+}
+
 // ---------- Tombstones ----------
 const EPITAPHS = [
   'Crit happens.', 'It was only a 6.25% chance.', 'The calc said it would live.', 'Should have used Protect.', 'Outsped and outplayed.',
@@ -116,6 +184,8 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   }, [all, run.order, run.hidden, run.variant, run.showAll]);
   const next = bosses.find(b => !run.beaten.includes(b.key));
   const cap = next?.ace || 0;
+  const [focus, setFocus] = useState('');
+  const shown = bosses.find(b => b.key === focus) || next;
   const move = (k: number, by: number) => setRun(r => {
     const keys = bosses.map(b => b.key); const j = k + by;
     if (j < 0 || j >= keys.length) return r;
@@ -129,6 +199,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     ...(R.games[run.vg] || []).map(([id, name, lv, mons]) => ({key: `loc:${id}`, name, lv, mons: mons.map(calcName)})),
     ...run.extra.map(x => ({...x, lv: 0, mons: [] as string[]}))], [run.vg, run.extra]);
   const [newArea, setNewArea] = useState('');
+  const [peek, setPeek] = useState<string[]>([]);
   // Bosses sit in the area list after the areas whose wild Pokémon are weaker than their ace (when levels say anything).
   type Row = (typeof areas)[number] | {boss: (typeof bosses)[number]};
   const rows = useMemo(() => {
@@ -234,10 +305,10 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       {!trainers.length && <div className="bempty">This game has no trainer data. Pick a ROM hack or remake with trainers (Renegade Platinum, Storm Silver, Emerald, Black 2 and more) to get its boss order and level caps.</div>}
       <div className="blist">{bosses.map((b, k) => {
         const beaten = run.beaten.includes(b.key);
-        return <div key={b.key} className={'brow' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '') + (current === b.i ? ' loaded' : '')}>
+        return <div key={b.key} className={'brow' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '') + (current === b.i ? ' loaded' : '') + (shown === b ? ' shown' : '')}>
           <input type="checkbox" checked={beaten} title="Beaten" onChange={() => toggle('beaten', b.key)} />
           <span className="bcap" title="Their strongest Pokémon's level">{b.ace}</span>
-          <span className="btn-name" title={b.t.name}>{trainerLabel(b.t)}{b.t.battle === 'Doubles' ? <span className="muted"> · Doubles</span> : null}</span>
+          <span className="btn-name" title={`${b.t.name}: click to preview the team`} onClick={() => setFocus(b.key)}>{trainerLabel(b.t)}{b.t.battle === 'Doubles' ? <span className="muted"> · Doubles</span> : null}</span>
           <span className="bmons">{b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span>
           <span className="barrows"><button onClick={() => move(k, -1)} title="Move up">▲</button><button onClick={() => move(k, 1)} title="Move down">▼</button></span>
           <button className="bload" onClick={() => onLoadTrainer(b.i)} title="Load as Team B">Fight</button>
@@ -254,24 +325,32 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           onKeyDown={e => { if (e.key === 'Enter' && newArea.trim()) { const name = newArea.trim(); setRun(r => ({...r, extra: [...r.extra, {key: `x:${name}:${Date.now()}`, name}]})); setNewArea(''); } }} />
       </h2>
       <div className="elist">
-        <div className="erow ehead"><span>Area</span><span /><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Status</span></div>
+        <div className="erow ehead"><span>Area</span><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Status</span></div>
         {rows.map(row => {
           if ('boss' in row) { const b = row.boss, beaten = run.beaten.includes(b.key);
-            return <div key={'b' + b.key} className={'erow eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
-              <span className="ename"><input type="checkbox" checked={beaten} onChange={() => toggle('beaten', b.key)} /> {trainerLabel(b.t)}</span>
-              <span className="ebmons">{b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span>
-              <span className="elv">Cap {b.ace}</span><span><button className="bload" onClick={() => onLoadTrainer(b.i)}>Fight</button></span>
+            const showTeam = !beaten || peek.includes(b.key);
+            return <div key={'b' + b.key} className={'eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
+              <div className="ebhead">
+                <label className="nchk"><input type="checkbox" checked={beaten} onChange={() => toggle('beaten', b.key)} />Beaten</label>
+                <span className="ebname">{trainerLabel(b.t)}</span>
+                {b === next && <span className="ebnext">Next battle</span>}
+                {b.t.battle === 'Doubles' && <span className="muted">Doubles</span>}
+                <span className="spacer" />
+                {beaten ? <span className="ebmons">{b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span> : null}
+                <span className="bcap" title="Level cap: their strongest Pokémon's level">{b.ace}</span>
+                {beaten && <button onClick={() => setPeek(p => (p.includes(b.key) ? p.filter(k => k !== b.key) : [...p, b.key]))}>{showTeam ? 'Hide team' : 'Show team'}</button>}
+                <button className="bload primary" onClick={() => onLoadTrainer(b.i)}>Fight in calc</button>
+              </div>
+              {showTeam && <BossTeam t={b.t} />}
             </div>; }
           const a = row;
           const e = run.enc[a.key] || {species: '', nick: '', status: '' as Status};
           const dupe = run.dupes && isDupe(a.key, e.species) && e.status !== 'skipped';
           const lv = levelOf(e), l = e.pid != null ? live.get(e.pid) : undefined;
-          const listId = a.mons.length ? `dl-area-${a.key}` : 'dl-species';
           return <div key={a.key} className={'erow st-' + (e.status || 'none')}>
             <span className="ename" title={a.lv ? `Wild Pokémon from about Lv ${a.lv}` : ''}>{a.name}{a.key.startsWith('x:') && <button className="ex" onClick={() => setRun(r => ({...r, extra: r.extra.filter(x => x.key !== a.key)}))}>✕</button>}</span>
-            <span className="esp">{e.species && <BoxSprite species={e.species} />}</span>
-            <span><input list={listId} value={e.species} placeholder={a.mons.length ? `${a.mons.length} here` : 'Pokémon'} onChange={ev => setEnc(a.key, {species: ev.target.value})} />
-              {a.mons.length > 0 && <datalist id={listId}>{a.mons.map(m => <option key={m} value={m} label={run.dupes && isDupe(a.key, m) ? 'dupe' : ''} />)}</datalist>}
+            <span><AreaPicker value={e.species} mons={a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
+              onPick={sp => setEnc(a.key, sp ? {species: sp, status: e.status || 'caught'} : {species: '', status: ''})} />
               {dupe && <span className="edupe" title="Same evolution line as an earlier catch">dupe</span>}</span>
             <span><input value={e.nick} placeholder="" onChange={ev => setEnc(a.key, {nick: ev.target.value})} /></span>
             <span className={'elv' + (cap && lv > cap && e.status === 'caught' ? ' over' : '')} title={cap && lv > cap ? `Over the level cap (${cap})` : l?.party ? 'In your party' : ''}>{lv || ''}{l?.party && e.status === 'caught' ? ' ●' : ''}</span>
@@ -284,12 +363,24 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       </div>
     </section>
 
+    <div className="nright">
+    <section className="panel nnext">
+      {shown ? <>
+        <h2>{shown === next ? 'Next battle' : 'Battle'} <span className="nnname">{trainerLabel(shown.t)}</span>
+          <span className="bcap" title="Level cap">{shown.ace}</span><span className="spacer" />
+          {shown !== next && next && <button onClick={() => setFocus('')}>Back to next</button>}
+          <button className="primary" onClick={() => onLoadTrainer(shown.i)}>Fight in calc</button></h2>
+        <div className="muted small nnmeta">{shown.t.battle === 'Doubles' ? 'Double battle · ' : ''}{shown.t.mons.length} Pokémon · click any boss on the left to preview it here</div>
+        <div className="nnteam"><BossTeam t={shown.t} /></div>
+      </> : <><h2>Next battle</h2><div className="bempty">{trainers.length ? 'Every boss is beaten. Nice run.' : 'This game has no trainer data.'}</div></>}
+    </section>
     <section className="panel ngrave">
       <h2>Graveyard <span className="muted small">{run.graves.length ? `${run.graves.length} fallen` : 'empty, for now'}</span></h2>
       <div className="glist">{run.graves.map(g => <button key={g.key} className="gbtn" onClick={() => setTomb(g)}><Tombstone g={g} /></button>)}
         {!run.graves.length && <div className="bempty">Set an encounter to Dead to scribe its tombstone here.</div>}</div>
     </section>
 
+    </div>
     {tomb && <TombModal g={tomb} trainers={trainerNames} onSave={lay} onClose={() => { if (!run.graves.some(g => g.key === tomb.key)) lay(tomb); else setTomb(null); }} />}
   </div>;
 }

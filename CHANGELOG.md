@@ -2,7 +2,14 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.03 (alpha, in testing)
+## 0.04 (alpha, in testing)
+
+### Nuzlocke page
+- **Next battle** panel on the right: the next unbeaten boss's whole team, with sprites, levels, types, items, abilities, natures, moves (type and power) and actual stats. Click any boss in the boss order to preview their team there instead. **Fight in calc** loads them as Team B.
+- Boss battles in the encounter list are now taller cards with the full team, so you can prepare without leaving the page. Beaten bosses shrink to one line, with **Show team** to look again.
+- Each area's Pokémon cell shows that area's encounters as sprites. Click it to pick from a grid of them (dupes are greyed out and tagged), or search for any other Pokémon for gifts, trades and hack changes. Picking one marks it Caught.
+
+## 0.03
 
 ### Nuzlocke page
 - A new **Nuzlocke** button in the header opens a run tracker. Each game in the calc keeps its own run, saved on your computer.
