@@ -8,6 +8,7 @@ import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 import {BallStrip} from './balls';
 import {BoxPage} from './boxpage';
+import {NuzlockePage, deadPids} from './nuzlocke';
 import {UpdateButton, VERSION} from './update';
 
 const APRICORNS = ['#c8402e', '#e2a21b', '#3f7bc4', '#4e9a46', '#e07aa0', '#2b2b2b', '#f2efe6'];
@@ -151,7 +152,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
   const [view, setView] = useState<{A: 'top' | 'bench'; B: 'top' | 'bench'}>({A: 'top', B: 'top'});
   const [selDef, setSelDef] = useState(0);
   const [pool, setPool] = useState<'all' | 'top'>('all');
-  const [boxOpen, setBoxOpen] = useState(false);
+  const [page, setPage] = useState<'calc' | 'box' | 'nuz'>('calc');
   const moveMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
     if (from === to) return p;
     const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]];
@@ -211,14 +212,16 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       {classic && PACK && <TrainerPicker current={s.trainer} onLoad={loadTrainer} />}
       <div className="spacer" />
       <UpdateButton />
-      <button className={'boxbtn' + (boxOpen ? ' on' : '')} onClick={() => setBoxOpen(o => !o)}>{boxOpen ? '← Back to calc' : 'Pokémon Box'}</button>
+      <button className={'boxbtn' + (page === 'box' ? ' on' : '')} onClick={() => setPage(p => (p === 'box' ? 'calc' : 'box'))}>{page === 'box' ? '← Back to calc' : 'Pokémon Box'}</button>
+      <button className={'boxbtn' + (page === 'nuz' ? ' on' : '')} onClick={() => setPage(p => (p === 'nuz' ? 'calc' : 'nuz'))}>{page === 'nuz' ? '← Back to calc' : 'Nuzlocke'}</button>
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
-    {boxOpen ? <BoxPage teamA={s.teamA} setTeamA={t => setS(p => ({...p, teamA: t}))} gameLabel={PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : 'Champions'} /> : <>
+    {page === 'box' ? <BoxPage teamA={s.teamA} setTeamA={t => setS(p => ({...p, teamA: t}))} gameLabel={PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : 'Champions'} dead={deadPids(game)} />
+    : page === 'nuz' ? <NuzlockePage game={game} current={s.trainer} onLoadTrainer={i => { loadTrainer(i); setPage('calc'); }} /> : <>
 
     <section className="panel team atk">
       <h2>Attackers <span className="tag">Team {atkTeam}</span><BenchTabs team={atkTeam} /></h2>

@@ -251,3 +251,79 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .uppop pre { white-space: pre-wrap; max-height: 300px; overflow-y: auto; font: 11px/1.4 "Segoe UI", system-ui, sans-serif; background: var(--soft); padding: 6px; border-radius: 5px; }
 .upbtns { display: flex; gap: 6px; } .uppop .upbtns button { color: var(--ink); background: var(--soft); border-color: var(--line); }
 .uppop .upbtns button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- Nuzlocke page ---------- */
+.nuzpage { grid-row: 2 / 4; grid-column: 1 / 4; display: grid; gap: 8px; min-height: 0;
+  grid-template-columns: 430px minmax(0, 1fr) 420px; grid-template-rows: 44px minmax(0, 1fr); grid-template-areas: "bar bar bar" "boss enc grave"; }
+.nuzpage h2 .small, .nuzpage .small { font-size: 11px; font-family: "Segoe UI", system-ui, sans-serif; font-weight: 400; }
+.nuzpage h2 button, .nuzpage h2 input, .nuzpage h2 select { font-family: "Segoe UI", system-ui, sans-serif; font-size: 11px; font-weight: 400; height: 22px; }
+.nuzpage .spacer { flex: 1; }
+.nbar { grid-area: bar; display: flex; align-items: center; gap: 10px; padding-left: 90px; }
+.nbar h2 { margin: 0; }
+.nbar .nname { width: 200px; height: 24px; font-size: 13px; font-weight: 700; }
+.nbar label { display: flex; align-items: center; gap: 4px; }
+.nchk { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .nchk input { height: auto; }
+.nstats { display: flex; gap: 6px; } .nstats span { border-radius: 10px; padding: 2px 8px; background: var(--soft); font-weight: 700; }
+.nstats .alive { background: #dcefd6; color: #2f6b25; } .nstats .dead { background: #e3dfdb; color: #4b4039; }
+.nstats .cap { background: #fbe7b5; color: #7a5410; }
+.nnote { color: #2c6a7a; }
+.nboss { grid-area: boss; display: flex; flex-direction: column; }
+.blist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.brow { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-height: 34px; }
+.brow input[type=checkbox] { height: auto; } .brow.beaten { opacity: .5; } .brow.next { border: 2px solid #e2a21b; background: #fff9ea; }
+.brow.loaded .bload { background: var(--pink); color: #fff; border-color: var(--pink); }
+.bcap { width: 26px; text-align: center; font-weight: 700; color: #7a5410; background: #fbe7b5; border-radius: 4px; flex: none; }
+.btn-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.bmons, .ebmons { display: flex; flex: none; } .bmons .bsprite, .ebmons .bsprite { width: 24px; height: 24px; }
+.barrows { display: flex; flex-direction: column; } .barrows button { padding: 0 3px; font-size: 7px; line-height: 9px; height: 11px; }
+.bload { font-size: 11px; padding: 1px 6px; } .bhide { font-size: 10px; padding: 0 4px; color: var(--mut); }
+.nunhide { margin-top: 4px; align-self: flex-start; }
+.nenc { grid-area: enc; display: flex; flex-direction: column; }
+.elist { flex: 1; overflow-y: auto; }
+.erow { display: grid; grid-template-columns: 170px 30px 170px 130px 44px minmax(0, 1fr); gap: 6px; align-items: center; padding: 1px 4px; border-bottom: 1px solid var(--soft); min-height: 30px; }
+.erow input, .erow select { width: 100%; }
+.erow > span:nth-child(3) { position: relative; }
+.ehead { position: sticky; top: 0; background: var(--panel); font-weight: 700; color: var(--mut); min-height: 20px; z-index: 1; }
+.ename { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.ename .ex { font-size: 9px; padding: 0 3px; color: var(--mut); }
+.esp .bsprite { width: 28px; height: 28px; }
+.erow.st-caught { background: #f1f9ee; } .erow.st-dead { background: #ece8e4; } .erow.st-dead .esp img { filter: grayscale(1); opacity: .7; }
+.erow.st-failed, .erow.st-skipped { color: var(--mut); }
+.erow > span:last-child { display: flex; gap: 4px; }
+.etomb { padding: 0 4px; height: 20px; }
+.edupe { position: absolute; right: 4px; top: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #c8402e; border-radius: 6px; padding: 0 4px; }
+.elv { text-align: center; font-weight: 600; } .elv.over { color: #fff; background: #c8402e; border-radius: 4px; }
+.eboss { grid-template-columns: minmax(0, 1fr) 160px 60px 60px; background: #fbf3df; border: 1px solid #ecd9a8; border-radius: 6px; margin: 2px 0; }
+.eboss .ename { font-family: Georgia, serif; } .eboss .ename input { width: auto; height: auto; }
+.eboss.beaten { opacity: .55; } .eboss.next { border: 2px solid #e2a21b; }
+.ngrave { grid-area: grave; display: flex; flex-direction: column; background: linear-gradient(180deg, #e9e4f0, #fffdf8 60%); }
+.glist { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.gbtn { background: transparent; border: none; padding: 0; } .gbtn:hover .stone { transform: translateY(-2px); }
+
+/* Tombstones */
+.tomb { display: flex; flex-direction: column; align-items: center; }
+.stone { width: 120px; min-height: 150px; padding: 12px 6px 8px; border-radius: 60px 60px 6px 6px; text-align: center; color: #3a3530;
+  background: linear-gradient(160deg, #c9c4bd, #9c968e 70%, #8a847c); border: 2px solid #78726a; box-shadow: inset 0 -6px 10px rgba(0,0,0,.15), 0 3px 0 rgba(0,0,0,.15);
+  display: flex; flex-direction: column; align-items: center; gap: 1px; transition: transform .1s; }
+.rip { font-family: Georgia, serif; font-weight: 700; letter-spacing: 2px; font-size: 13px; color: #4d4740; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.ghost .bsprite { width: 44px; height: 44px; } .ghost img { filter: grayscale(1) contrast(.9); opacity: .8; }
+.tname { font-family: Georgia, serif; font-weight: 700; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsp, .tlv, .tdate { font-size: 10px; color: #4d4740; } .tkill { font-size: 10px; font-style: italic; color: #3f2a20; }
+.tep { font-family: Georgia, serif; font-size: 10px; font-style: italic; margin-top: 2px; overflow-wrap: anywhere; }
+.grass { width: 140px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse at center, #6a9a4e, #4e7d38 70%, transparent 72%); margin-top: -4px; }
+.tomb.big .stone { width: 260px; min-height: 330px; border-radius: 130px 130px 10px 10px; padding: 26px 14px 14px; gap: 4px; }
+.tomb.big .rip { font-size: 28px; } .tomb.big .ghost .bsprite { width: 96px; height: 96px; } .tomb.big .tname { font-size: 22px; }
+.tomb.big .tsp, .tomb.big .tlv, .tomb.big .tdate { font-size: 13px; } .tomb.big .tkill { font-size: 13px; } .tomb.big .tep { font-size: 15px; }
+.tomb.big .grass { width: 320px; height: 22px; }
+.tmodal { position: fixed; inset: 0; background: rgba(20, 14, 10, .72); display: grid; place-items: center; z-index: 50; }
+.tbox { display: flex; gap: 24px; align-items: center; background: linear-gradient(180deg, #2c2638, #1d1a24); border-radius: 14px; padding: 28px 32px; color: #eee; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.tform { width: 340px; display: flex; flex-direction: column; gap: 8px; }
+.tform h2 { font-family: Georgia, serif; margin: 0 0 4px; font-size: 22px; }
+.tform label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #bbb; }
+.tform input, .tform textarea { height: 26px; font-size: 13px; color: var(--ink); }
+.tform textarea { height: auto; font-family: Georgia, serif; resize: none; border: 1px solid var(--line); border-radius: 4px; padding: 4px; }
+.tbtns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .tbtns .spacer { flex: 1; }
+.tbtns button { color: var(--ink); }
+/* Box page: fallen Pokémon */
+.bcell.rip { background: #ece8e4; position: relative; } .bcell.rip img { filter: grayscale(1); opacity: .6; }
+.bcell.rip::after { content: '🪦'; position: absolute; top: 4px; right: 6px; font-size: 14px; }

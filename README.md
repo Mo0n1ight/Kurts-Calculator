@@ -25,6 +25,10 @@ The packs are a one-time pull, rebuilt with `node scripts/import-dynamic-calc.mj
 
 Damage math and Champions data come from Smogon's damage calc (`@smogon/calc`, Champions mode). Sprites, learnsets, accuracy and move descriptions come from PokeAPI and are cached after the first lookup.
 
+## Nuzlocke tracker
+
+The **Nuzlocke** page keeps one run per game: the boss order with level caps (Fight loads a boss as Team B), an encounter log by area, a dupes clause, and a graveyard where each fallen Pokémon gets a tombstone and an epitaph. **Fill from save** reads where each Pokémon was caught from the save loaded on the Pokémon Box page. Area lists, wild Pokémon, met locations and evolution lines come from PokeAPI's CSV data, rebuilt with `node scripts/import-routes.mjs`.
+
 ## Run
 
 ```

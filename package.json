@@ -1,6 +1,6 @@
 {
   "name": "kurts-calculator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "10 vs 10 Pokemon Champions damage calculator",
   "main": "electron/main.cjs",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "app": "electron .",
     "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --app-version=%npm_package_version% --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
-    "test": "tsx tests/sanity.test.ts && tsx tests/formulas.test.ts && tsx tests/saves.test.ts",
+    "test": "tsx tests/sanity.test.ts && tsx tests/formulas.test.ts && tsx tests/saves.test.ts && tsx tests/nuzlocke.test.ts",
     "package:ci": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
     "update-engine": "node scripts/update-engine.mjs"
   },

@@ -46,7 +46,7 @@ const monLabel = (m: SaveMon, set: MonSet) => {
 };
 
 // ---------- Small pieces ----------
-function BoxSprite({species}: {species: string}) {
+export function BoxSprite({species}: {species: string}) {
   const src = useSprite(species);
   return <span className="bsprite">{src ? <img src={src} alt="" /> : species ? species[0] : ''}</span>;
 }
@@ -83,7 +83,7 @@ function Detail({pick, onAdd, onPreset, onDelete, slotLabel}: {pick: Pick; onAdd
 }
 
 // ---------- The page ----------
-export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA: (t: MonSet[]) => void; gameLabel: string}) {
+export function BoxPage({teamA, setTeamA, gameLabel, dead}: {teamA: MonSet[]; setTeamA: (t: MonSet[]) => void; gameLabel: string; dead?: Set<number>}) {
   const [save, setSave] = useState<SaveFile | null>(() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch { return null; } });
   const [saveName, setSaveName] = useState(() => localStorage.getItem(SAVE_KEY + '-name') || '');
   const [error, setError] = useState('');
@@ -146,7 +146,8 @@ export function BoxPage({teamA, setTeamA, gameLabel}: {teamA: MonSet[]; setTeamA
           const set = sets[i];
           if (!m || !set) return <div key={i} className="bcell empty" />;
           const label = monLabel(m, set);
-          return <button key={i} className={'bcell' + (pick?.set === set ? ' on' : '')} title={label}
+          const rip = !!m.pid && dead?.has(m.pid);
+          return <button key={i} className={'bcell' + (pick?.set === set ? ' on' : '') + (rip ? ' rip' : '')} title={rip ? `${label} · fallen in your Nuzlocke run` : label}
             onClick={() => setPick({set, label, source: `${source} · ${tab < 0 ? 'Party' : save.boxes[tab].name}`, gen: save.gen})}
             onDoubleClick={() => addToTeam(set)}>
             <BoxSprite species={set.species || m.species} /><span className="bcname">{m.nickname || set.species}</span><span className="blv">Lv{m.level}</span>

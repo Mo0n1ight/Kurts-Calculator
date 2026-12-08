@@ -13,6 +13,7 @@ export interface SaveMon {
   dex: number; species: string; nickname: string; level: number; nature: string; item: string;
   moves: string[]; ivs: number[]; evs: number[]; // hp atk def spa spd spe
   ability: string; abilitySlot: number; form: number; female: boolean; pid: number;
+  met?: number; metLevel?: number; // the game's own number for where it was caught, and its level then
 }
 /** Index tables for ROM hacks that renumber species, moves or items (from Dynamic Calc's data). */
 export interface SaveTables {
@@ -88,6 +89,7 @@ function readG3Mon(b: Uint8Array, off: number, party: boolean): SaveMon | null {
     moves: [0, 1, 2, 3].map(i => D.moves[dec.getUint16(a + 2 * i, true)] || '').filter(Boolean),
     ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => dec.getUint8(e + i))),
     ability: '', abilitySlot: ivw >>> 31, form: 0, female: false, pid,
+    met: dec.getUint8(m + 1), metLevel: dec.getUint16(m + 2, true) & 0x7F,
   };
 }
 
@@ -135,9 +137,9 @@ const g4text = (v: DataView, off: number, len: number) => {
     else if (c >= 0x12B && c <= 0x144) s += String.fromCharCode(65 + c - 0x12B);
     else if (c >= 0x145 && c <= 0x15E) s += String.fromCharCode(97 + c - 0x145);
     else if (c === 0x1DE) s += ' ';
-    else if (c === 0x1AE) s += '-'; else if (c === 0x1AE + 0) s += '';
+    else if (c === 0x1AE) s += '.'; else if (c === 0x1BE) s += '-';
     else if (c === 0x1AB) s += '!'; else if (c === 0x1AC) s += '?'; else if (c === 0x1AD) s += ',';
-    else if (c === 0x1AF) s += '.'; else if (c === 0x1BB) s += '♂'; else if (c === 0x1BC) s += '♀';
+    else if (c === 0x1AF) s += '…'; else if (c === 0x1BB) s += '♂'; else if (c === 0x1BC) s += '♀';
   }
   return s;
 };
@@ -158,7 +160,7 @@ function readG45Mon(b: Uint8Array, off: number, party: boolean, N: Names, gen5: 
   if (sum !== chk || (!pid && !chk)) return null;
   const order = ORDERS[((pid & 0x3E000) >>> 13) % 24];
   const at = (blk: string) => 8 + order.indexOf(blk) * 32;
-  const A = at('A'), B = at('B'), C = at('C');
+  const A = at('A'), B = at('B'), C = at('C'), D4 = at('D');
   const index = dec.getUint16(A, true);
   const sp = N.species(index);
   const ivw = dec.getUint32(B + 0x10, true);
@@ -183,6 +185,8 @@ function readG45Mon(b: Uint8Array, off: number, party: boolean, N: Names, gen5: 
     moves: [0, 1, 2, 3].map(i => N.move(dec.getUint16(B + 2 * i, true))).filter(Boolean),
     ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => dec.getUint8(A + 0x10 + i))),
     ability: N.ability(dec.getUint8(A + 0x0D)), abilitySlot: pid & 1, form: flags >>> 3, female: !!(flags & 2), pid,
+    // Platinum and HGSS keep their own met location at 0x46, and Diamond/Pearl's at 0x80.
+    met: (!gen5 && dec.getUint16(B + 0x1E, true)) || dec.getUint16(D4 + 0x18, true), metLevel: dec.getUint8(D4 + 0x1C) & 0x7F,
   };
 }
 
@@ -280,6 +284,7 @@ function parseExpansion(b: Uint8Array, T: SaveTables): SaveFile | null {
       nature: NATURE_ORDER[(d.getUint32(m, true) >>> 26) & 0x1F] || NATURE_ORDER[pid % 25],
       item: '', moves, ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => d.getUint8(e + i))),
       ability: '', abilitySlot: (d.getUint32(m + 8, true) >>> 5) & 3, form: 0, female: false, pid,
+      met: d.getUint8(m + 1), metLevel: d.getUint16(m + 2, true) & 0x7F,
     };
     if (secId === 1 && party.length < 6) party.push(mon); else found.push(mon);
   }
@@ -316,7 +321,10 @@ function gbMon(b: Uint8Array, o: number, dex: number, g2: boolean, nick: string,
     moves: [0, 1, 2, 3].map(i => D.moves[b[o + mv + i]] || '').filter(Boolean),
     ivs: [iv(hpDV), iv(dvs[0]), iv(dvs[1]), iv(dvs[3]), iv(dvs[3]), iv(dvs[2])],
     evs: [sexp[0], sexp[1], sexp[2], sexp[4], sexp[4], sexp[3]],
-    ability: '', abilitySlot: 0, form: 0, female: false, pid: 0,
+    // No personality value before Gen 3: the DVs stand in for it, so marks on a Pokémon follow it between saves.
+    ability: '', abilitySlot: 0, form: 0, female: false, pid: (b[o + dv] << 8) | b[o + dv + 1],
+    // Crystal records where a Pokémon was caught; Gold and Silver leave this blank.
+    ...(g2 ? {met: b[o + 30] & 0x7F, metLevel: b[o + 29] & 0x3F} : {}),
   };
 }
 /** A Gen 1-2 Pokémon list: count, species list, mons, OT names, nicknames. */
@@ -405,6 +413,7 @@ function read3DSMon(b: Uint8Array, off: number, party: boolean): SaveMon | null 
     moves: [0, 1, 2, 3].map(i => D.moves[d.getUint16(0x5A + 2 * i, true)] || '').filter(Boolean),
     ivs: ivList(ivw), evs: reorder([0, 1, 2, 3, 4, 5].map(i => d.getUint8(0x1E + i))),
     ability: D.abilities[d.getUint8(0x14)] || '', abilitySlot: 0, form, female: (flags & 6) === 2, pid: d.getUint32(0x18, true),
+    met: d.getUint16(0xDA, true), metLevel: d.getUint8(0xDD) & 0x7F,
   };
 }
 const LAYOUTS_3DS: Record<number, {game: string; gen: number; party: number; box: number; boxes: number; me: number; name: number}> = {

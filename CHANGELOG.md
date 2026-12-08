@@ -2,7 +2,21 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.02 (alpha, in testing)
+## 0.03 (alpha, in testing)
+
+### Nuzlocke page
+- A new **Nuzlocke** button in the header opens a run tracker. Each game in the calc keeps its own run, saved on your computer.
+- **Boss order:** the game's gym leaders, Elite Four, champion, rivals and villain team bosses, in order of their strongest Pokémon's level. Tick bosses off as you beat them, move them up or down, hide ones you won't face, and filter rival teams by starter. **Fight** loads a boss as Team B in the calculator.
+- **Level cap:** the header shows the next unbeaten boss and their ace's level. Your Pokémon over the cap are marked in red.
+- **Encounters:** one row per area, in rough game order, for every official game from Red/Blue to Sword/Shield (ROM hacks use their base game's areas). Each area's own wild Pokémon are offered first. Statuses are Caught, Dead, Failed / fled and Skipped. Add your own areas for gifts and static encounters.
+- **Dupes clause:** a catch from an evolution line you already have is flagged as a dupe.
+- **Fill from save:** reads where each Pokémon was caught from the save loaded on the Pokémon Box page (Crystal and Gens 3-7) and fills in the log. Reloading a newer save keeps your marks, because each Pokémon is matched by its personality value, so levels update and nothing is overwritten.
+- **Graveyard:** setting a Pokémon to Dead opens its tombstone. Write who it fell to, the move, and an epitaph (or roll a suggestion), then lay it to rest. Fallen Pokémon also show as tombstones on the Pokémon Box page.
+
+### Fixes
+- Gen 4 nicknames now show periods correctly ("Mrs. Beefy", not "Mrs- Beefy").
+
+## 0.02
 
 ### Versions and updates
 - Versions are now 0.02, 0.03 and so on (1.00 at the first full release), shown next to the title. One release per version replaces the old per-build releases.
