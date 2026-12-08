@@ -23,7 +23,7 @@ Kurt's Calculator is in alpha testing. Each version lists what changed since the
 - The "depends" speed badge is now yellow, so fast (green), depends (yellow) and slow (red) are easy to tell apart.
 - Speed badges count held items that change the Speed stat: Choice Scarf (×1.5), Iron Ball, Macho Brace and the Power items (×0.5), Quick Powder on Ditto (×2). Choice Band and Choice Specs were already counted in damage.
 - Hits-to-KO counts include the defender's item: Leftovers and Black Sludge heal 1/16 between hits (Black Sludge hurts non-Poison types), Sitrus, Oran, Berry Juice and the Gen 2 Berry and Gold Berry heal once at half HP, the Figy family heals at their generation's threshold, and resist berries (Colbur, Haban and the rest) only soften the first hit. Damage per hit is shown without the item. A note after "status / no-effect hidden" says which item is counted. The Leftovers result matches Smogon's own end-of-turn KO chance.
-- Accuracy comes from Pokémon Showdown's move data (`scripts/import-accuracy.mjs` builds `src/data/accuracy.json`).
+- Accuracy matches the game you pick: each generation's own values from Pokémon Showdown's per-generation data (for example Blizzard is 90 in Gen 1, 70 later), Champions' changed moves (Rock Slide 95, Make It Rain 95, ...), and the ROM hack's own accuracy where its data lists it (Vintage White Plus, Crystal Kaizo+, Crystal Kaizo+ XP, Platinum Kaizo). Other hacks use their base generation's values. Built by `scripts/import-accuracy.mjs` and `scripts/import-pack-accuracy.mjs`.
 
 ### Art
 - Kurt (Ken Sugimori's official art) leans out of the top-left of the header, replacing Slowking. The Attackers title moved right to make room.

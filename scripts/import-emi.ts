@@ -42,11 +42,14 @@ for (const [file, id, name, gen, maxDV] of GAMES) {
     species[sp(p.name)] = {t: p.types.map(type), bs: STATS.map(k => p.stats[k]), ...(p.abilities ? {ab: [...new Set(p.abilities.map(ab))]} : {})};
   }
   const moves: Record<string, [string, number, string]> = {};
+  const acc: Record<string, number | true> = {}; // move accuracy, written to src/packacc
   for (const m of d.moves) {
     const t = type(m.type);
     const cat = m.category ? title(m.category) : !m.power ? 'Status' : SPECIAL.includes(t) ? 'Special' : 'Physical';
     moves[mv(m.name)] = [t, m.power || 0, cat];
+    acc[mv(m.name)] = (m.extra || []).some((x: string) => /^Always hits/.test(x)) ? true : m.accuracy ?? 100;
   }
+  fs.mkdirSync(path.join(out, '..', 'packacc'), {recursive: true});
   const ivOf = (dvs: any, k: string) => {
     const v = dvs?.[k] ?? maxDV;
     return maxDV === 15 ? Math.min(31, v * 2 + 1) : v; // Gen 2 DVs (0-15) stored as IVs
@@ -63,6 +66,7 @@ for (const [file, id, name, gen, maxDV] of GAMES) {
   }));
   const pack = {id, title: name, gen, source: "Emi's Calc (emilyploszaj/emi.dev)", species, moves, trainers};
   fs.writeFileSync(path.join(out, id + '.json'), JSON.stringify(pack));
+  fs.writeFileSync(path.join(out, '..', 'packacc', id + '.json'), JSON.stringify(acc));
   index.push({id, title: name, gen, species: Object.keys(species).length, moves: Object.keys(moves).length, trainers: trainers.length});
   console.log(`${id}: ${name} gen ${gen}, ${Object.keys(species).length} species, ${Object.keys(moves).length} moves, ${trainers.length} trainers`);
 }

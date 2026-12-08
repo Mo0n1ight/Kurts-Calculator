@@ -11,6 +11,7 @@ export interface Pack {
   id: string; title: string; gen: number; source: string;
   species: Record<string, {t?: string[]; bs: number[]; ab?: string[]}>;
   moves: Record<string, [string, number, string]>;
+  acc?: Record<string, number | true>; // move accuracy, when the game's data lists it
   trainers: Trainer[];
 }
 export interface PackInfo { id: string; title: string; gen: number; species: number; moves: number; trainers: number }

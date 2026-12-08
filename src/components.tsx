@@ -3,7 +3,7 @@ import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf,
-  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB,
+  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
 } from './engine';
 import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
 import accuracyData from './data/accuracy.json';
@@ -148,9 +148,22 @@ function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
 }
 
 // ---------------- Attacker card ----------------
-const ACC = accuracyData as Record<string, number | true>;
+const ACC = accuracyData as {base: Record<string, number | true>; gen: Record<string, Record<string, number | true>>; champions: Record<string, number | true>};
+const idOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+let packAccIds: {pack: unknown; map: Map<string, number | true>} | null = null;
+/** A move's accuracy in the current game: the ROM hack's own value when its data has one, otherwise that
+ *  generation's value (Showdown's per-generation data), otherwise today's. `true` means it never misses. */
+export function moveAccuracy(move: string): number | true | undefined {
+  if (PACK?.acc) {
+    if (packAccIds?.pack !== PACK) packAccIds = {pack: PACK, map: new Map(Object.entries(PACK.acc).map(([k, v]) => [idOf(k), v]))};
+    const a = packAccIds.map.get(idOf(move));
+    if (a !== undefined) return a;
+  }
+  if (MODE === 'champions') return ACC.champions[move] ?? ACC.base[move];
+  return ACC.gen[String(gen.num)]?.[move] ?? ACC.base[move];
+}
 /** Accuracy as shown on cards: a number, or a dash for moves that never miss. */
-export const accLabel = (move: string) => { const a = ACC[move]; return a === true ? '—' : a ?? '-'; };
+export const accLabel = (move: string) => { const a = moveAccuracy(move); return a === true ? '—' : a ?? '-'; };
 const catLetter = (c: string) => (c === 'Physical' ? 'P' : c === 'Special' ? 'S' : '-');
 
 let validMoves: {list: string[]; set: Set<string>} | null = null;
