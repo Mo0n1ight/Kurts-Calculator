@@ -5,8 +5,8 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 ## 0.17 (alpha, in testing)
 
 ### How to catch each encounter
-- Each Pokémon card in an area's encounter list now shows how it's caught in its top corner: 🌿 grass, 🦇 cave floors, 🌊 surfing, 🎣 fishing (with O, G or S for the Old, Good or Super Rod), 🪨 Rock Smash, 🌳 Headbutt, 🍯 honey trees, 🐝 swarms, 📡 Poké Radar, 🤿 diving, 🎁 gifts, 🥚 eggs, ⭐ static encounters, 🔄 trades and 💨 roaming Pokémon. Hover an icon for its name.
-- A Pokémon found more than one way gets one icon per way, and when the ways have different levels or rates, the card lists each one on its own line (for example Surskit at Lake Verity, Lv 4 in grass and Lv 20 surfing).
+- Each Pokémon card in an area's encounter list now shows how it's caught, as an icon beside its level and rate: a tall grass patch, 🦇 cave floors, 🌊 surfing, 🎣 fishing (with O, G or S for the Old, Good or Super Rod), a cracked Rock Smash rock, 🌳 Headbutt, 🍯 honey trees, 🐝 swarms, 📡 Poké Radar, 🤿 diving, 🎁 gifts, 🥚 eggs, ⭐ static encounters, 🔄 trades and 💨 roaming Pokémon. Hover an icon for its name.
+- A Pokémon found more than one way gets one line per way, each with its own icon, level and rate (for example Surskit at Lake Verity, Lv 4 in grass and Lv 20 surfing).
 - Where the methods come from: Platinum Kaizo from the official sheet's Encounters tab, Emerald Kaizo from the EK Mastersheet, Renegade Platinum, Sacred Gold / Storm Silver, Blaze Black / Volt White and Blaze Black 2 / Volt White 2 Redux from Drayano's own documentation, and the official games from PokeAPI. Hacks that share an official game's area list use that game's methods.
 - Gifts, eggs and legendaries that the documents don't list in a table may still show without an icon.
 

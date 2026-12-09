@@ -138,9 +138,27 @@ const WAY_ICON: Record<string, [string, string]> = {
 };
 const ROD_MARK: Record<string, string> = {'old-rod': 'O', 'good-rod': 'G', 'super-rod': 'S'};
 const wayKey = (how: string, area: string) => (how === 'walking' && CAVE.test(area) ? 'cave' : how);
+// Drawn icons where an emoji doesn't look like the game: a patch of tall grass, and a cracked Rock Smash boulder.
+const TALL_GRASS = <svg viewBox="0 0 16 16" width="1.15em" height="1.15em" aria-hidden="true">
+  <path d="M1 15 L2.5 6 L4 11 L5.5 3 L7.5 10 L8.5 4 L10 10 L11.5 2.5 L13 11 L14 6.5 L15 15 Z" fill="#3f9b3a" stroke="#1f5e22" strokeWidth=".8" strokeLinejoin="round" />
+  <path d="M3.2 15 L4.6 9 L6 15 M8 15 L9.3 8.5 L10.6 15 M11.6 15 L12.8 10 L14 15" fill="#6cc25a" stroke="#1f5e22" strokeWidth=".6" strokeLinejoin="round" />
+</svg>;
+const SMASH_ROCK = <svg viewBox="0 0 16 16" width="1.15em" height="1.15em" aria-hidden="true">
+  <path d="M2 13.5 C1 11 1.5 7 4 5 C6 3 10 2.8 12.3 4.6 C14.6 6.4 15.3 10.5 14 13.5 Z" fill="#a98b6a" stroke="#5a4330" strokeWidth=".9" strokeLinejoin="round" />
+  <path d="M4.5 6.2 C6 4.6 8.6 4.2 10.4 5" fill="none" stroke="#d6bf9f" strokeWidth=".9" strokeLinecap="round" />
+  <path d="M8 4.2 L7.2 7 L9 8.6 L8 11.5 M9 8.6 L11.4 9.4 M7.2 7 L5 8" fill="none" stroke="#5a4330" strokeWidth=".8" strokeLinecap="round" strokeLinejoin="round" />
+  <path d="M1.2 13.5 H14.8" stroke="#5a4330" strokeWidth=".9" strokeLinecap="round" />
+</svg>;
+const WAY_SVG: Record<string, React.ReactElement> = {walking: TALL_GRASS, rock: SMASH_ROCK};
 function WayIcon({how, area}: {how: string; area: string}) {
   const k = wayKey(how, area), [icon, label] = WAY_ICON[k] || ['❔', how.replace(/-/g, ' ')];
-  return <span className="away" title={label}>{icon}{ROD_MARK[k] && <b>{ROD_MARK[k]}</b>}</span>;
+  return <span className="away" title={label}>{WAY_SVG[k] || icon}{ROD_MARK[k] && <b>{ROD_MARK[k]}</b>}</span>;
+}
+// One line per way to meet the Pokémon: its icon, then its level and rate (ways that read the same shown once).
+function wayLines(m: Mon, area: string): {k: string; how: string; text: string}[] {
+  if (!m.ways?.length) return wayText(m) ? [{k: '', how: '', text: wayText(m)}] : [];
+  const seen = new Set<string>();
+  return m.ways.map(w => ({k: wayKey(w.how, area), how: w.how, text: wayText(w)})).filter(l => !seen.has(l.k + l.text) && !!seen.add(l.k + l.text));
 }
 const wayText = (w: {lv?: number; pct?: number}) => `${w.lv ? `Lv ${w.lv}` : ''}${w.lv && w.pct ? ' · ' : ''}${w.pct ? `${w.pct}%` : ''}`;
 function AreaPicker({value, mons, dupe, onPick, area = ''}: {value: string; mons: Mon[]; dupe: (s: string) => boolean; onPick: (s: string) => void; area?: string}) {
@@ -170,11 +188,8 @@ function AreaPicker({value, mons, dupe, onPick, area = ''}: {value: string; mons
       <div className="apop" style={{left: pos.left, top: Math.max(0, pos.top)}} onClick={e => e.stopPropagation()}>
         {mons.length > 0 && <div className="agrid">{mons.map(m => <button key={m.s} className={'atile' + (dupe(m.s) ? ' dupe' : '') + (m.s === value ? ' on' : '')} onClick={() => pick(m.s)}
           title={m.ways?.length ? `${m.s}: ${m.ways.map(w => `${(WAY_ICON[wayKey(w.how, area)] || [, w.how])[1]}${wayText(w) ? ` (${wayText(w)})` : ''}`).join(', ')}` : m.s}>
-          {m.ways?.length ? <span className="aways">{[...new Set(m.ways.map(w => wayKey(w.how, area)))].map(k => <WayIcon key={k} how={k} area={area} />)}</span> : null}
           <BoxSprite species={m.s} /><span>{m.s}</span>
-          {m.ways && m.ways.length > 1 && new Set(m.ways.map(wayText)).size > 1
-            ? m.ways.filter(w => wayText(w)).map((w, j) => <span key={j} className="ainfo"><WayIcon how={w.how} area={area} /> {wayText(w)}</span>)
-            : wayText(m.ways?.[0] || m) ? <span className="ainfo">{wayText(m.ways?.[0] || m)}</span> : null}
+          {wayLines(m, area).map((l, j) => <span key={j} className="ainfo">{l.how && <WayIcon how={l.how} area={area} />}{l.text}</span>)}
           {dupe(m.s) && <i>dupe</i>}</button>)}</div>}
         <div className="aother">
           <input autoFocus list="dl-species" value={text} placeholder={mons.length ? 'Something else (gift, trade, hack change)…' : 'Search any Pokémon…'}
