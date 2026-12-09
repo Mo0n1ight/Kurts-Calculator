@@ -38,3 +38,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.```
 ## Drayano's hack documentation
 
 `src/nuzroutes/trainers-*.json` hold only which trainer stands in which area, taken from the trainer documents that ship with Drayano's ROM hacks (Sacred Gold / Storm Silver, Renegade Platinum, Blaze Black / Volt White), as kept in the zhenga8533-archive wiki repositories on GitHub. Credit to Drayano and the document authors.
+
+## pret decompilations
+
+`src/nuzroutes/trainers-em.json` and `trainers-fr.json` hold which trainers each map's scripts start battles with, read from github.com/pret/pokeemerald and github.com/pret/pokefirered (map scripts and `src/data/trainers.h`). Only trainer names, their constants and area names are kept.

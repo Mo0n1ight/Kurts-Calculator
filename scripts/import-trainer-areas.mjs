@@ -30,3 +30,45 @@ for (const [key, file] of DOCS) {
   writeFileSync(new URL(`../src/nuzroutes/trainers-${key}.json`, import.meta.url), JSON.stringify(areas));
   console.log(`trainers-${key}: ${areas.length} areas, ${areas.reduce((n, a) => n + a[1].length, 0)} trainers`);
 }
+
+// Gen 3 base games: the pret decompilations' map scripts name every trainer each map holds (pokeemerald, pokefirered).
+// Usage adds: <folder holding sparse clones of pret/pokeemerald and pret/pokefirered (data/maps and src/data/trainers.h)>
+import {readdirSync, existsSync} from 'node:fs';
+const title = s => s.toLowerCase().split('_').map(w => (/^\d+$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
+for (const [key, repo] of [['em', 'pokeemerald'], ['fr', 'pokefirered']]) {
+  const base = `${process.argv[3] || root}/${repo}`;
+  if (!existsSync(base)) continue;
+  const th = readFileSync(`${base}/src/data/trainers.h`, 'utf8');
+  const info = new Map();
+  for (const m of th.matchAll(/\[(TRAINER_[A-Z0-9_]+)\]\s*=\s*\{([\s\S]*?)\n\s*\},/g)) {
+    const cls = m[2].match(/\.trainerClass = TRAINER_CLASS_([A-Z0-9_]+)/)?.[1], nm = m[2].match(/\.trainerName = _\("([^"]*)"\)/)?.[1];
+    if (cls && nm != null) info.set(m[1], `${title(cls)} ${nm.charAt(0) + nm.slice(1).toLowerCase()}|${m[1].replace(/^TRAINER_/, '')}`);
+  }
+  const areas = new Map();
+  // pokefirered keeps most trainer scripts in data/scripts/trainers.inc, under labels that start with the map's name.
+  const shared = new Map();
+  if (existsSync(`${base}/data/scripts/trainers.inc`)) {
+    let map = '';
+    for (const line of readFileSync(`${base}/data/scripts/trainers.inc`, 'utf8').split('\n')) {
+      const l = line.match(/^(\w+?)_EventScript_\w*::/); if (l) map = l[1];
+      if (map && /trainerbattle/.test(line)) shared.set(map, (shared.get(map) || '') + line + '\n');
+    }
+  }
+  for (const map of readdirSync(`${base}/data/maps`)) {
+    const dir = `${base}/data/maps/${map}`;
+    if (!existsSync(`${dir}/scripts.inc`) || !existsSync(`${dir}/map.json`)) continue;
+    const sec = JSON.parse(readFileSync(`${dir}/map.json`, 'utf8')).region_map_section?.replace(/^MAPSEC_/, '');
+    if (!sec || /^(NONE|DYNAMIC)$/.test(sec)) continue;
+    const area = title(sec);
+    const text = readFileSync(`${dir}/scripts.inc`, 'utf8') + (shared.get(map) || '');
+    for (const m of text.matchAll(/trainerbattle_(?!rematch)\w+\s+(TRAINER_[A-Z0-9_]+)/g)) {
+      const n = info.get(m[1]);
+      if (!n) continue;
+      const list = areas.get(area) || areas.set(area, []).get(area);
+      if (!list.includes(n)) list.push(n);
+    }
+  }
+  const out = [...areas];
+  writeFileSync(new URL(`../src/nuzroutes/trainers-${key}.json`, import.meta.url), JSON.stringify(out));
+  console.log(`trainers-${key}: ${out.length} areas, ${out.reduce((n, a) => n + a[1].length, 0)} trainers`);
+}

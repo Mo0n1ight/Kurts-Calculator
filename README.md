@@ -27,7 +27,7 @@ Damage math and Champions data come from Smogon's damage calc (`@smogon/calc`, C
 
 ## Nuzlocke tracker
 
-The **Nuzlocke** page keeps one run per game: the boss order with level caps (Fight loads a boss as Team B), an encounter log by area, a dupes clause, and a graveyard where each fallen Pokémon gets a tombstone and an epitaph. **Fill from save** reads where each Pokémon was caught from the save loaded on the Pokémon Box page. Area lists in play order and boss placement come from [Nuzlocke Redux](https://github.com/Bassel-T/nuzlocke.app) (BSD 3-Clause, see THIRD_PARTY_NOTICES.md) and, for Crystal Kaizo+ and Platinum Kaizo, Emi's Calc, rebuilt with `node scripts/import-nuzlocke-routes.mjs`. Met locations, evolution lines and level-ordered fallback lists come from PokeAPI's CSV data, rebuilt with `node scripts/import-routes.mjs`.
+The **Nuzlocke** page keeps one run per game: the boss order with level caps (Fight loads a boss as Team B), an encounter log by area, a dupes clause, and a graveyard where each fallen Pokémon gets a tombstone and an epitaph. **Fill from save** reads where each Pokémon was caught from the save loaded on the Pokémon Box page. Area lists in play order and boss placement come from [Nuzlocke Redux](https://github.com/Bassel-T/nuzlocke.app) (BSD 3-Clause, see THIRD_PARTY_NOTICES.md) and, for Crystal Kaizo+ and Platinum Kaizo, Emi's Calc, rebuilt with `node scripts/import-nuzlocke-routes.mjs`. Trainers by area come from Drayano's hack documents and the pret Gen 3 decompilations, rebuilt with `node scripts/import-trainer-areas.mjs <wiki clones> <pret clones>`. Met locations, evolution lines and level-ordered fallback lists come from PokeAPI's CSV data, rebuilt with `node scripts/import-routes.mjs`.
 
 ## Run
 

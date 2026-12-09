@@ -2,7 +2,13 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.06 (alpha, in testing)
+## 0.07 (alpha, in testing)
+
+### Nuzlocke page
+- **Trainers by area for Gen 3 games**, read from the pret decompilations' map scripts (pokeemerald, pokefirered): Emerald, FireRed and the hacks built on them (Emerald Kaizo, Inclement Emerald, FireRed Omega and others). Inclement Emerald's trainers are matched by the game's own trainer names.
+- Same-named trainers now match first fights before rematches.
+
+## 0.06
 
 ### Nuzlocke page
 - **Every trainer by area.** Areas with trainers get a **⚔** button showing how many are left to beat. It opens each trainer with their Pokémon (sprites and levels), a Beaten tick, **Team** for full sets (moves, items, abilities, stats) and **Fight in calc**. Covered games:

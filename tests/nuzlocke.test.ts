@@ -46,6 +46,9 @@ const where = (id: string, name: string) => { const p = pack(id); const r = trai
 eq(where('sgss', 'Youngster Joey'), 'Route 30', 'Storm Silver: Youngster Joey on Route 30');
 eq(where('hgss', 'Bug_Catcher Wade 1'), 'Route 31', 'HGSS: Bug Catcher Wade on Route 31');
 eq(where('rp', 'Lass Natalie'), 'Route 202', 'Renegade Platinum: Lass Natalie on Route 202');
+eq(where('em', 'Youngster Calvin'), 'Route 102', 'Emerald: Youngster Calvin on Route 102 (from pokeemerald)');
+eq(where('inc', 'Calvin1'), 'Route 102', 'Inclement: Calvin1 matched by the game constant');
+eq(where('fr', 'Youngster Ben'), 'Route 3', 'FireRed: Youngster Ben on Route 3 (from pokefirered)');
 eq(where('ckplus', 'Youngster Joey · Route 30'), 'Route 30', 'CK+: area from the name');
 eq(nameArea('Ace Trainer Allison - Chargestone Cave'), 'Chargestone Cave', 'area after a dash');
 eq(nameArea('Team Aqua Grunt #1 @ Slateport City'), 'Slateport City', 'area after an at sign');

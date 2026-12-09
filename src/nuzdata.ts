@@ -61,6 +61,8 @@ export const VG_SRC: Record<string, string> = {
 export const TRAINER_DOC: Record<string, string> = {
   hgss: 'sgss', sgss: 'sgss', rg: 'sgss', garbgold: 'sgss', ster: 'sgss', ster117: 'sgss',
   pt: 'rp', rp: 'rp', azure: 'rp', bw: 'bbvw', bb: 'bbvw', vw: 'bbvw', vwplus: 'bbvw',
+  // The pret decompilations' map scripts (Emerald, FireRed), shared by hacks built on them.
+  em: 'em', ek: 'em', navy: 'em', roysaph: 'em', inc: 'em', 'inc-noev': 'em', fr: 'fr', fro: 'fr',
 };
 /** The area a trainer's name carries ("Youngster Joey · Route 30", "Ace Trainer Allison - Chargestone Cave", "Grunt @ Slateport City"). */
 export const nameArea = (name: string) => {
@@ -74,18 +76,25 @@ export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | nu
   const used = new Set<number>(), out = new Map<string, number[]>();
   const add = (area: string, i: number) => { used.add(i); (out.get(area) || out.set(area, []).get(area)!).push(i); };
   if (doc) {
-    const exact = new Map<string, number[]>(), loose = new Map<string, number[]>();
+    const exact = new Map<string, number[]>(), loose = new Map<string, number[]>(), byConst = new Map<string, number[]>();
     trainers.forEach((t, i) => {
-      const w = words(t.name.replace(/\s(?:·|-|@)\s+[A-Z].*$/, ''));
+      const plain = t.name.replace(/^Lvl -?\d+ /, '').replace(/\s(?:·|-|@)\s+[A-Z].*$/, '');
+      const w = words(plain);
       const base = w.join('');
       (exact.get(base) || exact.set(base, []).get(base)!).push(i);
+      const c = tid(plain); (byConst.get(c) || byConst.set(c, []).get(c)!).push(i);
       const k = `${w[0]}|${w[w.length - 1]}`;
       (loose.get(k) || loose.set(k, []).get(k)!).push(i);
     });
+    // Among same-named trainers, first fights before rematches ("Youngster Calvin" or "...1" before "...2").
+    const num = (i: number) => +(trainers[i].name.replace(/\s(?:·|-|@)\s+[A-Z].*$/, '').match(/(\d+)\s*$/)?.[1] || 1);
+    for (const m of [exact, loose, byConst]) for (const l of m.values()) l.sort((x, y) => num(x) - num(y) || x - y);
     const take = (list?: number[]) => { const i = list?.find(x => !used.has(x)); return i; };
-    for (const [area, names] of doc) for (const n of names) {
+    for (const [area, names] of doc) for (const entry of names) {
+      // "Youngster Calvin|CALVIN_1": the display name, then the game's own constant (hacks like Inclement name trainers by it).
+      const [n, k] = entry.split('|');
       const w = words(n);
-      const i = take(exact.get(w.join(''))) ?? take(loose.get(`${w[0]}|${w[w.length - 1]}`));
+      const i = take(exact.get(w.join(''))) ?? (k ? take(byConst.get(tid(k))) : undefined) ?? take(loose.get(`${w[0]}|${w[w.length - 1]}`));
       if (i != null) add(area, i);
     }
   }
