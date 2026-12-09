@@ -21,7 +21,7 @@
   "gen": 3,
   "species": 386,
   "moves": 354,
-  "trainers": 1099
+  "trainers": 853
  },
  {
   "id": "fr",
@@ -29,7 +29,7 @@
   "gen": 3,
   "species": 386,
   "moves": 354,
-  "trainers": 805
+  "trainers": 643
  },
  {
   "id": "ek",
@@ -45,7 +45,7 @@
   "gen": 3,
   "species": 386,
   "moves": 354,
-  "trainers": 1206
+  "trainers": 660
  },
  {
   "id": "roysaph",
@@ -53,7 +53,7 @@
   "gen": 3,
   "species": 389,
   "moves": 354,
-  "trainers": 1058
+  "trainers": 678
  },
  {
   "id": "navy",
@@ -61,7 +61,7 @@
   "gen": 3,
   "species": 823,
   "moves": 621,
-  "trainers": 1127
+  "trainers": 949
  },
  {
   "id": "pk",
@@ -237,7 +237,7 @@
   "gen": 6,
   "species": 797,
   "moves": 617,
-  "trainers": 1012
+  "trainers": 784
  },
  {
   "id": "rrss",
@@ -245,7 +245,7 @@
   "gen": 6,
   "species": 824,
   "moves": 621,
-  "trainers": 1085
+  "trainers": 949
  },
  {
   "id": "pspm",
@@ -253,7 +253,7 @@
   "gen": 7,
   "species": 964,
   "moves": 728,
-  "trainers": 556
+  "trainers": 511
  },
  {
   "id": "inc",
@@ -269,7 +269,7 @@
   "gen": 8,
   "species": 1212,
   "moves": 755,
-  "trainers": 988
+  "trainers": 818
  },
  {
   "id": "lumi",
@@ -277,6 +277,6 @@
   "gen": 8,
   "species": 581,
   "moves": 809,
-  "trainers": 1069
+  "trainers": 847
  }
 ]

@@ -74,6 +74,16 @@ eq(rivalsFor('ek', 'Torchic').every((x: any) => /Marshtomp|Mudkip|Swampert/.test
 const bwr = rivalsFor('bw', 'Tepig');
 eq(bwr.filter((x: any) => /Bianca/.test(x.name)).every((x: any) => x.mons.some((m: any) => /Snivy|Servine|Serperior/.test(m.s))), true, 'Black/White: Bianca takes the weak one');
 
+// Teams rebuilt whole (Dynamic Calc splits teams by level), unused trainers marked, Platinum Kaizo in play order.
+const emPack = JSON.parse(readFileSync('src/packs/em.json', 'utf8'));
+eq(emPack.trainers.find((x: any) => x.name === 'Pkmn Trainer~3 Wally' && x.mons.length === 5)?.mons.map((m: any) => m.s).join(','), 'Altaria,Delcatty,Roselia,Magneton,Gardevoir', "Emerald's Victory Road Wally is one team");
+eq(emPack.trainers.find((x: any) => /Black Belt Koji2$/.test(x.name))?.mons.length, 2, "Black Belt Koji keeps both Machoke");
+eq(emPack.trainers.find((x: any) => /Trainer~3 Red$/.test(x.name))?.x, 1, "Emerald's unused Red is marked");
+eq(JSON.parse(readFileSync('src/packs/fr.json', 'utf8')).trainers.filter((x: any) => x.name === 'Leader Roxanne').every((x: any) => x.x === 1), true, "FireRed's leftover Roxanne is marked");
+const pkAreas = JSON.parse(readFileSync('src/nuzroutes/emi-pk.json', 'utf8')).map((r: any) => r.a);
+eq(pkAreas.indexOf('Oreburgh City') < pkAreas.indexOf('Eterna City') && pkAreas.indexOf('Eterna City') < pkAreas.indexOf('Hearthome City') && pkAreas.indexOf('Snowpoint City') < pkAreas.indexOf('Sunyshore City'), true, 'Platinum Kaizo areas in play order');
+eq(findArea(new Map([['oreburghgate', 'g'], ['oreburghcity', 'c']]), 'Oreburgh Gym'), 'c', 'a gym is in its city');
+
 // Real saves, when present (tests/saves is not committed).
 const real = (f: string) => { const p = `tests/saves/${f}`; if (!existsSync(p)) return null; const b = readFileSync(p); return parseSave(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const ss = real('Pokemon Storm Silver 1.1.sav');

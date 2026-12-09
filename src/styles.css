@@ -245,7 +245,8 @@ button.primary:disabled { opacity: .5; cursor: default; }
 /* ---------- Version and updates ---------- */
 .bname .ver { font: 400 10px "Segoe UI", system-ui, sans-serif; color: #d9c8b4; vertical-align: 3px; }
 .update { position: relative; }
-.top button.upbtn { background: #4e9a46; border-color: #4e9a46; font-weight: 700; }
+.top button.upbtn { background: #4e9a46; border-color: #4e9a46; font-weight: 700; white-space: nowrap; padding: 0 8px; }
+.top button { white-space: nowrap; }
 .uppop { position: absolute; right: 0; top: 34px; z-index: 60; width: 460px; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
   border-radius: 8px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 .uppop pre { white-space: pre-wrap; max-height: 300px; overflow-y: auto; font: 11px/1.4 "Segoe UI", system-ui, sans-serif; background: var(--soft); padding: 6px; border-radius: 5px; }
@@ -388,3 +389,9 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nstarter button { width: 32px; height: 30px; padding: 0; background: #fff; opacity: .55; filter: grayscale(.6); }
 .nstarter button.on { opacity: 1; filter: none; border: 2px solid var(--pink); }
 .nstarter .bsprite { width: 28px; height: 28px; }
+
+/* Sources popover in the Nuzlocke bar */
+.nsources { position: relative; } .nsources summary { cursor: pointer; list-style: none; padding: 4px 10px; border: 1px solid #c9b7a0; border-radius: 6px; background: #fff; font-size: 12px; }
+.nsrcpop { position: fixed; right: 24px; top: 120px; z-index: 45; width: 440px; background: var(--panel); border: 1px solid #b59f86; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 8px 10px; }
+.nsrc1 { display: grid; grid-template-columns: 130px 1fr; gap: 2px 8px; padding: 4px 0; border-top: 1px solid #eee3d3; font-size: 12px; }
+.nsrc1 .muted { grid-column: 2; }

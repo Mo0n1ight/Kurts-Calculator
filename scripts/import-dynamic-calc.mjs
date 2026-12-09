@@ -45,12 +45,12 @@ for (const [id, title, gen] of GAMES) {
       const name = label.replace(/^Lvl -?\d+\s*/, '').trim();
       if (!byTrainer.has(key)) byTrainer.set(key, {id: key, name, battle: s.battle_type || 'Singles', mons: []});
       const iv = s.ivs || {}, ev = s.evs || {};
-      byTrainer.get(key).mons.push({i: s.sub_index ?? 0, s: fixSpecies(sp + (s.form && !/^\d+$/.test(String(s.form)) ? `-${s.form}` : '')), l: s.level, n: s.nature || 'Hardy',
+      byTrainer.get(key).mons.push({i: s.sub_index ?? -1, s: fixSpecies(sp + (s.form && !/^\d+$/.test(String(s.form)) ? `-${s.form}` : '')), l: s.level, n: s.nature || 'Hardy',
         a: s.ability || '', it: s.item && s.item !== '-' && s.item !== 'None' ? s.item : '', m: (s.moves || []).map(fixMove).filter(m => m && !/^-+$/.test(m)),
         iv: STATS.map(k => iv[k] ?? 31), ev: STATS.map(k => ev[k] ?? 0)});
     }
   }
-  const trainers = [...byTrainer.values()].map(t => ({...t, mons: t.mons.sort((a, b) => a.i - b.i).map(({i, ...m}) => m)}))
+  const trainers = regroup([...byTrainer.values()]).map(t => ({...t, mons: t.mons.sort((a, b) => a.i - b.i).map(({i, ...m}) => m)}))
     .sort((a, b) => (typeof a.id === 'number' && typeof b.id === 'number' ? a.id - b.id : String(a.id).localeCompare(String(b.id))));
   const pack = {id, title, gen, source: 'Dynamic Calc (hzla/Dynamic-Calc)', species, moves, trainers};
   fs.writeFileSync(path.join(out, id + '.json'), JSON.stringify(pack));
@@ -59,6 +59,33 @@ for (const [id, title, gen] of GAMES) {
 }
 index.sort((a, b) => a.gen - b.gen);
 fs.writeFileSync(path.join(out, 'index.json'), JSON.stringify(index, null, 1));
+
+// Some backups (most Gen 3 games, and the Gen 6-8 ones) have no trainer ids: each Pokémon is only labelled
+// "Lvl <its level> <trainer name>", so grouping by label splits a team whose Pokémon differ in level (Emerald's Victory
+// Road Wally came out as four trainers). Regroup by name: one team per first-slot Pokémon (sub_index 0), each later
+// slot joining the team that has the slot before it, at the closest level.
+function regroup(list) {
+  if (list.some(t => typeof t.id === 'number')) return list;
+  const byName = new Map();
+  for (const t of list) byName.set(t.name, [...(byName.get(t.name) || []), ...t.mons]);
+  const out = [];
+  for (const [name, mons] of byName) {
+    // Without slot numbers (Emerald Kaizo, Inclement Emerald) the labels are all there is to go on.
+    if (mons.some(m => m.i < 0) || !mons.some(m => m.i > 0)) { out.push(...list.filter(t => t.name === name)); continue; }
+    const battle = list.find(t => t.name === name).battle;
+    const seeds = mons.filter(m => m.i === 0);
+    if (seeds.length <= 1) { out.push({id: name, name, battle, mons}); continue; }
+    const teams = seeds.map((m, k) => ({id: `${name}#${k + 1}`, name, battle, mons: [m]}));
+    for (const m of mons.filter(m => m.i > 0).sort((a, b) => a.i - b.i || a.l - b.l)) {
+      const free = teams.filter(t => !t.mons.some(x => x.i === m.i));
+      const next = free.filter(t => t.mons.some(x => x.i === m.i - 1));
+      const gap = t => Math.abs((t.mons.find(x => x.i === m.i - 1) || t.mons[t.mons.length - 1]).l - m.l);
+      (next.length ? next : free.length ? free : teams).sort((a, b) => gap(a) - gap(b))[0].mons.push(m);
+    }
+    out.push(...teams);
+  }
+  return out;
+}
 
 // Cut out the first top-level {...} object (string-aware brace matching), ignoring any trailing statements.
 function firstObject(txt) {

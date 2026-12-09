@@ -2,7 +2,24 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.11 (alpha, in testing)
+## 0.12 (alpha, in testing)
+
+### Trainer data checked against the games
+- **Teams are whole again.** Several games' data (Emerald, FireRed and most hacks without trainer ids) split a team whose Pokémon differ in level into separate trainers: Emerald's Victory Road Wally came out as four. They're regrouped by party slot.
+- **Emerald and FireRed match the games exactly**, checked against the pret decompilations' party data. Teams with two of the same Pokémon (Black Belt Koji's two Machoke) get the missing one back. All 853 Emerald teams match.
+- **Trainers the story never battles are left off the Nuzlocke page**: Emerald's Red with a Lv 5 Charmander, Leaf and the Battle Frontier brains, and FireRed's leftover Hoenn gym leaders.
+- **Emerald and FireRed trainers sit on their real map**, read from the games' own scripts. Gym leader rematches no longer show up in the boss order (they're under All trainers).
+- Storm Silver, Renegade Platinum and Blaze Black teams were compared with Drayano's trainer documents: 97 to 99% match.
+
+### Nuzlocke page
+- **Platinum Kaizo's areas are in play order** (Emi's data listed towns, then routes, then dungeons), so its gyms and Barry fights come in the right order. Gyms are matched to their city (Oreburgh Gym is in Oreburgh City, not Oreburgh Gate).
+- Boss matching prefers the fight in the list's area, and allows a slightly weaker team after a rival (Mauville's Wally after the Lv 20 rival).
+- **Sources button** in the top bar: links to where each game's teams, areas and trainer locations come from, a search for the hack's documentation, and a link to report a mistake.
+
+### Top bar
+- The update button just reads "⬆ v0.12", so the other buttons no longer wrap onto two lines.
+
+## 0.11
 
 ### Nuzlocke page
 - **The starter is picked in the encounter list's Starter row**, which now offers the game's three starters. The rival teams follow whatever is logged there. The top-bar picker only shows for area lists without a Starter row.

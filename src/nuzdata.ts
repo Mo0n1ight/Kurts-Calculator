@@ -115,6 +115,7 @@ export const VG_SRC: Record<string, string> = {
 // Drayano's documents (see scripts/import-trainer-areas.mjs), shared by the base games and hacks that keep their trainers.
 export const TRAINER_DOC: Record<string, string> = {
   hgss: 'sgss', sgss: 'sgss', rg: 'sgss', garbgold: 'sgss', ster: 'sgss', ster117: 'sgss',
+  // Vintage White isn't Drayano's, but it keeps Black/White's maps and trainer names, so his Black/White document places them.
   pt: 'rp', rp: 'rp', azure: 'rp', bw: 'bbvw', bb: 'bbvw', vw: 'bbvw', vwplus: 'bbvw',
   // The pret decompilations' map scripts (Emerald, FireRed), shared by hacks built on them.
   em: 'em', ek: 'em', navy: 'em', roysaph: 'em', inc: 'em', 'inc-noev': 'em', fr: 'fr', fro: 'fr',
@@ -130,6 +131,10 @@ export const areaId = (name: string) => tid(name.split('~')[0].replace(/\([^)]*\
 export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | null): [string, number[]][] {
   const used = new Set<number>(), out = new Map<string, number[]>();
   const add = (area: string, i: number) => { used.add(i); (out.get(area) || out.set(area, []).get(area)!).push(i); };
+  // Emerald and FireRed trainers carry their map, read from the game's own scripts (scripts/import-pret-parties.mjs).
+  // Those games' scripts are the whole story: a trainer they don't place (a gym leader's rematch) isn't tied to an area.
+  trainers.forEach((t, i) => { if (t.ar) add(t.ar, i); });
+  if (used.size) return [...out];
   if (doc) {
     const exact = new Map<string, number[]>(), loose = new Map<string, number[]>(), byConst = new Map<string, number[]>();
     trainers.forEach((t, i) => {
@@ -160,12 +165,56 @@ export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | nu
 export const within = (a: string, b: string) => !!b && a.startsWith(b) && !(/\d/.test(b.slice(-1)) && /\d/.test(a.charAt(b.length)));
 /** The list's area for a trainer's area name: same name, one name inside the other ("Route 204 South"), or the same
  *  first word for gyms and buildings ("Azalea Gym" -> "Azalea Town"). byId maps areaId -> the list's key. */
+// Places whose name doesn't start with their area's (Platinum Kaizo's Veilstone Warehouse is Team Galactic's HQ).
+const ALIAS: Record<string, string> = {veilstonewarehouse: 'galactichq', galacticwarehouse: 'galactichq',
+  magmahideout: 'teammagmahideout', aquahideout: 'teamaquahideout'};
 export function findArea(byId: Map<string, string>, name: string) {
   const id = areaId(name), ids = [...byId.keys()];
   const hit = byId.get(id) ?? ids.find(x => within(x, id) || within(id, x));
   if (hit) return byId.get(hit) ?? hit;
+  const alias = ALIAS[id]; if (alias && byId.has(alias)) return byId.get(alias);
   const first = words(name.split('~')[0])[0];
   if (!first || first.length < 4 || first === 'route') return undefined;
-  const f = ids.find(x => x.startsWith(first));
+  // "Oreburgh Gym" is in Oreburgh City, not Oreburgh Gate or Mine.
+  const fs = ids.filter(x => x.startsWith(first));
+  const f = fs.find(x => /(city|town)$/.test(x)) ?? fs[0];
   return f ? byId.get(f) : undefined;
+}
+
+// ---------- Where each game's data comes from ----------
+export interface SourceLink { what: string; label: string; url: string; note?: string }
+const DOC_SITE: Record<string, SourceLink> = {
+  sgss: {what: 'Trainer locations', label: "Drayano's Sacred Gold/Storm Silver docs (zhenga8533's wiki)", url: 'https://zhenga8533.github.io/sgss-wiki/'},
+  rp: {what: 'Trainer locations', label: "Drayano's Renegade Platinum docs (zhenga8533's wiki)", url: 'https://zhenga8533.github.io/renegade-platinum-wiki/'},
+  bbvw: {what: 'Trainer locations', label: "Drayano's Blaze Black/Volt White docs (zhenga8533's wiki)", url: 'https://zhenga8533.github.io/bbvw-wiki/'},
+  em: {what: 'Trainer locations', label: "Emerald's map scripts (pret/pokeemerald)", url: 'https://github.com/pret/pokeemerald'},
+  fr: {what: 'Trainer locations', label: "FireRed's map scripts (pret/pokefirered)", url: 'https://github.com/pret/pokefirered'},
+};
+// Automated checks of the trainer teams against the game's own data or its documentation (see tests/nuzlocke.test.ts).
+const CHECKED: Record<string, string> = {
+  em: "All 853 teams match Emerald's own party data (pret/pokeemerald).",
+  fr: "622 of 643 teams match FireRed's party data (pret/pokefirered); the rest are leftover trainers the game never uses, left off this page.",
+  sgss: "617 of 627 regular teams match Drayano's Sacred Gold trainer document.",
+  rp: "768 of 778 regular teams match Drayano's Renegade Platinum trainer document.",
+  bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
+};
+const AREA_SITE: Record<string, SourceLink> = {
+  'Nuzlocke Redux': {what: 'Areas and encounters', label: 'Nuzlocke Redux', url: 'https://nuzlocke-redux.vercel.app/'},
+  "Emi's Calc": {what: 'Areas and encounters', label: "Emi's Calc", url: 'https://emi.dev/'},
+};
+/** Links to each source behind a game's Nuzlocke page, plus a search for the hack's documentation and a feedback link. */
+export function sourcesFor(pack: {id: string; title: string; source: string} | null | undefined, areaFrom: string | undefined, title: string): SourceLink[] {
+  const out: SourceLink[] = [];
+  if (pack) {
+    const dc = /Dynamic Calc/.test(pack.source), emi = /Emi/.test(pack.source);
+    out.push({what: 'Trainer teams', label: dc ? `Dynamic Calc's ${pack.title} data` : emi ? `Emi's Calc ${pack.title} data` : pack.source,
+      url: dc ? 'https://github.com/hzla/Dynamic-Calc' : emi ? 'https://github.com/emilyploszaj/emi.dev' : '', note: CHECKED[pack.id]});
+    const doc = TRAINER_DOC[pack.id];
+    if (doc && DOC_SITE[doc]) out.push(DOC_SITE[doc]);
+  }
+  if (areaFrom === 'PokeAPI') out.push({what: 'Areas and encounters', label: 'PokeAPI', url: 'https://pokeapi.co/'});
+  else if (areaFrom && AREA_SITE[areaFrom]) out.push(AREA_SITE[areaFrom]);
+  if (title) out.push({what: 'Documentation', label: `Search for the ${title} documentation`, url: `https://www.google.com/search?q=${encodeURIComponent(`"${title}" documentation trainers`)}`});
+  out.push({what: 'Found a mistake?', label: 'Report it on GitHub', url: `https://github.com/Mo0n1ight/Kurts-Calculator/issues/new?title=${encodeURIComponent(`Nuzlocke data: ${title}`)}`});
+  return out.filter(s => s.url);
 }

@@ -6,7 +6,7 @@ import {Generations} from '../vendor/smogon-calc/entry';
 import type {GenerationNum} from '../vendor/smogon-calc/entry';
 
 export interface PackMon { s: string; l: number; n: string; a: string; it: string; m: string[]; iv: number[]; ev: number[] }
-export interface Trainer { id: number | string; name: string; battle: string; mons: PackMon[] }
+export interface Trainer { id: number | string; name: string; battle: string; mons: PackMon[]; x?: number; ar?: string } // x: never battled in the story; ar: its map, from the game's scripts
 export interface Pack {
   id: string; title: string; gen: number; source: string;
   species: Record<string, {t?: string[]; bs: number[]; ab?: string[]}>;

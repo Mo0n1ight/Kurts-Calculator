@@ -8,7 +8,7 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, tKey, aceLevel, trainerLabel} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel} from './nuzdata';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
 
@@ -202,14 +202,21 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
 
   // Bosses, in the run's order (by default, by their strongest Pokémon's level).
   const trainers = PACK?.trainers || [];
-  const all = useMemo(() => trainers.map((t, i) => ({t, i, key: tKey(t), ace: aceLevel(t), variant: variantOf(t.name), boss: isBoss(t)})), [trainers]);
+  // A gym leader's rematch (Emerald's Roxanne2): the game's scripts place the first fight but not this one, so it's
+  // listed with "All trainers" rather than in the boss order.
+  const all = useMemo(() => {
+    const placedBase = new Set(trainers.filter(t => t.ar).map(t => tid(trainerLabel(t).replace(/\d+$/, ''))));
+    const rematch = (t: Trainer) => !t.ar && /\d$/.test(trainerLabel(t)) && placedBase.has(tid(trainerLabel(t).replace(/\d+$/, '')));
+    return trainers.map((t, i) => ({t, i, key: tKey(t), ace: aceLevel(t), variant: variantOf(t.name), boss: isBoss(t) && !rematch(t)}));
+  }, [trainers]);
   // Rival teams that depend on the player's starter: once it's picked, only the rival's matching teams are listed.
   const plan = useMemo(() => starterPlan(trainers), [trainers]);
   // The starter is the Pokémon logged in the list's "Starter" area (or picked in the top bar when the list has none).
   const starterMon = run.enc[STARTER_KEY]?.species;
   const pick = !plan ? -1 : starterMon ? plan.trio.map(familyOf).indexOf(familyOf(starterMon)) : run.starter ?? -1;
   const variants = useMemo(() => (plan ? [] : [...new Set(all.filter(b => b.boss && b.variant).map(b => b.variant))].sort()), [all, plan]);
-  const fits = (b: {i: number; variant: string}) => (plan ? fitsStarter(plan, b.i, pick) : !run.variant || !b.variant || b.variant === run.variant);
+  // Trainers the story never battles (marked from the game's own scripts, see scripts/import-pret-parties.mjs) stay off the page.
+  const fits = (b: {t: Trainer; i: number; variant: string}) => !b.t.x && (plan ? fitsStarter(plan, b.i, pick) : !run.variant || !b.variant || b.variant === run.variant);
   const bosses = useMemo(() => {
     const pos = new Map(run.order.map((k, i) => [k, i]));
     return all.filter(b => (run.showAll || b.boss) && !run.hidden.includes(b.key) && fits(b))
@@ -293,19 +300,22 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     }
     const left = [...inline];
     const used = new Set(inline.map(b => b.key));
-    let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it
-    const take = (label: string) => {
+    let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it (8 levels of slack: Mauville Wally after a Lv 20 rival)
+    const take = (label: string, area?: string) => {
       const w = words(label).filter(x => !['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'admin', 'rocket', 'team', 'pkmn', 'trainer'].includes(x));
       const name = w[w.length - 1];
       if (!name) return null;
-      const fitsName = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 3;
-      const j = left.findIndex(fitsName);
+      const fitsName = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 8;
+      // The one fought in this area (when the game's trainer locations say), else the weakest that fits.
+      const here = area ? left.findIndex(b => fitsName(b) && areaOf.get(b.i) === area) : -1;
+      const j = here >= 0 ? here : left.findIndex(fitsName);
       // Not one of the detected bosses (Sage Li, ...): any trainer of that name.
       const found = j >= 0 ? left.splice(j, 1)[0] : all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && fitsName(b)).sort((x, y) => x.ace - y.ace)[0];
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
       return found || null;
     };
-    const out: Row[] = srcBosses.map(r => ('key' in r ? r : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label))));
+    let lastArea: string | undefined;
+    const out: Row[] = srcBosses.map(r => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, lastArea))));
     // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
     // first placed boss with a stronger ace.
     for (const b of left) {
@@ -444,6 +454,11 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       </div>
       <span className="spacer" />
       {note && <span className="small nnote">{note}</span>}
+      <details className="nsources"><summary>Sources</summary><div className="nsrcpop">
+        <p className="small muted">Where this page's data comes from. Check the documentation when something looks off, and report it.</p>
+        {sourcesFor(PACK, src.startsWith('pa:') ? 'PokeAPI' : SRC_INDEX[src]?.from, PACK?.title || VG_LABEL[run.vg] || '').map(x =>
+          <div key={x.url} className="nsrc1"><b>{x.what}</b><a href={x.url} target="_blank" rel="noreferrer">{x.label}</a>{x.note && <span className="muted small">{x.note}</span>}</div>)}
+      </div></details>
       <button onClick={fillFromSave} title={save ? `Use ${save.game} (${save.trainer}) from the Pokémon Box page` : 'Load a save on the Pokémon Box page first'}>Fill from save</button>
       <button className={confirmReset ? 'primary' : ''} onClick={() => { if (!confirmReset) { setConfirmReset(true); return; } setConfirmReset(false); setRunState(newRun()); localStorage.removeItem(runKey(game)); setNote('Started a new run.'); }}>
         {confirmReset ? 'Click again to wipe this run' : 'New run'}</button>

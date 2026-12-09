@@ -22,7 +22,7 @@ export function UpdateButton() {
   if (!info?.available || !info.url) return null;
   const latest = displayVersion((info.latest || '').replace(/^v/, '').replace(/^(\d+)\.0*(\d+)$/, '$1.$2.0'));
   return <div className="update">
-    <button className="upbtn" onClick={() => setState(s => (s === 'idle' ? 'confirm' : s))} title={`You have v${VERSION}`}>⬆ v{latest} available</button>
+    <button className="upbtn" onClick={() => setState(s => (s === 'idle' ? 'confirm' : s))} title={`Update to v${latest} (you have v${VERSION})`}>⬆ v{latest}</button>
     {state !== 'idle' && <div className="uppop">
       <b>Kurt's Calculator v{latest}</b> <span className="muted">(you have v{VERSION})</span>
       <pre>{(info.notes || '').slice(0, 3000)}</pre>
