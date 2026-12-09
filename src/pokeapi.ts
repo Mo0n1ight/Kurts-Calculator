@@ -1,4 +1,5 @@
 // PokeAPI lookups for sprites, learnsets, accuracy and move descriptions. Cached in localStorage.
+import SPRITE_IDS from './data/spriteids.json';
 import {useEffect, useState} from 'react';
 import {getSpecies, MOVE_NAMES, ABILITY_NAMES, MODE, gen} from './engine';
 
@@ -190,10 +191,20 @@ function trimSprite(url: string): Promise<string> {
   return p;
 }
 
+// PokeAPI ids by name, so most sprites load straight from the sprite repository without an API lookup first.
+const SPRITE_ID = SPRITE_IDS as Record<string, number>;
+const HOME = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/';
+const directSprite = (species: string) => {
+  const t = species.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const n = SPRITE_ID[t] ?? (getSpecies(species) ? undefined : SPRITE_ID[species.toLowerCase().split('-')[0].replace(/[^a-z0-9]/g, '')]);
+  return n ? `${HOME}${n}.png` : '';
+};
+
 /** Sprite URL for a Pokémon, trimmed and centered. Empty until ready. */
 export function useSprite(species: string) {
-  const info = usePokemon(species);
-  const url = info?.sprite || '';
+  const direct = species ? directSprite(species) : '';
+  const info = usePokemon(direct ? '' : species);
+  const url = direct || info?.sprite || '';
   const [src, setSrc] = useState(trimmed.get(url) || '');
   useEffect(() => {
     let live = true;

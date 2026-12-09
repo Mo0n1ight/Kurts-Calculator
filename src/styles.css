@@ -280,7 +280,7 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nunhide { margin-top: 4px; align-self: flex-start; }
 .nenc { grid-area: enc; display: flex; flex-direction: column; }
 .elist { flex: 1; overflow-y: auto; }
-.erow { display: grid; grid-template-columns: 170px 230px 130px 44px minmax(0, 1fr); gap: 6px; align-items: center; padding: 1px 4px; border-bottom: 1px solid var(--soft); min-height: 30px; }
+.erow { display: grid; grid-template-columns: 170px 230px 130px 44px 64px minmax(0, 1fr); gap: 6px; align-items: center; padding: 1px 4px; border-bottom: 1px solid var(--soft); min-height: 30px; }
 .erow input, .erow select { width: 100%; }
 .erow > span:nth-child(2) { position: relative; }
 .ehead { position: sticky; top: 0; background: var(--panel); font-weight: 700; color: var(--mut); min-height: 20px; z-index: 1; }
@@ -368,3 +368,17 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .atile .ainfo { font-size: 9px; color: var(--mut); }
 .eboss.elabel { background: #f6f1e7; border-style: dashed; padding: 3px 8px; } .eboss.elabel .ebname { font-size: 13px; }
 .nsrc { max-width: 260px; }
+
+/* Trainers in each area */
+.etbtn { height: 24px; padding: 0 6px; font-weight: 700; background: #fbf3df; border-color: #ecd9a8; color: #7a5410; white-space: nowrap; }
+.etbtn small { font-weight: 400; color: var(--mut); } .etbtn.on { background: #e2a21b; color: #fff; border-color: #e2a21b; } .etbtn.on small { color: #fff; }
+.etbtn.done { background: #eef5ea; border-color: #cfe3c6; color: #2f6b25; } .etbtn.wide { margin: 2px 0; }
+.etrainers { margin: 2px 0 6px 24px; border-left: 3px solid #ecd9a8; padding-left: 6px; display: flex; flex-direction: column; gap: 3px; }
+.etr { background: #fffaf0; border: 1px solid #f0e3c2; border-radius: 6px; padding: 2px 6px; }
+.etr.beaten { opacity: .5; }
+.etrhead { display: flex; align-items: center; gap: 6px; min-height: 30px; } .etrhead input { height: auto; } .etrhead .spacer { flex: 1; }
+.etrhead button { font-size: 11px; height: 22px; padding: 1px 8px; }
+.etrname { font-weight: 600; width: 200px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etrmons { display: flex; gap: 2px; } .etrmon { position: relative; } .etrmon .bsprite { width: 30px; height: 30px; }
+.etrmon i { position: absolute; right: -2px; bottom: -2px; font-style: normal; font-size: 9px; font-weight: 700; background: rgba(255,255,255,.85); border-radius: 4px; padding: 0 2px; }
+.eother { margin-top: 10px; } .eother h3 { font-family: Georgia, serif; font-size: 14px; margin: 4px 0; }

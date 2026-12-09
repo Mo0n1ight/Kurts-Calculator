@@ -8,7 +8,7 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, R, words, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
 
@@ -244,7 +244,25 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   }, [srcRows, run.extra, src]);
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
+  const [openAreas, setOpenAreas] = useState<string[]>([]);
+  // Every trainer's area: Drayano's documents for the games that share his hacks' trainers, else the area in the trainer's name.
+  const [doc, setDoc] = useState<[string, string[]][] | null>(null);
+  useEffect(() => {
+    let live = true; const d = PACK && TRAINER_DOC[PACK.id];
+    setDoc(null);
+    if (d) srcLoaders[`./nuzroutes/trainers-${d}.json`]?.().then((m: any) => live && setDoc(m.default || m));
+    return () => { live = false; };
+  }, []);
+  const placed = useMemo(() => trainerAreas(trainers, doc), [trainers, doc]);
   // Bosses sit in the area list after the areas whose wild Pokémon are weaker than their ace (when levels say anything).
+  // Each placed trainer's area in the list, by trainer index.
+  const areaOf = useMemo(() => {
+    const byId = new Map<string, string>();
+    for (const a of areas) if (!byId.has(areaId(a.name))) byId.set(areaId(a.name), a.key);
+    const m = new Map<number, string>();
+    for (const [area, list] of placed) { const key = findArea(byId, area); if (key) for (const i of list) m.set(i, key); }
+    return m;
+  }, [placed, areas]);
   // When the list places its boss battles, each is matched to this game's trainer of that name; the game's other bosses
   // slot in by level. Lists without bosses get them after the areas whose wild Pokémon are weaker than their ace.
   type BossT = (typeof bosses)[number];
@@ -252,13 +270,16 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const rows = useMemo(() => {
     const inline = bosses.filter(b => b.boss || !byLevel);
     if (byLevel) {
-      if (new Set(inline.map(b => b.ace)).size < 2) return areas as Row[];
+      // Bosses whose area is known go right after it; the rest by level.
+      const known = inline.filter(b => areaOf.has(b.i)), rest = inline.filter(b => !areaOf.has(b.i));
+      const levels = new Set(rest.map(b => b.ace)).size > 1;
       const out: Row[] = []; let k = 0;
       for (const a of areas) {
-        while (k < inline.length && a.lv && a.lv > inline[k].ace) out.push({boss: inline[k++]});
+        while (levels && k < rest.length && a.lv && a.lv > rest[k].ace) out.push({boss: rest[k++]});
         out.push(a);
+        for (const b of known) if (areaOf.get(b.i) === a.key) out.push({boss: b});
       }
-      while (k < inline.length) out.push({boss: inline[k++]});
+      if (levels) while (k < rest.length) out.push({boss: rest[k++]});
       return out;
     }
     const left = [...inline];
@@ -276,13 +297,45 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       return found || null;
     };
     const out: Row[] = srcBosses.map(r => ('key' in r ? r : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label))));
-    // The game's remaining bosses (rematches, extra rival fights): before the first placed boss with a stronger ace.
+    // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
+    // first placed boss with a stronger ace.
     for (const b of left) {
+      const ak = areaOf.get(b.i), ai = ak ? out.findIndex(r => 'key' in r && r.key === ak) : -1;
+      if (ai >= 0) { let j = ai + 1; while (j < out.length && 'boss' in out[j]) j++; out.splice(j, 0, {boss: b}); continue; }
       const at = out.findIndex(r => 'boss' in r && r.boss.ace > b.ace);
       out.splice(at < 0 ? out.length : at, 0, {boss: b});
     }
     return out;
-  }, [areas, srcBosses, bosses, byLevel, all, run.hidden]);
+  }, [areas, srcBosses, bosses, byLevel, all, run.hidden, areaOf]);
+  // Regular trainers per area (bosses already have their own cards in the list).
+  const {areaTrainers, otherTrainers} = useMemo(() => {
+    const inRows = new Set(rows.flatMap(r => ('boss' in r ? [r.boss.key] : [])));
+    const m = new Map<string, BossT[]>(); const other: [string, BossT[]][] = [];
+    for (const [area, list] of placed) {
+      const ts = list.map(i => all[i]).filter(b => b && !inRows.has(b.key) && !run.hidden.includes(b.key) && (!run.variant || !b.variant || b.variant === run.variant));
+      if (!ts.length) continue;
+      const key = areaOf.get(list[0]);
+      if (key) m.set(key, [...(m.get(key) || []), ...ts]); else other.push([area, ts]);
+    }
+    return {areaTrainers: m, otherTrainers: other};
+  }, [placed, areaOf, rows, all, run.hidden, run.variant]);
+  const toggleArea = (k: string) => setOpenAreas(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]));
+  const trainerList = (ts: BossT[]) => <div className="etrainers">{ts.map(b => {
+    const beaten = run.beaten.includes(b.key), open = peek.includes(b.key);
+    return <div key={b.key} className={'etr' + (beaten ? ' beaten' : '')}>
+      <div className="etrhead">
+        <input type="checkbox" checked={beaten} title="Beaten" onChange={() => toggle('beaten', b.key)} />
+        <span className="etrname" title={b.t.name}>{trainerLabel(b.t).replace(/\s(?:·|-|@)\s+[A-Z].*$/, '')}</span>
+        {b.t.battle === 'Doubles' && <span className="muted small">Doubles</span>}
+        <span className="etrmons">{b.t.mons.map((m, j) => <span key={j} className="etrmon" title={`${m.s} Lv ${m.l}`}><BoxSprite species={m.s} /><i>{m.l}</i></span>)}</span>
+        <span className="spacer" />
+        <button onClick={() => setPeek(p => (open ? p.filter(k => k !== b.key) : [...p, b.key]))}>{open ? 'Hide team' : 'Team'}</button>
+        <button className="bload" onClick={() => onLoadTrainer(b.i)}>Fight in calc</button>
+      </div>
+      {open && <BossTeam t={b.t} />}
+    </div>;
+  })}</div>;
+
   // The boss order follows the area list, unless it was rearranged by hand.
   const ordered = useMemo(() => {
     if (run.order.length) return bosses;
@@ -332,7 +385,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
         const name = loc ? loc[1] : `Location #${m.met}`;
         // Match the list's area by name ("Union Cave" also matches "Union Cave 1F").
         const t = tid(name);
-        const key = areas.find(a => tid(a.name) === t)?.key || areas.find(a => tid(a.name).startsWith(t))?.key || areaKey(name);
+        const key = areas.find(a => tid(a.name) === t)?.key || areas.find(a => within(tid(a.name), t))?.key || areaKey(name);
         if (!known.has(key)) { extra.push({key, name}); known.add(key); }
         if (enc[key]?.species) continue; // first encounter there is already logged
         enc[key] = {species, nick: m.nickname && tid(m.nickname) !== tid(species) ? m.nickname : '', status: 'caught', pid: m.pid, level: m.level};
@@ -412,7 +465,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           onKeyDown={e => { if (e.key === 'Enter' && newArea.trim()) { const name = newArea.trim(); setRun(r => ({...r, extra: [...r.extra, {key: `x:${name}:${Date.now()}`, name}]})); setNewArea(''); } }} />
       </h2>
       <div className="elist">
-        <div className="erow ehead"><span>Area</span><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Status</span></div>
+        <div className="erow ehead"><span>Area</span><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Trainers</span><span>Status</span></div>
         {rows.map((row, ri) => {
           if ('boss' in row) { const b = row.boss, beaten = run.beaten.includes(b.key);
             const showTeam = !beaten || peek.includes(b.key);
@@ -436,19 +489,26 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           const e = run.enc[a.key] || {species: '', nick: '', status: '' as Status};
           const dupe = run.dupes && isDupe(a.key, e.species) && e.status !== 'skipped';
           const lv = levelOf(e), l = e.pid != null ? live.get(e.pid) : undefined;
-          return <div key={a.key} className={'erow st-' + (e.status || 'none')}>
+          const ts = areaTrainers.get(a.key) || [], tOpen = openAreas.includes(a.key);
+          const left = ts.filter(b => !run.beaten.includes(b.key));
+          return <React.Fragment key={a.key}><div className={'erow st-' + (e.status || 'none')}>
             <span className="ename" title={a.lv ? `Wild Pokémon from about Lv ${a.lv}` : ''}>{a.name}{a.key.startsWith('x:') && <button className="ex" onClick={() => setRun(r => ({...r, extra: r.extra.filter(x => x.key !== a.key)}))}>✕</button>}</span>
             <span><AreaPicker value={e.species} mons={a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
               onPick={sp => setEnc(a.key, sp ? {species: sp, status: e.status || 'caught'} : {species: '', status: ''})} />
               {dupe && <span className="edupe" title="Same evolution line as an earlier catch">dupe</span>}</span>
             <span><input value={e.nick} placeholder="" onChange={ev => setEnc(a.key, {nick: ev.target.value})} /></span>
             <span className={'elv' + (cap && lv > cap && e.status === 'caught' ? ' over' : '')} title={cap && lv > cap ? `Over the level cap (${cap})` : l?.party ? 'In your party' : ''}>{lv || ''}{l?.party && e.status === 'caught' ? ' ●' : ''}</span>
+            <span>{ts.length > 0 && <button className={'etbtn' + (tOpen ? ' on' : '') + (left.length ? '' : ' done')} onClick={() => toggleArea(a.key)}
+              title={`${ts.length} trainer${ts.length === 1 ? '' : 's'} here, ${left.length} not beaten. Strongest: Lv ${Math.max(...ts.map(b => b.ace))}`}>⚔ {left.length || '✓'}<small>/{ts.length}</small></button>}</span>
             <span><select value={e.status} onChange={ev => setStatus(a.key, e, ev.target.value as Status, a.name)}>
               <option value="">-</option><option value="caught">Caught</option><option value="dead">Dead</option>
               <option value="failed">Failed / fled</option><option value="skipped">Skipped (dupe)</option></select>
               {e.status === 'dead' && <button className="etomb" title="Tombstone" onClick={() => setTomb(run.graves.find(g => g.key === a.key) || null)}>🪦</button>}</span>
-          </div>;
+          </div>{tOpen && trainerList(ts)}</React.Fragment>;
         })}
+        {otherTrainers.length > 0 && <div className="eother"><h3>Trainers in other places</h3>
+          {otherTrainers.map(([area, ts]) => <div key={area}><button className={'etbtn wide' + (openAreas.includes('o:' + area) ? ' on' : '')} onClick={() => toggleArea('o:' + area)}>
+            {area} <small>⚔ {ts.length}</small></button>{openAreas.includes('o:' + area) && trainerList(ts)}</div>)}</div>}
       </div>
     </section>
 

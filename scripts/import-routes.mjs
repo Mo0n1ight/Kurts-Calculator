@@ -56,4 +56,8 @@ for (const [vg, locs] of Object.entries(byGroup)) {
 for (const r of gameIdx) if (locName[r.location_id]) (out.met[r.generation_id] ||= {})[r.game_index] = [+r.location_id, locName[r.location_id]];
 if (!out.games['heartgold-soulsilver'] || Object.keys(out.met['4'] || {}).length < 200) throw new Error('Unexpected PokeAPI data');
 writeFileSync(new URL('../src/data/routes.json', import.meta.url), JSON.stringify(out));
+// PokeAPI's Pokémon ids by name (ids above 10000 are forms), so sprites load straight from PokeAPI's sprite repository.
+const ids = {};
+for (const p of pokemon) ids[p.identifier.replace(/[^a-z0-9]/g, '')] = +p.id;
+writeFileSync(new URL('../src/data/spriteids.json', import.meta.url), JSON.stringify(ids));
 console.log(`routes: ${Object.keys(out.games).length} games, ${Object.values(out.games).reduce((n, g) => n + g.length, 0)} areas`);

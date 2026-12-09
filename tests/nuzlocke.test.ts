@@ -1,6 +1,6 @@
 // Nuzlocke helpers: evolution families, boss detection, area lists and save met locations.
 import {readFileSync, existsSync} from 'node:fs';
-import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC} from '../src/nuzdata';
+import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea} from '../src/nuzdata';
 import INDEX from '../src/nuzroutes/index.json';
 import PACKS from '../src/packs/index.json';
 import {VERSION_GROUP} from '../src/packgen';
@@ -37,6 +37,23 @@ eq(ss1[0].a, 'Starter', 'Storm Silver starts with the starter');
 eq(ss1.some((r: any) => r.b === 'Falkner'), true, 'Storm Silver places Falkner');
 const ck = JSON.parse(readFileSync('src/nuzroutes/emi-ckplus.json', 'utf8'));
 eq(ck.find((r: any) => r.a === 'Route 29')?.m.some((m: any) => m[0] === 'sentret' && m[1] > 0 && m[2] > 0), true, 'CK+ Route 29 has Sentret with level and rate');
+
+// Trainers by area: Drayano's documents, and areas carried in trainer names.
+const pack = (id: string) => JSON.parse(readFileSync(`src/packs/${id}.json`, 'utf8'));
+const docOf = (id: string) => JSON.parse(readFileSync(`src/nuzroutes/trainers-${TRAINER_DOC[id]}.json`, 'utf8'));
+const where = (id: string, name: string) => { const p = pack(id); const r = trainerAreas(p.trainers, TRAINER_DOC[id] ? docOf(id) : null);
+  return r.find(([, l]) => l.some(i => p.trainers[i].name === name))?.[0]; };
+eq(where('sgss', 'Youngster Joey'), 'Route 30', 'Storm Silver: Youngster Joey on Route 30');
+eq(where('hgss', 'Bug_Catcher Wade 1'), 'Route 31', 'HGSS: Bug Catcher Wade on Route 31');
+eq(where('rp', 'Lass Natalie'), 'Route 202', 'Renegade Platinum: Lass Natalie on Route 202');
+eq(where('ckplus', 'Youngster Joey · Route 30'), 'Route 30', 'CK+: area from the name');
+eq(nameArea('Ace Trainer Allison - Chargestone Cave'), 'Chargestone Cave', 'area after a dash');
+eq(nameArea('Team Aqua Grunt #1 @ Slateport City'), 'Slateport City', 'area after an at sign');
+const byId = new Map([['azaleatown', 'a:azaleatown'], ['route204', 'a:route204'], ['violetcity', 'a:violetcity']]);
+eq(findArea(byId, 'Azalea Gym'), 'a:azaleatown', 'gym to its town');
+eq(findArea(byId, 'Route 204 ~ South'), 'a:route204', 'part of a route');
+eq(findArea(byId, 'Violet City ~ Violet City Gym'), 'a:violetcity', 'city and gym');
+eq(findArea(byId, 'Route 2'), undefined, 'no false route match');
 
 // Real saves, when present (tests/saves is not committed).
 const real = (f: string) => { const p = `tests/saves/${f}`; if (!existsSync(p)) return null; const b = readFileSync(p); return parseSave(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };

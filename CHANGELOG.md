@@ -2,7 +2,20 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.05 (alpha, in testing)
+## 0.06 (alpha, in testing)
+
+### Nuzlocke page
+- **Every trainer by area.** Areas with trainers get a **⚔** button showing how many are left to beat. It opens each trainer with their Pokémon (sprites and levels), a Beaten tick, **Team** for full sets (moves, items, abilities, stats) and **Fight in calc**. Covered games:
+  - Storm Silver, Sacred Gold, HGSS and the HG-Engine hacks; Renegade Platinum and Platinum; Blaze Black and Volt White (from Drayano's trainer documents).
+  - Crystal Kaizo+ and Platinum Kaizo (every trainer).
+  - Black / White 2 and their hacks, and Emerald Kaizo (the trainers whose data names their area).
+- Bosses the area list doesn't place (like Storm Silver's first rival fight) now go right after the area they're fought in, when it's known.
+- Pokémon sprites everywhere now load straight from PokeAPI's image library, so they show up faster, and Pokémon the current game doesn't have get sprites too (no more letters).
+
+### Fixes
+- Area matching no longer confuses Route 2 with Route 204.
+
+## 0.05
 
 ### Nuzlocke page
 - **Areas in real play order** for 59 games, with the encounters each game actually has, from Nuzlocke Redux's data. That covers the official games and ROM hacks like Storm Silver, Sacred Gold, Renegade Platinum, Inclement Emerald, Emerald Kaizo, Blaze Black 2 / Volt White 2 Redux, Radical Red and Unbound. Each calc game picks its list automatically, and **Areas from** switches it.

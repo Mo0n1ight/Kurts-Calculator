@@ -22,7 +22,7 @@ const NAMES = new Set(('brock misty surge erika koga janine sabrina blaine giova
   'cilan chili cress lenora burgh elesa clay skyla brycen drayden iris roxie marlon shauntal marshal grimsley caitlin alder ghetsis colress cheren bianca hugh ' +
   'viola grant korrina ramos clemont valerie olympia wulfric malva siebold wikstrom drasna diantha lysandre ' +
   'hala olivia nanu hapu kahili molayne acerola hau gladion guzma lusamine lorelei bruno agatha lance karen will silver blue red').split(' '));
-export const words = (name: string) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+export const words = (name: string) => name.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z♀♂]+/).filter(Boolean);
 // A title anywhere ("Leader Falkner", "Elite_Four Will"), or a known boss's name first ("Roxanne1", "WallyVR1") or after
 // "Pkmn Trainer" ("Pkmn Trainer Lance"). A name alone after another class ("Beauty Valerie") is a regular trainer.
 export const isBoss = (t: Trainer) => {
@@ -55,3 +55,53 @@ export const VG_SRC: Record<string, string> = {
   'firered-leafgreen': 'nr-fr', 'diamond-pearl': 'nr-d', platinum: 'nr-pt', 'heartgold-soulsilver': 'nr-hg', 'black-white': 'nr-bl',
   'black-2-white-2': 'nr-bl2n', 'x-y': 'nr-x', 'omega-ruby-alpha-sapphire': 'nr-or', 'sun-moon': 'nr-sun', 'ultra-sun-ultra-moon': 'nr-usun', 'sword-shield': 'nr-sw',
 };
+
+// ---------- Which trainers stand in which area ----------
+// Drayano's documents (see scripts/import-trainer-areas.mjs), shared by the base games and hacks that keep their trainers.
+export const TRAINER_DOC: Record<string, string> = {
+  hgss: 'sgss', sgss: 'sgss', rg: 'sgss', garbgold: 'sgss', ster: 'sgss', ster117: 'sgss',
+  pt: 'rp', rp: 'rp', azure: 'rp', bw: 'bbvw', bb: 'bbvw', vw: 'bbvw', vwplus: 'bbvw',
+};
+/** The area a trainer's name carries ("Youngster Joey · Route 30", "Ace Trainer Allison - Chargestone Cave", "Grunt @ Slateport City"). */
+export const nameArea = (name: string) => {
+  const m = name.match(/\s(?:·|-|@)\s+([A-Z][^|]*?)\s*(?:\(.*)?$/);
+  return m ? m[1].trim() : '';
+};
+/** Area names as lists write them, reduced for matching: "Violet City ~ Violet City Gym" and "Route 32 (gauntlet)" -> "violetcity", "route32". */
+export const areaId = (name: string) => tid(name.split('~')[0].replace(/\([^)]*\)/g, ''));
+/** Trainer indices per area name, in the document's order, then trainers whose names carry their area. */
+export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | null): [string, number[]][] {
+  const used = new Set<number>(), out = new Map<string, number[]>();
+  const add = (area: string, i: number) => { used.add(i); (out.get(area) || out.set(area, []).get(area)!).push(i); };
+  if (doc) {
+    const exact = new Map<string, number[]>(), loose = new Map<string, number[]>();
+    trainers.forEach((t, i) => {
+      const w = words(t.name.replace(/\s(?:·|-|@)\s+[A-Z].*$/, ''));
+      const base = w.join('');
+      (exact.get(base) || exact.set(base, []).get(base)!).push(i);
+      const k = `${w[0]}|${w[w.length - 1]}`;
+      (loose.get(k) || loose.set(k, []).get(k)!).push(i);
+    });
+    const take = (list?: number[]) => { const i = list?.find(x => !used.has(x)); return i; };
+    for (const [area, names] of doc) for (const n of names) {
+      const w = words(n);
+      const i = take(exact.get(w.join(''))) ?? take(loose.get(`${w[0]}|${w[w.length - 1]}`));
+      if (i != null) add(area, i);
+    }
+  }
+  trainers.forEach((t, i) => { if (!used.has(i)) { const a = nameArea(t.name); if (a) add(a, i); } });
+  return [...out];
+}
+/** Whether area id `a` starts with `b` as a whole name ("route204south" with "route204", but not "route204" with "route2"). */
+export const within = (a: string, b: string) => !!b && a.startsWith(b) && !(/\d/.test(b.slice(-1)) && /\d/.test(a.charAt(b.length)));
+/** The list's area for a trainer's area name: same name, one name inside the other ("Route 204 South"), or the same
+ *  first word for gyms and buildings ("Azalea Gym" -> "Azalea Town"). byId maps areaId -> the list's key. */
+export function findArea(byId: Map<string, string>, name: string) {
+  const id = areaId(name), ids = [...byId.keys()];
+  const hit = byId.get(id) ?? ids.find(x => within(x, id) || within(id, x));
+  if (hit) return byId.get(hit) ?? hit;
+  const first = words(name.split('~')[0])[0];
+  if (!first || first.length < 4 || first === 'route') return undefined;
+  const f = ids.find(x => x.startsWith(first));
+  return f ? byId.get(f) : undefined;
+}
