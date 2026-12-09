@@ -2,7 +2,18 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.15 (in progress, not released yet)
+## 0.15 (alpha, in testing)
+
+### Boss order can be folded away
+- The ◂ button on the Boss order panel folds it into a thin strip, so the encounter list and the next battle get more room. ▸ brings it back, and the app remembers your choice.
+- The Next battle header keeps its Fight in calc button whole: a long trainer name is shortened instead.
+
+### Emerald Kaizo rebuilt from its documentation
+- The old Emerald Kaizo data (from Dynamic Calc) had split most teams by level. For example, Roxanne showed up as two trainers, one with her four Lv 14 Pokémon and one with her two Lv 15 Pokémon. Every battle is now rebuilt whole from the EK Mastersheet: 460 battles instead of 922 broken pieces.
+- The rival fights come from Rival Teams, all six versions: May or Brendan, for each starter. Picking your starter in the Starter row shows only your rival's team.
+- Battles are listed in the Mastersheet's order, under the place they happen. Gyms show their gym (Rustboro Gym, Mauville Gym), and places you come back to get a "battles only" row at that point in the run.
+- The encounter list now comes from the Mastersheet too, with each area's grass, cave, surfing, fishing, Rock Smash and diving Pokémon. Areas it was missing are added: Route 104 North, Route 112 North, Mt. Chimney, the Aqua Hideout and the Sealed Chamber.
+- Abilities follow EK Learnsets where the hack changed them. Natures, items and moves follow the Mastersheet.
 
 ### Platinum Kaizo wild Pokémon checked against the sheet
 - Every area's grass, surfing and fishing encounters were compared with the official sheet's Encounters tab: 70 of 79 areas matched, and the other 9 now follow the sheet.
