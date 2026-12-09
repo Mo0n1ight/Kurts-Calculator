@@ -95,7 +95,11 @@ export const fitsStarter = (plan: StarterPlan | null, i: number, pick: number) =
 };
 export const tKey = (t: Trainer) => `${t.id}|${t.name}`;
 export const aceLevel = (t: Trainer) => Math.max(0, ...t.mons.map(m => m.l));
-export const trainerLabel = (t: Trainer) => t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim();
+export const trainerLabel = (t: Trainer) => {
+  const name = t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim();
+  // The place as the game's documentation names it, where that's known (Platinum Kaizo's Elite Four are in the Pokémon League).
+  return t.pl ? name.replace(/ · .*?(?=\s*\(\(|$)/, ` · ${t.pl}`) : name;
+};
 
 
 // Calc games and official version groups -> their area list.
@@ -196,7 +200,7 @@ const CHECKED: Record<string, string> = {
   fr: "622 of 643 teams match FireRed's party data (pret/pokefirered); the rest are leftover trainers the game never uses, left off this page.",
   sgss: "617 of 627 regular teams match Drayano's Sacred Gold trainer document.",
   rp: "768 of 778 regular teams match Drayano's Renegade Platinum trainer document.",
-  pk: "Checked against the Platinum Kaizo Docs: 439 of 482 battles matched Emi's data; 38 changed teams were updated to the docs and 5 missing battles added.",
+  pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
 };
 // The hack's own documentation, where it's known.

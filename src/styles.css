@@ -290,6 +290,7 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .esp .bsprite { width: 28px; height: 28px; }
 .erow.st-caught { background: #f1f9ee; } .erow.st-dead { background: #ece8e4; } .erow.st-dead .apick img { filter: grayscale(1); opacity: .7; }
 .erow.st-failed, .erow.st-skipped { color: var(--mut); }
+.erow.evisit { background: var(--soft); min-height: 26px; } .erow.evisit .ename { font-style: italic; } .erow.evisit small { font-style: normal; margin-left: 4px; }
 .erow > span:last-child { display: flex; gap: 4px; }
 .etomb { padding: 0 4px; height: 20px; }
 .edupe { position: absolute; right: 4px; top: 3px; font-size: 9px; font-weight: 700; color: #fff; background: #c8402e; border-radius: 6px; padding: 0 4px; }

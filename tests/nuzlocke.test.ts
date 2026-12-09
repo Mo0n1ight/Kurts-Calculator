@@ -87,6 +87,17 @@ eq(findArea(new Map([['oreburghgate', 'g'], ['oreburghcity', 'c']]), 'Oreburgh G
 // Platinum Kaizo follows its documentation where Emi's older data differs.
 const pkPack = JSON.parse(readFileSync('src/packs/pk.json', 'utf8'));
 eq(pkPack.trainers.find((x: any) => /^Cyrus · Celestic/.test(x.name))?.mons.map((m: any) => m.s + ' ' + m.l).join(', '), 'Deoxys-Speed 56, Metagross 55, Rotom-Frost 56, Suicune 54, Salamence 54, Weavile 57', 'Platinum Kaizo Celestic Cyrus from the docs');
+{
+  const rows = JSON.parse(readFileSync('src/nuzroutes/emi-pk.json', 'utf8'));
+  const names = new Set(rows.map((r: any) => r.v ? r.id : r.a));
+  const placed = pkPack.trainers.filter((t: any) => t.ar);
+  eq(placed.length, 482, 'Platinum Kaizo: every battle in the sheet has its place');
+  eq(placed.every((t: any) => names.has(t.ar)), true, "Platinum Kaizo: every battle's place is a row of the area list");
+  const at = (s: string) => rows.findIndex((r: any) => (r.id || r.a) === s);
+  eq(at('Oreburgh Gym · Roark split') > at('Oreburgh Mine'), true, 'Platinum Kaizo: Roark after Oreburgh Mine');
+  eq(at('Sunyshore City') < at('Galactic Hq'), true, 'Platinum Kaizo: Volkner before Team Galactic (the hack moves it)');
+  eq(pkPack.trainers.findIndex((t: any) => /^Leader Roark/i.test(t.name)) < pkPack.trainers.findIndex((t: any) => /^Leader Gardenia/i.test(t.name)), true, 'Platinum Kaizo: trainers in the sheet order');
+}
 eq(pkPack.trainers.filter((x: any) => /^Barry 6/.test(x.name)).every((x: any) => x.mons.some((m: any) => m.s === 'Staraptor')), true, 'Platinum Kaizo final Barry has Staraptor');
 
 // Real saves, when present (tests/saves is not committed).

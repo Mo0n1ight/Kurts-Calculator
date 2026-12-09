@@ -39,7 +39,7 @@ const runKey = (game: string) => `kurt-nuz-${game}`;
 interface SrcInfo { title: string; from: string; areas: number; bosses: number }
 const SRC_INDEX = SRC_JSON as Record<string, SrcInfo>;
 const srcLoaders = import.meta.glob(['./nuzroutes/*.json', '!./nuzroutes/index.json']);
-type SrcRow = {a: string; m: [string, number?, number?, string?][]} | {b: string; g: string; at: string};
+type SrcRow = {a: string; m: [string, number?, number?, string?][]; v?: string; id?: string} | {b: string; g: string; at: string};
 const defaultSrc = () => (PACK ? PACK_SRC[PACK.id] : '') || VG_SRC[defaultVg()] || (defaultVg() ? `pa:${defaultVg()}` : '');
 const srcOf = (run: Run) => run.src ?? defaultSrc();
 const areaKey = (name: string) => `a:${tid(name)}`;
@@ -243,13 +243,15 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     return () => { live = false; };
   }, [src]);
   const byLevel = src.startsWith('pa:') || !SRC_INDEX[src]?.bosses;
-  type AreaT = {key: string; name: string; lv: number; mons: Mon[]};
+  type AreaT = {key: string; name: string; lv: number; mons: Mon[]; visit?: string; id?: string};
   type SrcBoss = {label: string; group: string; at: string};
   const {areas, srcBosses} = useMemo(() => {
     const out: (AreaT | SrcBoss)[] = []; const seen = new Set<string>();
     if (!(srcRows || []).some(r => 'a' in r && tid(r.a) === 'starter')) { out.push({key: areaKey('Starter'), name: 'Starter', lv: 0, mons: []}); seen.add(areaKey('Starter')); }
     for (const r of srcRows || []) {
       if ('b' in r) { out.push({label: r.b, group: r.g, at: r.at}); continue; }
+      // A place the story comes back to: its later battles, with no encounter of its own.
+      if (r.v) { const key = areaKey(r.id || `${r.a} · ${r.v}`); if (!seen.has(key)) { seen.add(key); out.push({key, name: r.a, lv: 0, mons: [], visit: r.v, id: r.id}); } continue; }
       let key = areaKey(r.a); for (let n = 2; seen.has(key); n++) key = areaKey(`${r.a} ${n}`);
       seen.add(key);
       const mons = r.m.map(([x, lv, pct, how]) => ({s: calcName(x), lv: src.startsWith('pa:') ? undefined : lv || undefined, pct, how}));
@@ -274,7 +276,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   // Each placed trainer's area in the list, by trainer index.
   const areaOf = useMemo(() => {
     const byId = new Map<string, string>();
-    for (const a of areas) if (!byId.has(areaId(a.name))) byId.set(areaId(a.name), a.key);
+    for (const a of areas) { const id = areaId(a.id || a.name); if (!byId.has(id)) byId.set(id, a.key); }
     const m = new Map<number, string>();
     for (const [area, list] of placed) { const key = findArea(byId, area); if (key) for (const i of list) m.set(i, key); }
     return m;
@@ -393,6 +395,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     setRun(r => {
       const enc = {...r.enc}, extra = [...r.extra];
       const known = new Set([...areas.map(a => a.key), ...extra.map(x => x.key)]);
+      const encAreas = areas.filter(a => !a.visit);
       const byPid = new Map(Object.entries(enc).filter(([, e]) => e.pid != null).map(([k, e]) => [e.pid!, k]));
       for (const m of withMet) {
         const set: MonSet = saveMonToSet(m);
@@ -404,7 +407,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
         const name = loc ? loc[1] : `Location #${m.met}`;
         // Match the list's area by name ("Union Cave" also matches "Union Cave 1F").
         const t = tid(name);
-        const key = areas.find(a => tid(a.name) === t)?.key || areas.find(a => within(tid(a.name), t))?.key || areaKey(name);
+        const key = encAreas.find(a => tid(a.name) === t)?.key || encAreas.find(a => within(tid(a.name), t))?.key || areaKey(name);
         if (!known.has(key)) { extra.push({key, name}); known.add(key); }
         if (enc[key]?.species) continue; // first encounter there is already logged
         enc[key] = {species, nick: m.nickname && tid(m.nickname) !== tid(species) ? m.nickname : '', status: 'caught', pid: m.pid, level: m.level};
@@ -430,7 +433,8 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const encs = Object.values(run.enc);
   const alive = encs.filter(e => e.status === 'caught').length, dead = encs.filter(e => e.status === 'dead').length;
   const hasStarterArea = areas.some(a => a.key === STARTER_KEY);
-  const done = areas.filter(a => run.enc[a.key]?.status).length;
+  const encCount = areas.filter(a => !a.visit).length;
+  const done = areas.filter(a => !a.visit && run.enc[a.key]?.status).length;
   const trainerNames = useMemo(() => [...new Set(trainers.map(trainerLabel))], [trainers]);
 
   return <div className="nuzpage">
@@ -449,7 +453,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           onClick={() => setRun(r => ({...r, starter: pick === k ? -1 : k}))}><BoxSprite species={m} /></button>)}</label>}
       <label className="small nchk"><input type="checkbox" checked={run.dupes} onChange={e => setRun(r => ({...r, dupes: e.target.checked}))} />Dupes clause</label>
       <div className="nstats">
-        <span className="alive">{alive} alive</span><span className="dead">{dead} dead</span><span>{done}/{areas.length} areas</span>
+        <span className="alive">{alive} alive</span><span className="dead">{dead} dead</span><span>{done}/{encCount} areas</span>
         {next ? <span className="cap" title={`Next: ${trainerLabel(next.t)}`}>Level cap {cap} · {trainerLabel(next.t)}</span> : trainers.length ? <span className="cap">All bosses beaten</span> : null}
       </div>
       <span className="spacer" />
@@ -514,6 +518,13 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           if ('label' in row) return <div key={'l' + ri} className="eboss elabel">
             <div className="ebhead"><span className="ebname">{row.label}</span><span className="muted small">{row.group.replace(/-/g, ' ')} · not in this game's trainer data</span></div></div>;
           const a = row;
+          if (a.visit) { const ts = areaTrainers.get(a.key) || [], tOpen = openAreas.includes(a.key), left = ts.filter(b => !run.beaten.includes(b.key));
+            return <React.Fragment key={a.key}><div className="erow evisit">
+              <span className="ename" title={`Back to ${a.name} later in the game (${a.visit}): its battles from then. No new encounter here.`}>{a.name} <small className="muted">{a.visit}</small></span>
+              <span className="muted small">battles only</span><span /><span />
+              <span>{ts.length > 0 && <button className={'etbtn' + (tOpen ? ' on' : '') + (left.length ? '' : ' done')} onClick={() => toggleArea(a.key)}
+                title={`${ts.length} trainer${ts.length === 1 ? '' : 's'} here, ${left.length} not beaten. Strongest: Lv ${Math.max(...ts.map(b => b.ace))}`}>⚔ {left.length || '✓'}<small>/{ts.length}</small></button>}</span><span />
+            </div>{tOpen && trainerList(ts)}</React.Fragment>; }
           const e = run.enc[a.key] || {species: '', nick: '', status: '' as Status};
           const dupe = run.dupes && isDupe(a.key, e.species) && e.status !== 'skipped';
           const lv = levelOf(e), l = e.pid != null ? live.get(e.pid) : undefined;

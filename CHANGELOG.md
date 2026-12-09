@@ -2,7 +2,16 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.13 (alpha, in testing)
+## 0.14 (alpha, in testing)
+
+### Platinum Kaizo checked against the full official sheet
+- All 482 battles were compared with the official Platinum Kaizo Docs sheet itself (its split tabs, Roark Split through Elite Four Split). Every team matches: Pokémon, levels, natures, abilities, items and moves.
+- All 505 species match the sheet's Personal tab: base stats, types and abilities.
+- Every battle now sits where the sheet says it happens, in the sheet's order. The Elite Four, Cynthia and the last Barry are in the Pokémon League (not Victory Road), and Fantina is in Hearthome Gym Room #7.
+- Places the story comes back to get their own row at that point, showing only those battles: for example Oreburgh Gym after Oreburgh Mine, Jubilife City in Gardenia's split, and Lake Verity in Candice's split. These rows say "battles only" and don't count as encounters.
+- The encounter areas follow the sheet's Encounters tab. The hack moves some of them: Routes 218 and 219 come early, and Sunyshore City (Volkner) comes before Team Galactic's HQ.
+
+## 0.13
 
 ### Platinum Kaizo checked against its documentation
 - Every one of the 482 battles in the Platinum Kaizo Docs (the official sheet, read through Owakeningowl's battle-by-battle copy) was compared with the calc's data, which came from Emi's Calc and turned out to be an older version of the hack.

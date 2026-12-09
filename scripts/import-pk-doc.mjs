@@ -3,9 +3,12 @@
 // read from here). Emi's Calc data (scripts/import-emi.ts) is an older version of the hack: where the two differ, the
 // documentation wins. Teams that match keep Emi's IVs; teams that changed are replaced; battles Emi's data lacks are added.
 // Usage: node scripts/import-pk-doc.mjs [path to the sheet's index.html]   (fetched from GitHub when not given)
+//    or: node scripts/import-pk-doc.mjs splits.json   (the official sheet's split tabs, read from its .xlsx download by
+//        scripts/pk-sheet-splits.py: the sheet itself, which wins over the GitHub copy)
 import fs from 'node:fs';
 const URL_DOC = 'https://raw.githubusercontent.com/Owakeningowl/platinum-kaizo-trainer-sheet/main/index.html';
-const html = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : await (await fetch(URL_DOC)).text();
+const fromSheet = /\.json$/.test(process.argv[2] || '');
+const html = fromSheet ? '' : process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : await (await fetch(URL_DOC)).text();
 const ent = s => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d));
 const txt = s => ent(s.replace(/<[^>]+>/g, '')).trim();
 const n = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -29,6 +32,12 @@ for (const m of html.matchAll(/<h1 class="location">([\s\S]*?)<\/h1>|<h1>([^<]*)
     mons.push({s: species(sp), l: +g(2).replace(/\D/g, '') || 0, n: g(5).split('/')[0].trim(), a: g(4), it: item(g(3)), m: [6, 7, 8, 9].map(g).filter(Boolean).map(move)});
   });
   doc.push({split, loc, name, mons, double: /DOUBLE|MULTI|TAG/i.test(name)});
+}
+
+if (fromSheet) for (const b of JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).battles) {
+  const loc = b.loc.replace(/\s*\(.*$/, '').replace(/\*+$/, '').trim(), split = b.split.replace(/ Split$/, ' split');
+  const mons = b.mons.map(m => ({s: species(m.s.replace(/[♂♀/]/g, '').trim().replace(/[A-Z]{2,}/g, w => w[0] + w.slice(1).toLowerCase())), l: m.l, n: m.n.split('/')[0].trim(), a: m.a, it: item(m.it), m: m.m.map(move)}));
+  doc.push({split, loc, name: b.name, mons, double: /DOUBLE|MULTI|TAG/i.test(b.name)});
 }
 
 // The sheet's spellings, as the calc names them.
@@ -96,7 +105,7 @@ for (const d of pending) {
     mons: d.mons.map(dm => ({...dm, n: dm.n || 'Hardy', iv: [31, 31, 31, 31, 31, 31], ev: [0, 0, 0, 0, 0, 0]}))});
   added++; report.push(`added: ${P.trainers.at(-1).name}: ${d.mons.map(m => m.s + ' ' + m.l).join(', ')}`);
 }
-P.source = "Emi's Calc (emilyploszaj/emi.dev), checked against the Platinum Kaizo Docs";
+P.source = "Emi's Calc (emilyploszaj/emi.dev), checked against the Platinum Kaizo Docs" + (fromSheet ? ' (official sheet)' : '');
 fs.writeFileSync(path, JSON.stringify(P));
 console.log(`pk: ${doc.length} documented battles. ${same} teams match (${detail} with items, abilities, natures or moves corrected), ${changed} changed teams replaced, ${added} added. ${free.size} of Emi's trainers aren't in the documentation (kept).`);
 console.log(report.join('\n'));
