@@ -2,7 +2,18 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.17 (alpha, in testing)
+## 0.18 (alpha, in testing)
+
+### Six more mainline games, from the games' own data
+- Red/Blue, Yellow, Gold/Silver, Crystal, Ruby/Sapphire and Diamond/Pearl join the game list, with every trainer's full team read from the pret disassemblies (the games' own data, github.com/pret): 3,365 trainers in all, each loadable as Team B and listed on the Nuzlocke page where they stand.
+- Teams are built the way each game builds them: Gen 1 movesets are worked out level by level like the game does, with the gym leaders' and Elite Four's special moves (Brock's Onix knows Bide, Lorelei's Lapras knows Blizzard); Gen 2 uses each trainer class's own DVs and listed moves and items; Gen 3 and 4 get their natures and IVs from the same formulas the games use.
+- Rivals are numbered by fight with all three starter versions (Rival Silver 1 to 7, Rival Blue 1 to 12, Brendan and May), so picking your starter shows only the right team.
+- Phone and gym rematches stay in the calc's trainer list but don't crowd the Nuzlocke page.
+
+### Natures fixed in Emerald and FireRed
+- 83 Emerald and 160 FireRed teams had a wrong nature on a Pokémon (mostly teams with two of the same Pokémon, where the second copied the first). They now match the nature the game actually gives.
+
+## 0.17
 
 ### How to catch each encounter
 - Each Pokémon card in an area's encounter list now shows how it's caught, as an icon beside its level and rate: a tall grass patch, 🦇 cave floors, 🌊 surfing, 🎣 fishing (with O, G or S for the Old, Good or Super Rod), a cracked Rock Smash rock, 🌳 Headbutt, 🍯 honey trees, 🐝 swarms, 📡 Poké Radar, 🤿 diving, 🎁 gifts, 🥚 eggs, ⭐ static encounters, 🔄 trades and 💨 roaming Pokémon. Hover an icon for its name.

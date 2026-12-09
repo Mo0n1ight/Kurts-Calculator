@@ -108,7 +108,7 @@ export const trainerLabel = (t: Trainer) => {
 export const PACK_SRC: Record<string, string> = {
   hgss: 'nr-hg', sgss: 'nr-stormsilv', ster: 'nr-hg', ster117: 'nr-hg', garbgold: 'nr-hg', rg: 'nr-hg', pt: 'nr-pt', rp: 'nr-renplat', azure: 'nr-pt',
   pk: 'emi-pk', ckplus: 'emi-ckplus', ckplusxp: 'emi-ckplus', em: 'nr-em', ek: 'doc-ek', inc: 'nr-incem', 'inc-noev': 'nr-incem', navy: 'nr-em',
-  roysaph: 'nr-saph', fr: 'nr-fr', fro: 'nr-fr', bw: 'nr-bl', bb: 'nr-blaze', vw: 'nr-volt', vwplus: 'nr-volt', bw2: 'nr-bl2n', bb2: 'nr-blazevolt2_n',
+  roysaph: 'nr-saph', rs: 'nr-ruby', dp: 'nr-d', rb: 'nr-red', yel: 'nr-yel', gs: 'nr-gold', crys: 'nr-crys', fr: 'nr-fr', fro: 'nr-fr', bw: 'nr-bl', bb: 'nr-blaze', vw: 'nr-volt', vwplus: 'nr-volt', bw2: 'nr-bl2n', bb2: 'nr-blazevolt2_n',
   'bb2redux1-4': 'nr-blazevolt2_n', casc: 'nr-bl2n', pitch: 'nr-bl2n', w2k: 'nr-bl2n', ax: 'nr-x', exwy: 'nr-x', rrss: 'nr-rrss', pspm: 'nr-sun', lumi: 'nr-bd',
 };
 export const VG_SRC: Record<string, string> = {
@@ -122,7 +122,7 @@ export const VG_SRC: Record<string, string> = {
 export const TRAINER_DOC: Record<string, string> = {
   hgss: 'sgss', sgss: 'sgss', rg: 'sgss', garbgold: 'sgss', ster: 'sgss', ster117: 'sgss',
   // Vintage White isn't Drayano's, but it keeps Black/White's maps and trainer names, so his Black/White document places them.
-  pt: 'rp', rp: 'rp', azure: 'rp', bw: 'bbvw', bb: 'bbvw', vw: 'bbvw', vwplus: 'bbvw',
+  pt: 'rp', rp: 'rp', azure: 'rp', dp: 'rp', bw: 'bbvw', bb: 'bbvw', vw: 'bbvw', vwplus: 'bbvw',
   // The pret decompilations' map scripts (Emerald, FireRed), shared by hacks built on them.
   em: 'em', ek: 'em', navy: 'em', roysaph: 'em', inc: 'em', 'inc-noev': 'em', fr: 'fr', fro: 'fr',
 };
@@ -172,13 +172,17 @@ export const within = (a: string, b: string) => !!b && a.startsWith(b) && !(/\d/
 /** The list's area for a trainer's area name: same name, one name inside the other ("Route 204 South"), or the same
  *  first word for gyms and buildings ("Azalea Gym" -> "Azalea Town"). byId maps areaId -> the list's key. */
 // Places whose name doesn't start with their area's (Platinum Kaizo's Veilstone Warehouse is Team Galactic's HQ).
-const ALIAS: Record<string, string> = {veilstonewarehouse: 'galactichq', galacticwarehouse: 'galactichq',
-  magmahideout: 'teammagmahideout', aquahideout: 'teamaquahideout'};
+const ALIAS: Record<string, string | string[]> = {veilstonewarehouse: 'galactichq', galacticwarehouse: 'galactichq',
+  magmahideout: 'teammagmahideout', aquahideout: 'teamaquahideout',
+  // The games' own spellings and buildings, for lists that spell towns differently or leave a building out.
+  vermilioncity: 'vermillioncity', fuchsiacity: 'fuschiacity', ssanne: ['vermilioncity', 'vermillioncity'], silphco: 'saffroncity', fightingdojo: 'saffroncity',
+  gamecorner: 'celadoncity', rockethideout: 'celadoncity', oakslab: 'pallettown', radiotower: 'goldenrodcity', lighthouse: 'olivinecity',
+  fastship: 'olivinecity', ssaqua: 'olivinecity', silvercave: 'mtsilver'};
 export function findArea(byId: Map<string, string>, name: string) {
   const id = areaId(name), ids = [...byId.keys()];
   const hit = byId.get(id) ?? ids.find(x => within(x, id) || within(id, x));
   if (hit) return byId.get(hit) ?? hit;
-  const alias = ALIAS[id]; if (alias && byId.has(alias)) return byId.get(alias);
+  for (const alias of [ALIAS[id] || []].flat()) if (byId.has(alias)) return byId.get(alias);
   const first = words(name.split('~')[0])[0];
   if (!first || first.length < 4 || first === 'route') return undefined;
   // "Oreburgh Gym" is in Oreburgh City, not Oreburgh Gate or Mine.
@@ -219,9 +223,9 @@ const AREA_SITE: Record<string, SourceLink> = {
 export function sourcesFor(pack: {id: string; title: string; source: string} | null | undefined, areaFrom: string | undefined, title: string): SourceLink[] {
   const out: SourceLink[] = [];
   if (pack) {
-    const dc = /Dynamic Calc/.test(pack.source), emi = /Emi/.test(pack.source);
-    out.push({what: 'Trainer teams', label: dc ? `Dynamic Calc's ${pack.title} data` : emi ? `Emi's Calc ${pack.title} data` : pack.source,
-      url: dc ? 'https://github.com/hzla/Dynamic-Calc' : emi ? 'https://github.com/emilyploszaj/emi.dev' : '', note: CHECKED[pack.id]});
+    const dc = /Dynamic Calc/.test(pack.source), emi = /Emi/.test(pack.source), pret = pack.source.match(/^pret\/(\w+)/)?.[1];
+    out.push({what: 'Trainer teams', label: dc ? `Dynamic Calc's ${pack.title} data` : emi ? `Emi's Calc ${pack.title} data` : pret ? `The ${pret} disassembly (the game's own data)` : pack.source,
+      url: dc ? 'https://github.com/hzla/Dynamic-Calc' : emi ? 'https://github.com/emilyploszaj/emi.dev' : pret ? `https://github.com/pret/${pret}` : '', note: CHECKED[pack.id]});
     const doc = TRAINER_DOC[pack.id];
     if (doc && DOC_SITE[doc]) out.push(DOC_SITE[doc]);
   }

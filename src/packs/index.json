@@ -1,5 +1,21 @@
 [
  {
+  "id": "rb",
+  "title": "Red/Blue",
+  "gen": 1,
+  "species": 0,
+  "moves": 168,
+  "trainers": 391
+ },
+ {
+  "id": "yel",
+  "title": "Yellow",
+  "gen": 1,
+  "species": 0,
+  "moves": 168,
+  "trainers": 396
+ },
+ {
   "id": "ckplus",
   "title": "Crystal Kaizo+",
   "gen": 2,
@@ -14,6 +30,22 @@
   "species": 251,
   "moves": 267,
   "trainers": 57
+ },
+ {
+  "id": "gs",
+  "title": "Gold/Silver",
+  "gen": 2,
+  "species": 0,
+  "moves": 270,
+  "trainers": 495
+ },
+ {
+  "id": "crys",
+  "title": "Crystal",
+  "gen": 2,
+  "species": 0,
+  "moves": 270,
+  "trainers": 541
  },
  {
   "id": "em",
@@ -62,6 +94,14 @@
   "species": 823,
   "moves": 621,
   "trainers": 949
+ },
+ {
+  "id": "rs",
+  "title": "Ruby/Sapphire",
+  "gen": 3,
+  "species": 0,
+  "moves": 373,
+  "trainers": 693
  },
  {
   "id": "pk",
@@ -142,6 +182,14 @@
   "species": 1390,
   "moves": 905,
   "trainers": 737
+ },
+ {
+  "id": "dp",
+  "title": "Diamond/Pearl",
+  "gen": 4,
+  "species": 0,
+  "moves": 486,
+  "trainers": 849
  },
  {
   "id": "bw",

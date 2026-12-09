@@ -128,4 +128,15 @@ const ss = real('Pokemon Storm Silver 1.1.sav');
 if (ss) { eq(R.met['4'][String(ss.party[0].met)]?.[1], 'Route 30', 'Storm Silver lead met on Route 30'); eq(ss.party.some(m => m.nickname.includes('.')), true, 'Gen 4 nickname periods'); }
 const em = real('POKEMONE.SAV');
 if (em) eq(R.met['3'][String(em.party[0].met)]?.[1], 'Route 104', 'Emerald lead met on Route 104');
+{
+  // Mainline games read from the pret disassemblies (scripts/import-pret-trainers.ts).
+  const tr = (id: string) => JSON.parse(readFileSync(`src/packs/${id}.json`, 'utf8')).trainers;
+  const find = (id: string, re: RegExp) => tr(id).find((t: any) => re.test(t.name));
+  eq(find('rb', /^Brock/).mons[1].m.join('/'), 'Tackle/Screech/Bide', "Red/Blue: Brock's Onix gets Bide in its third slot (LoneMoves)");
+  eq(find('rb', /^Lorelei/).mons[4].m[2], 'Blizzard', "Red/Blue: Lorelei's fifth Pokémon gets her team move");
+  eq(find('crys', /^Leader Falkner/).mons.map((m: any) => `${m.s} ${m.l}`).join(', '), 'Pidgey 7, Pidgeotto 9', 'Crystal: Falkner from parties.asm');
+  eq(tr('crys').filter((t: any) => /^Rival Silver/.test(t.name) && t.ar).length, 21, 'Crystal: seven rival fights, each in three starter versions, placed on their maps');
+  eq(find('rs', /^Leader Roxanne/).mons.map((m: any) => m.n).join(' '), 'Docile Modest', "Ruby/Sapphire: Roxanne's natures from the game's personality values");
+  eq(find('dp', /^Youngster Tristan/).mons[0].n, 'Careful', "Diamond/Pearl: Tristan's Starly nature from the game's personality value (matches Platinum's)");
+}
 console.log(`nuzlocke: ${n} checks passed`);
