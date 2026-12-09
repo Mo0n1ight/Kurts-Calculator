@@ -6,7 +6,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ### Dark mode
 - An Espeon and Umbreon switch sits beside "Azalea Town workshop" at the top: Espeon for the usual light look, Umbreon for dark mode (night-blue panels with gold highlights). Every page follows it, and your choice is kept the next time you open the app.
-- Light mode gets a new Azalea Town look: Ilex Forest green for the top bar and frame, pale sage panels, azalea pink for highlights (the next battle, selected cards, open trainer lists) and Espeon's forehead-gem red for the action buttons.
+- Light mode gets a new Azalea Town look: azalea-blossom magenta for the top bar, blush panels, Espeon's lilac for highlights (the next battle, selected cards, open trainer lists) and its forehead-gem red for the action buttons.
 
 ### Later-visit trainers on the Nuzlocke page
 - Trainers in an early place who are only fought on a return trip (Black's Route 1 Rangers, the Dreamyard's scientists, Goldenrod's Radio Tower grunts and the Kimono Girls in Storm Silver / Sacred Gold) no longer sit with that place's first visit. They get a "later visit" row of their own, placed where the game's trainers reach their level. It has a trainer button only: your encounter stays with the first visit.
