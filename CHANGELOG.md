@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.19 (alpha, in testing)
+## 0.19
 
 ### Dark mode
 - An Espeon and Umbreon switch sits beside "Azalea Town workshop" at the top: Espeon for the usual light look, Umbreon for dark mode (night-blue panels with gold highlights). Every page follows it, and your choice is kept the next time you open the app.
