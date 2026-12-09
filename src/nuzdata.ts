@@ -38,6 +38,61 @@ export const variantOf = (name: string) => {
   const w = words(name).find(x => STARTERS.includes(x));
   return w ? w[0].toUpperCase() + w.slice(1) : '';
 };
+// ---------- Rival teams that depend on the player's starter ----------
+// Each generation's trio, grass/fire/water: the starter strong against trio[i] is trio[(i + 1) % 3], the weak one trio[(i + 2) % 3].
+export const TRIOS = [['Bulbasaur', 'Charmander', 'Squirtle'], ['Chikorita', 'Cyndaquil', 'Totodile'], ['Treecko', 'Torchic', 'Mudkip'],
+  ['Turtwig', 'Chimchar', 'Piplup'], ['Snivy', 'Tepig', 'Oshawott'], ['Chespin', 'Fennekin', 'Froakie'], ['Rowlet', 'Litten', 'Popplio'],
+  ['Grookey', 'Scorbunny', 'Sobble'], ['Sprigatito', 'Fuecoco', 'Quaxly']];
+// Rivals who take the starter weak to yours (Bianca in Black/White, Shauna, Hau, Hop); every other rival takes the strong one.
+const ALL_STARTERS = TRIOS.flat().join('|');
+const WEAK_RIVALS = new Set(['bianca', 'shauna', 'hau', 'hop']);
+// The trainer without the rematch number, area and variant label: "Rival Silver4 - Starter 3" -> "rival silver".
+const baseName = (t: Trainer) => words(trainerLabel(t).replace(new RegExp(ALL_STARTERS, 'gi'), ' ').replace(/\s(?:·|@)\s.*$/, '').replace(/\|[^|]*\|/g, '').replace(/\s-\s.*$/, '')
+  .replace(/[~#]?\d+(?:\.\d+)?/g, ' ')).filter(x => x !== 'starter').join(' ');
+export interface StarterPlan { trio: string[]; rival: Map<number, {fam: number; weak: boolean}> }
+/** Which of a game's trainers have a team that depends on the player's starter, and which starter each one has.
+ *  A trainer counts when others of the same name have a different starter of the trio (Rival1 1 / 2 / 3). The starter
+ *  is read from a label in the name ("|Grovyle|"), else from the one trio member in the team. */
+export function starterPlan(trainers: Trainer[]): StarterPlan | null {
+  let best: StarterPlan | null = null, bestN = 0;
+  for (const trio of TRIOS) {
+    const fams = trio.map(familyOf), labels = trio.map(x => tid(x));
+    // The starter a label in the name names ("|Marshtomp|", "BrendanRoute103Torchic"), and the one trio member in the team.
+    const labelOf = (t: Trainer) => {
+      const lab = (t.name.match(/\|([^|]+)\|/) || [])[1];
+      if (lab) { const f = fams.indexOf(familyOf(lab)); if (f >= 0) return f; }
+      const w = tid(t.name); return labels.findIndex(l => w.includes(l));
+    };
+    const teamOf = (t: Trainer) => { const f = [...new Set(t.mons.map(m => fams.indexOf(familyOf(m.s))).filter(f => f >= 0))]; return f.length === 1 ? f[0] : -1; };
+    const groups = new Map<string, number[]>();
+    const multi = (t: Trainer) => new Set(t.mons.map(m => fams.indexOf(familyOf(m.s))).filter(f => f >= 0)).size > 1;
+    trainers.forEach((t, i) => { if (labelOf(t) >= 0 || teamOf(t) >= 0 || multi(t)) { const k = baseName(t); groups.set(k, [...(groups.get(k) || []), i]); } });
+    const rival = new Map<number, {fam: number; weak: boolean}>();
+    for (const [k, list] of groups) {
+      // A label names either the rival's starter (shift 0) or the player's (Inclement Emerald): the shift that agrees with the teams.
+      const score = [0, 1, 2].map(d => list.filter(i => { const l = labelOf(trainers[i]), m = teamOf(trainers[i]); return l >= 0 && m >= 0 && (l + d) % 3 === m; }).length);
+      const d = score.indexOf(Math.max(...score));
+      const famOf = (i: number) => { const l = labelOf(trainers[i]); return l >= 0 ? (l + d) % 3 : teamOf(trainers[i]); };
+      if (new Set(list.map(famOf).filter(f => f >= 0)).size < 2) continue;
+      // Teams with every starter (CK+'s Victory Road rival) follow the numbering of the others: Rival1 1/2/3, 13/14/15.
+      const num = (i: number) => +((trainerLabel(trainers[i]).replace(/\s(?:·|@|-)\s.*$/, '').match(/(\d+)\D*$/) || [])[1] ?? NaN);
+      const known = list.filter(i => famOf(i) >= 0 && !isNaN(num(i)));
+      const off = [0, 1, 2].find(o => known.length > 0 && known.every(i => (num(i) + o) % 3 === famOf(i)));
+      const weak = k.split(' ').some(x => WEAK_RIVALS.has(x));
+      for (const i of list) {
+        const f = famOf(i) >= 0 ? famOf(i) : off !== undefined && !isNaN(num(i)) ? (num(i) + off) % 3 : -1;
+        if (f >= 0) rival.set(i, {fam: f, weak});
+      }
+    }
+    if (rival.size > bestN) { best = {trio, rival}; bestN = rival.size; }
+  }
+  return best;
+}
+/** Whether a starter-dependent trainer is the one met after picking trio[pick]. */
+export const fitsStarter = (plan: StarterPlan | null, i: number, pick: number) => {
+  const r = plan?.rival.get(i);
+  return !r || pick < 0 || r.fam === (pick + (r.weak ? 2 : 1)) % 3;
+};
 export const tKey = (t: Trainer) => `${t.id}|${t.name}`;
 export const aceLevel = (t: Trainer) => Math.max(0, ...t.mons.map(m => m.l));
 export const trainerLabel = (t: Trainer) => t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim();

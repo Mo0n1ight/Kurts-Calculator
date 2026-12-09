@@ -382,3 +382,9 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .etrmons { display: flex; gap: 2px; } .etrmon { position: relative; } .etrmon .bsprite { width: 30px; height: 30px; }
 .etrmon i { position: absolute; right: -2px; bottom: -2px; font-style: normal; font-size: 9px; font-weight: 700; background: rgba(255,255,255,.85); border-radius: 4px; padding: 0 2px; }
 .eother { margin-top: 10px; } .eother h3 { font-family: Georgia, serif; font-size: 14px; margin: 4px 0; }
+
+/* Starter picker in the Nuzlocke bar */
+.nstarter { display: flex; align-items: center; gap: 3px; }
+.nstarter button { width: 32px; height: 30px; padding: 0; background: #fff; opacity: .55; filter: grayscale(.6); }
+.nstarter button.on { opacity: 1; filter: none; border: 2px solid var(--pink); }
+.nstarter .bsprite { width: 28px; height: 28px; }

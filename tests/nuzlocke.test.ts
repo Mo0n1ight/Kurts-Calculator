@@ -1,6 +1,6 @@
 // Nuzlocke helpers: evolution families, boss detection, area lists and save met locations.
 import {readFileSync, existsSync} from 'node:fs';
-import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea} from '../src/nuzdata';
+import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea, starterPlan, fitsStarter, trainerLabel} from '../src/nuzdata';
 import INDEX from '../src/nuzroutes/index.json';
 import PACKS from '../src/packs/index.json';
 import {VERSION_GROUP} from '../src/packgen';
@@ -57,6 +57,22 @@ eq(findArea(byId, 'Azalea Gym'), 'a:azaleatown', 'gym to its town');
 eq(findArea(byId, 'Route 204 ~ South'), 'a:route204', 'part of a route');
 eq(findArea(byId, 'Violet City ~ Violet City Gym'), 'a:violetcity', 'city and gym');
 eq(findArea(byId, 'Route 2'), undefined, 'no false route match');
+
+// Rival teams by the player's starter: the rival takes the one strong against yours (weak, for Bianca, Shauna, Hau and Hop).
+const rivalsFor = (pack: string, pick: string) => {
+  const ts = JSON.parse(readFileSync(`src/packs/${pack}.json`, 'utf8')).trainers;
+  const plan = starterPlan(ts)!;
+  return [...plan.rival.keys()].filter(i => fitsStarter(plan, i, plan.trio.indexOf(pick))).map(i => ts[i]);
+};
+const ckr = rivalsFor('ckplus', 'Cyndaquil').filter((x: any) => /^Rival/.test(x.name));
+eq(ckr.every((x: any) => x.mons.some((m: any) => ['Totodile', 'Croconaw', 'Feraligatr'].includes(m.s))), true, 'CK+ Cyndaquil: rival has Totodile');
+eq(ckr.filter((x: any) => /Victoary/.test(x.name)).length, 1, 'CK+ Victory Road: one of the three same teams');
+eq(rivalsFor('hgss', 'Chikorita').every((x: any) => x.mons.some((m: any) => /Cyndaquil|Quilava|Typhlosion/.test(m.s))), true, 'HGSS Chikorita: Silver has Cyndaquil');
+const incl = rivalsFor('inc', 'Torchic').map(trainerLabel);
+eq(incl.includes('BrendanRoute103Torchic') && !incl.includes('BrendanRoute103Mudkip'), true, 'Inclement Emerald: names carry the player starter');
+eq(rivalsFor('ek', 'Torchic').every((x: any) => /Marshtomp|Mudkip|Swampert/.test(x.name)), true, 'Emerald Kaizo: label names the rival starter');
+const bwr = rivalsFor('bw', 'Tepig');
+eq(bwr.filter((x: any) => /Bianca/.test(x.name)).every((x: any) => x.mons.some((m: any) => /Snivy|Servine|Serperior/.test(m.s))), true, 'Black/White: Bianca takes the weak one');
 
 // Real saves, when present (tests/saves is not committed).
 const real = (f: string) => { const p = `tests/saves/${f}`; if (!existsSync(p)) return null; const b = readFileSync(p); return parseSave(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };

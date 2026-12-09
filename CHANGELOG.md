@@ -2,7 +2,14 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.09 (alpha, in testing)
+## 0.10 (alpha, in testing)
+
+### Nuzlocke page
+- **Pick your starter** (the three sprites in the top bar) and only the rival teams you'll actually face are listed, in the boss order and the area trainer lists. The rival takes the starter strong against yours, except Bianca (Black/White), Shauna, Hau and Hop, who take the weak one. Click the starter again to see every team.
+- Works out each rival team's starter from the team itself, a label in its name (Emerald Kaizo's "|Marshtomp|", Inclement Emerald's "BrendanRoute103Torchic") or its slot number (Crystal Kaizo+'s Victory Road teams). Covers 33 of the 35 games with trainer data; Royal Sapphire and Crystal Kaizo+ XP keep the old variant list.
+- The encounter popup now opens right under its area instead of further down the screen when the window isn't full size. The move picker on the calc page had the same fix.
+
+## 0.09
 
 ### Updates
 - **Fixed: Update and restart could leave a "find" console window open and never reopen the app.** The new version's app code is now copied in while the app is still open, then the app restarts itself. No console window and no waiting loop.

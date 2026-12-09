@@ -8,7 +8,7 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, tKey, aceLevel, trainerLabel} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, tKey, aceLevel, trainerLabel} from './nuzdata';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
 
@@ -18,7 +18,7 @@ export interface Enc { species: string; nick: string; status: Status; pid?: numb
 export interface Grave { key: string; area: string; species: string; nick: string; level: number; killer: string; move: string; epitaph: string; date: string; respects: number }
 export interface Run {
   name: string; vg: string; src?: string; dupes: boolean;
-  beaten: string[]; hidden: string[]; order: string[]; variant: string; showAll: boolean;
+  beaten: string[]; hidden: string[]; order: string[]; variant: string; starter?: number; showAll: boolean;
   extra: {key: string; name: string}[]; enc: Record<string, Enc>; graves: Grave[];
 }
 
@@ -111,8 +111,10 @@ function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; du
   const [text, setText] = useState('');
   const btn = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState({left: 0, top: 0});
-  const show = () => { const r = btn.current!.getBoundingClientRect(); // same coordinates the move picker uses
-    setPos({left: r.left, top: r.bottom + 330 > window.innerHeight ? r.top - 330 : r.bottom + 2}); setText(''); setOpen(true); };
+  // The page is zoomed to fit the window: the button's screen position is divided by that zoom to place the popup.
+  const show = () => { const b = btn.current!, r = b.getBoundingClientRect(), z = r.width / (b.offsetWidth || r.width) || 1;
+    const below = r.bottom / z + 330 <= window.innerHeight / z;
+    setPos({left: r.left / z, top: below ? r.bottom / z + 2 : r.top / z - 330}); setText(''); setOpen(true); };
   const pick = (s: string) => { onPick(s); setOpen(false); };
   return <>
     <button ref={btn} className={'apick' + (value ? ' has' : '')} onClick={show} title={mons.length ? `${mons.length} Pokémon in this area` : 'Pick a Pokémon'}>
@@ -200,12 +202,16 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   // Bosses, in the run's order (by default, by their strongest Pokémon's level).
   const trainers = PACK?.trainers || [];
   const all = useMemo(() => trainers.map((t, i) => ({t, i, key: tKey(t), ace: aceLevel(t), variant: variantOf(t.name), boss: isBoss(t)})), [trainers]);
-  const variants = useMemo(() => [...new Set(all.filter(b => b.boss && b.variant).map(b => b.variant))].sort(), [all]);
+  // Rival teams that depend on the player's starter: once it's picked, only the rival's matching teams are listed.
+  const plan = useMemo(() => starterPlan(trainers), [trainers]);
+  const pick = plan ? run.starter ?? -1 : -1;
+  const variants = useMemo(() => (plan ? [] : [...new Set(all.filter(b => b.boss && b.variant).map(b => b.variant))].sort()), [all, plan]);
+  const fits = (b: {i: number; variant: string}) => (plan ? fitsStarter(plan, b.i, pick) : !run.variant || !b.variant || b.variant === run.variant);
   const bosses = useMemo(() => {
     const pos = new Map(run.order.map((k, i) => [k, i]));
-    return all.filter(b => (run.showAll || b.boss) && !run.hidden.includes(b.key) && (!run.variant || !b.variant || b.variant === run.variant))
+    return all.filter(b => (run.showAll || b.boss) && !run.hidden.includes(b.key) && fits(b))
       .sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9) || a.ace - b.ace || a.i - b.i);
-  }, [all, run.order, run.hidden, run.variant, run.showAll]);
+  }, [all, run.order, run.hidden, run.variant, run.showAll, plan, pick]);
   const [focus, setFocus] = useState('');
   const move = (k: number, by: number) => setRun(r => {
     const keys = ordered.map(b => b.key); const j = k + by;
@@ -289,10 +295,10 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       const w = words(label).filter(x => !['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'admin', 'rocket', 'team', 'pkmn', 'trainer'].includes(x));
       const name = w[w.length - 1];
       if (!name) return null;
-      const fits = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 3;
-      const j = left.findIndex(fits);
+      const fitsName = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 3;
+      const j = left.findIndex(fitsName);
       // Not one of the detected bosses (Sage Li, ...): any trainer of that name.
-      const found = j >= 0 ? left.splice(j, 1)[0] : all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b)).sort((x, y) => x.ace - y.ace)[0];
+      const found = j >= 0 ? left.splice(j, 1)[0] : all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && fitsName(b)).sort((x, y) => x.ace - y.ace)[0];
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
       return found || null;
     };
@@ -306,19 +312,19 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       out.splice(at < 0 ? out.length : at, 0, {boss: b});
     }
     return out;
-  }, [areas, srcBosses, bosses, byLevel, all, run.hidden, areaOf]);
+  }, [areas, srcBosses, bosses, byLevel, all, run.hidden, areaOf, plan, pick]);
   // Regular trainers per area (bosses already have their own cards in the list).
   const {areaTrainers, otherTrainers} = useMemo(() => {
     const inRows = new Set(rows.flatMap(r => ('boss' in r ? [r.boss.key] : [])));
     const m = new Map<string, BossT[]>(); const other: [string, BossT[]][] = [];
     for (const [area, list] of placed) {
-      const ts = list.map(i => all[i]).filter(b => b && !inRows.has(b.key) && !run.hidden.includes(b.key) && (!run.variant || !b.variant || b.variant === run.variant));
+      const ts = list.map(i => all[i]).filter(b => b && !inRows.has(b.key) && !run.hidden.includes(b.key) && fits(b));
       if (!ts.length) continue;
       const key = areaOf.get(list[0]);
       if (key) m.set(key, [...(m.get(key) || []), ...ts]); else other.push([area, ts]);
     }
     return {areaTrainers: m, otherTrainers: other};
-  }, [placed, areaOf, rows, all, run.hidden, run.variant]);
+  }, [placed, areaOf, rows, all, run.hidden, run.variant, plan, pick]);
   const toggleArea = (k: string) => setOpenAreas(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]));
   const trainerList = (ts: BossT[]) => <div className="etrainers">{ts.map(b => {
     const beaten = run.beaten.includes(b.key), open = peek.includes(b.key);
@@ -424,6 +430,9 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
             .map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</optgroup>)}
         <optgroup label="PokeAPI (base games, by level)">
           {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={`pa:${v}`}>{VG_LABEL[v]}</option>)}</optgroup></select></label>
+      {plan && <label className="small nstarter" title="Your starter decides which of the rival's teams you'll face: only those are listed">Starter
+        {plan.trio.map((m, k) => <button key={m} className={pick === k ? 'on' : ''} title={pick === k ? 'Show every rival team again' : `I picked ${m}`}
+          onClick={() => setRun(r => ({...r, starter: pick === k ? -1 : k}))}><BoxSprite species={m} /></button>)}</label>}
       <label className="small nchk"><input type="checkbox" checked={run.dupes} onChange={e => setRun(r => ({...r, dupes: e.target.checked}))} />Dupes clause</label>
       <div className="nstats">
         <span className="alive">{alive} alive</span><span className="dead">{dead} dead</span><span>{done}/{areas.length} areas</span>

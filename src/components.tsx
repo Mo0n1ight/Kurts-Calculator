@@ -189,9 +189,9 @@ function MovePicker({value, onChange, options}: {value: string; onChange: (v: st
   useEffect(() => { setHi(0); listRef.current?.scrollTo(0, 0); }, [q]);
   useEffect(() => { listRef.current?.querySelector('.hi')?.scrollIntoView({block: 'nearest'}); }, [hi]);
   const place = () => {
-    const r = ref.current!.getBoundingClientRect();
-    const up = r.bottom + 300 > window.innerHeight;
-    setPos({left: r.left, top: up ? r.top - 2 : r.bottom + 2, up});
+    const el = ref.current!, r = el.getBoundingClientRect(), z = r.width / (el.offsetWidth || r.width) || 1; // the page's zoom
+    const up = r.bottom / z + 300 > window.innerHeight / z;
+    setPos({left: r.left / z, top: up ? r.top / z - 2 : r.bottom / z + 2, up});
   };
   const pick = (n: string) => { setText(n); setOpen(false); onChange(n); ref.current?.blur(); };
   const commit = () => {
