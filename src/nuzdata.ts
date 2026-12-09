@@ -140,7 +140,8 @@ export const TRAINER_DOC: Record<string, string> = {
 /** The area a trainer's name carries ("Youngster Joey · Route 30", "Ace Trainer Allison - Chargestone Cave", "Grunt @ Slateport City"). */
 export const nameArea = (name: string) => {
   const m = name.match(/\s(?:·|-|@)\s+([A-Z][^|]*?)\s*(?:\(.*)?$/);
-  return m ? m[1].trim() : '';
+  // "Rival Silver - Starter 3" names the rival's starter, not a place.
+  return m && !/^Starter\b/.test(m[1]) ? m[1].trim() : '';
 };
 /** Area names as lists write them, reduced for matching: "Violet City ~ Violet City Gym" and "Route 32 (gauntlet)" -> "violetcity", "route32". */
 export const areaId = (name: string) => tid(name.split('~')[0].replace(/\([^)]*\)/g, ''));
@@ -165,12 +166,16 @@ export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | nu
     });
     // Among same-named trainers, first fights before rematches ("Youngster Calvin" or "...1" before "...2").
     const num = (i: number) => +(trainers[i].name.replace(/\s(?:·|-|@)\s+[A-Z].*$/, '').match(/(\d+)\s*$/)?.[1] || 1);
-    for (const m of [exact, loose, byConst]) for (const l of m.values()) l.sort((x, y) => num(x) - num(y) || x - y);
+    // Hacks number some trainers out of story order (Storm Silver's "Executive Proton" is the late one, "Proton2" the
+    // Slowpoke Well one), and documents list places in story order: weaker teams first, then the number.
+    for (const m of [exact, loose, byConst]) for (const l of m.values()) l.sort((x, y) => aceLevel(trainers[x]) - aceLevel(trainers[y]) || num(x) - num(y) || x - y);
     const take = (list?: number[]) => { const i = list?.find(x => !used.has(x)); return i; };
     for (const [area, names] of doc) for (const entry of names) {
       // "Youngster Calvin|CALVIN_1": the display name, then the game's own constant (hacks like Inclement name trainers by it).
       const [n, k] = entry.split('|');
       const w = words(n);
+      // A bare title ("Rival" in Storm Silver's document) names no one: the list's own rival battles place them.
+      if (w.length < 2 && !k) continue;
       const i = take(exact.get(w.join(''))) ?? (k ? take(byConst.get(tid(k))) : undefined) ?? take(loose.get(`${w[0]}|${w[w.length - 1]}`));
       if (i != null) add(area, i);
     }
@@ -190,7 +195,9 @@ const ALIAS: Record<string, string | string[]> = {veilstonewarehouse: 'galactich
   gamecorner: 'celadoncity', rockethideout: 'celadoncity', oakslab: 'pallettown', radiotower: 'goldenrodcity', lighthouse: 'olivinecity',
   fastship: 'olivinecity', ssaqua: 'olivinecity', silvercave: 'mtsilver',
   // Nuzlocke Redux's Unova lists spell Icirrus "Iccirus".
-  icirruscity: 'icciruscity', icirrusgym: 'icciruscity'};
+  icirruscity: 'icciruscity', icirrusgym: 'icciruscity',
+  // Drayano's Johto documents call Mahogany's hideout "Team Rocket HQ".
+  teamrockethq: 'rockethideout'};
 export function findArea(byId: Map<string, string>, name: string): string | undefined {
   // A trainer document's second part of a place ("Route 16 1", "Nimbasa City 1") is that place.
   const part = name.match(/^(.*(?:\d|City|Town)) \d+$/);

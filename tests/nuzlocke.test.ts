@@ -156,4 +156,14 @@ for (const [list, game] of [['nr-x', 'xy'], ['nr-sw', 'swsh'], ['nr-red', 'rb'],
   const labs: string[] = []; (function w(x: any) { if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.b && x.at === 'Pokémon League E Room') labs.push(x.b); Object.values(x).forEach(w); } })(JSON.parse(readFileSync('src/nuzroutes/nr-bl.json', 'utf8')));
   eq([...new Set(labs)].join(), 'Marshal', "Black: the E Room is Marshal's");
 }
+{
+  // Storm Silver: "- Starter 3" is no place; same-named trainers go to places weakest first; "Team Rocket HQ" is the Rocket Hideout.
+  eq(nameArea('Rival Silver - Starter 3'), '', 'a starter tag is not an area');
+  const t = JSON.parse(readFileSync('src/packs/sgss.json', 'utf8')).trainers;
+  const placed = new Map<number, string>(); for (const [a, l] of trainerAreas(t, JSON.parse(readFileSync('src/nuzroutes/trainers-sgss.json', 'utf8')))) for (const i of l) placed.set(i, a);
+  const at = (name: string) => placed.get(t.findIndex((x: any) => x.name === name));
+  eq(at('Executive Proton2'), 'Slowpoke Well', 'Storm Silver: the Lv 18 Proton is the Slowpoke Well one');
+  eq(at('Executive Proton'), undefined, 'Storm Silver: the Lv 73 Proton is not');
+  eq(findArea(new Map([['rockethideout', 'a:rockethideout']]), 'Team Rocket HQ'), 'a:rockethideout', 'Team Rocket HQ is the Rocket Hideout');
+}
 console.log(`nuzlocke: ${n} checks passed`);
