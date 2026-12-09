@@ -373,7 +373,10 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nnteam .tmon { padding: 5px 6px; } .nnteam .tmhead .bsprite { width: 52px; height: 52px; }
 .btn-name { cursor: pointer; } .btn-name:hover { text-decoration: underline; }
 .brow.shown { background: #fdf0f4; }
-.atile .ainfo { font-size: 9px; color: var(--mut); }
+.atile .ainfo { font-size: 9px; color: var(--mut); display: flex; align-items: center; gap: 2px; }
+.aways { position: absolute; top: 1px; left: 2px; display: flex; flex-direction: column; gap: 0; line-height: 1; }
+.away { font-size: 11px; position: relative; font-style: normal; } .away b { position: absolute; right: -4px; bottom: -2px; font-size: 7px; color: #2c6a7a; font-weight: 800; }
+.ainfo .away { font-size: 9px; padding-right: 4px; } .ainfo .away b { font-size: 6px; right: 0; }
 .eboss.elabel { background: #f6f1e7; border-style: dashed; padding: 3px 8px; } .eboss.elabel .ebname { font-size: 13px; }
 .nsrc { max-width: 260px; }
 

@@ -3,7 +3,7 @@
 // and fishing encounters are replaced by the sheet's; honey trees, Rock Smash, gifts, statics and trades stay as Emi's
 // Calc had them (the sheet's tab doesn't list those). Swarms are left out, as before.
 // Rates: each species' share of its method's slots, the highest across an area's columns (rooms, before and after
-// events). Levels: the lowest grass level; water levels stay 0 as in the rest of the list.
+// events). Levels: the lowest level for that way of finding it.
 // Usage: node scripts/pk-sheet-encounters.mjs   (after scripts/pk-sheet-order.mjs)
 import fs from 'node:fs';
 const url = new URL('../src/nuzroutes/emi-pk.json', import.meta.url);
@@ -38,22 +38,19 @@ const report = [];
 for (const r of areas) {
   const s = byArea.get(r.a); if (!s) continue;
   const before = new Set(r.m.flatMap(([sp, , , how]) => how.split(', ').filter(h => SHEET_METHODS.includes(h)).map(h => `${h}|${sp}`)));
-  const out = new Map();  // species -> [sp, lv, pct, hows[]]
-  for (const meth of SHEET_METHODS) for (const [k, o] of [...s].filter(([k]) => k.startsWith(meth + '|')).sort((a, b) => b[1].rate - a[1].rate)) {
-    const sp = k.split('|')[1], e = out.get(sp) || out.set(sp, [sp, 0, 0, []]).get(sp);
-    if (meth === 'walking') e[1] = o.lo === Infinity ? 0 : o.lo;
-    e[2] = Math.max(e[2], Math.round(o.rate * 100)); e[3].push(meth);
-  }
+  // One entry per species and way of finding it, each with its own level and rate (the page groups them by species).
+  const out = [];
+  for (const meth of SHEET_METHODS) for (const [k, o] of [...s].filter(([k]) => k.startsWith(meth + '|')).sort((a, b) => b[1].rate - a[1].rate))
+    out.push([k.split('|')[1], o.lo === Infinity ? 0 : o.lo, Math.round(o.rate * 100), meth]);
+  // Emi's other ways (honey trees, Rock Smash, gifts), kept as Emi had them.
   for (const [sp, lv, pct, how] of r.m) {
     const rest = how.split(', ').filter(h => !SHEET_METHODS.includes(h));
-    if (!rest.length) continue;
-    const e = out.get(sp);
-    if (e) e[3].push(...rest); else out.set(sp, [sp, lv, pct, rest]);
+    if (rest.length) out.push([sp, lv, pct, rest.join(', ')]);
   }
   const after = new Set([...s.keys()]);
   const added = [...after].filter(k => !before.has(k)), gone = [...before].filter(k => !after.has(k));
   if (added.length || gone.length) report.push(`${r.a}: ${added.length ? 'added ' + added.join(', ') : ''}${added.length && gone.length ? '; ' : ''}${gone.length ? 'removed ' + gone.join(', ') : ''}`);
-  r.m = [...out.values()].map(([sp, lv, pct, how]) => [sp, lv, pct, how.join(', ')]);
+  r.m = out;
 }
 fs.writeFileSync(url, JSON.stringify(rows));
 console.log(`pk encounters: ${byArea.size} areas from the sheet, ${report.length} changed.\n` + report.join('\n'));

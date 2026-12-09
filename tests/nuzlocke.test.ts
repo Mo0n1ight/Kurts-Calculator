@@ -77,6 +77,7 @@ eq(incl.includes('BrendanRoute103Torchic') && !incl.includes('BrendanRoute103Mud
   eq(ek.find((t: any) => /^Leader Roxanne/.test(t.name))?.mons.map((m: any) => m.s + ' ' + m.l).join(', '), 'Nosepass 15, Lileep 14, Anorith 14, Relicanth 14, Shuckle 14, Lunatone 15', 'Emerald Kaizo: Roxanne whole team (Dynamic Calc split it by level)');
   eq(ek.filter((t: any) => /^Elite Four|^Champion/.test(t.name)).length, 5, 'Emerald Kaizo: Elite Four and Steven');
   eq(rows.find((r: any) => r.a === 'Granite Cave').m.some((m: any) => m[0] === 'aron'), true, 'Emerald Kaizo: Granite Cave wild Pokémon from the Mastersheet');
+  eq(rows.filter((r: any) => r.m).flatMap((r: any) => r.m).every((m: any) => m[3]), true, 'Emerald Kaizo: every wild Pokémon says how it is caught');
 }
 eq(rivalsFor('ek', 'Torchic').every((x: any) => /Marshtomp|Mudkip|Swampert/.test(x.name)), true, 'Emerald Kaizo: label names the rival starter');
 const bwr = rivalsFor('bw', 'Tepig');
@@ -105,8 +106,19 @@ eq(pkPack.trainers.find((x: any) => /^Cyrus · Celestic/.test(x.name))?.mons.map
   eq(at('Oreburgh Gym · Roark split') > at('Oreburgh Mine'), true, 'Platinum Kaizo: Roark after Oreburgh Mine');
   const r215 = rows.find((r: any) => r.a === 'Route 215').m.map((m: any) => m[0]);
   eq(r215.includes('staravia') && !r215.includes('pidgeot'), true, "Platinum Kaizo: Route 215's wild Pokémon from the sheet's Encounters tab");
+  const sph = rows.find((r: any) => r.a === 'Lake Verity').m.filter((m: any) => m[0] === 'spheal').map((m: any) => m[3] + ' ' + m[1]).join(', ');
+  eq(sph, 'walking 3, surfing 20', 'Platinum Kaizo: Spheal at Lake Verity in grass and on the water, each with its own level');
   eq(at('Sunyshore City') < at('Galactic Hq'), true, 'Platinum Kaizo: Volkner before Team Galactic (the hack moves it)');
   eq(pkPack.trainers.findIndex((t: any) => /^Leader Roark/i.test(t.name)) < pkPack.trainers.findIndex((t: any) => /^Leader Gardenia/i.test(t.name)), true, 'Platinum Kaizo: trainers in the sheet order');
+}
+{
+  const em = JSON.parse(readFileSync('src/nuzmethods/emerald.json', 'utf8'));
+  eq(em.route104.magikarp.map((w: any) => w[0]).sort().join(' '), 'good-rod old-rod super-rod', 'Emerald: Route 104 Magikarp on all three rods');
+  eq(em.route104.wingull.map((w: any) => w[0]).join(' '), 'surfing walking', 'Emerald: Route 104 Wingull surfing and in grass');
+  const hack = (f: string) => JSON.parse(readFileSync(`src/nuzmethods/${f}.json`, 'utf8'));
+  eq(hack('hack-renplat').lakeverity.surskit.map((w: any) => w[0]).join(' '), 'walking surfing', 'Renegade Platinum: Lake Verity Surskit in grass and surfing (Wild Pokemon doc)');
+  eq(hack('hack-sgss').route32.qwilfish.map((w: any) => w[0]).join(' '), 'old-rod good-rod super-rod', 'Sacred Gold / Storm Silver: Route 32 Qwilfish on all three rods');
+  eq(hack('hack-bb2redux').route19.surskit.map((w: any) => w[0]).join(' '), 'surfing super-rod', 'BB2 Redux: Route 19 Surskit surfing and fishing');
 }
 eq(pkPack.trainers.filter((x: any) => /^Barry 6/.test(x.name)).every((x: any) => x.mons.some((m: any) => m.s === 'Staraptor')), true, 'Platinum Kaizo final Barry has Staraptor');
 

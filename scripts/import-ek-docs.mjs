@@ -78,9 +78,10 @@ for (const A of D.areas) {
   const encRow = row.enc || row;
   for (const e of A.enc) {
     const sp = species(e.s).toLowerCase().replace(/[’'.]/g, '').replace(/\s+/g, '-');
-    const have = encRow.m.find(x => x[0] === sp);
-    if (have) { if (!have[3].split(', ').includes(e.how)) have[3] += ', ' + e.how; have[2] = Math.max(have[2], e.pct); if (e.how === 'walking') have[1] = have[1] ? Math.min(have[1], e.lo) : e.lo; }
-    else encRow.m.push([sp, e.how === 'walking' ? e.lo : 0, e.pct, e.how]);
+    // One entry per species and way of finding it (the page groups them by species).
+    const have = encRow.m.find(x => x[0] === sp && x[3] === e.how);
+    if (have) { have[2] = Math.max(have[2], e.pct); have[1] = Math.min(have[1], e.lo); }
+    else encRow.m.push([sp, e.lo, e.pct, e.how]);
   }
   const ar = row.id || row.a;
   for (const T of A.trainers) {

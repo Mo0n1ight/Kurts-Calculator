@@ -39,6 +39,26 @@ const runKey = (game: string) => `kurt-nuz-${game}`;
 interface SrcInfo { title: string; from: string; areas: number; bosses: number }
 const SRC_INDEX = SRC_JSON as Record<string, SrcInfo>;
 const srcLoaders = import.meta.glob(['./nuzroutes/*.json', '!./nuzroutes/index.json']);
+const methodLoaders = import.meta.glob('./nuzmethods/*.json');
+type Methods = Record<string, Record<string, [string, number, number, number][]>>;
+// Nuzlocke Redux's lists of the official games -> the PokeAPI version group whose encounter methods they follow.
+const METHOD_VG: Record<string, string> = {'nr-red': 'red-blue', 'nr-blue': 'red-blue', 'nr-rb': 'red-blue', 'nr-yel': 'yellow', 'nr-gold': 'gold-silver', 'nr-silv': 'gold-silver',
+  'nr-gsc': 'crystal', 'nr-crys': 'crystal', 'nr-ruby': 'ruby-sapphire', 'nr-saph': 'ruby-sapphire', 'nr-em': 'emerald', 'nr-fr': 'firered-leafgreen', 'nr-lg': 'firered-leafgreen',
+  'nr-frlg': 'firered-leafgreen', 'nr-d': 'diamond-pearl', 'nr-p': 'diamond-pearl', 'nr-dp': 'diamond-pearl', 'nr-pt': 'platinum', 'nr-plat': 'platinum',
+  'nr-hg': 'heartgold-soulsilver', 'nr-ss': 'heartgold-soulsilver', 'nr-bl': 'black-white', 'nr-wh': 'black-white', 'nr-bl2n': 'black-2-white-2', 'nr-bl2c': 'black-2-white-2',
+  'nr-wh2n': 'black-2-white-2', 'nr-wh2c': 'black-2-white-2', 'nr-x': 'x-y', 'nr-y': 'x-y', 'nr-xy': 'x-y', 'nr-or': 'omega-ruby-alpha-sapphire', 'nr-as': 'omega-ruby-alpha-sapphire',
+  'nr-sun': 'sun-moon', 'nr-moon': 'sun-moon', 'nr-usun': 'ultra-sun-ultra-moon', 'nr-umoon': 'ultra-sun-ultra-moon', 'nr-sw': 'sword-shield', 'nr-sh': 'sword-shield',
+  // Drayano's hacks, from their own documentation (scripts/import-hack-methods.mjs).
+  'nr-renplat': 'hack-renplat', 'nr-stormsilv': 'hack-sgss', 'nr-sacredgold': 'hack-sgss', 'nr-blazevolt2_n': 'hack-bb2redux', 'nr-blazevolt2_c': 'hack-bb2redux',
+  'nr-blaze': 'hack-bbvw', 'nr-volt': 'hack-bbvw'};
+// The list's area name as PokeAPI's location ("The Old Chateau" is "Old Chateau", "Fuschia" is "Fuchsia").
+const LOC_FIX: Record<string, string> = {vermillioncity: 'vermilioncity', fuschiacity: 'fuchsiacity', theoldchateau: 'oldchateau', thelosttower: 'losttower', routes219: 'route219', fiveisalnd: 'fiveisland', sixisalnd: 'sixisland', giantschasm: 'giantchasm', driftveildrawbidge: 'driftveildrawbridge'};
+function methodsFor(M: Methods, area: string, species: string): Way[] | null {
+  let id = tid(area.split('~')[0].replace(/\([^)]*\)/g, '').normalize('NFD')); id = LOC_FIX[id] || id;
+  const locs = M[id] ? [id] : Object.keys(M).filter(x => x.startsWith(id) || (id.startsWith(x) && !/\d/.test(id.charAt(x.length))));
+  const ways = locs.flatMap(L => M[L][species] || []);
+  return ways.length ? ways.map(([how, lo, , pct]) => ({how, lv: lo || undefined, pct: pct || undefined})) : null;
+}
 type SrcRow = {a: string; m: [string, number?, number?, string?][]; v?: string; id?: string} | {b: string; g: string; at: string};
 const defaultSrc = () => (PACK ? PACK_SRC[PACK.id] : '') || VG_SRC[defaultVg()] || (defaultVg() ? `pa:${defaultVg()}` : '');
 const srcOf = (run: Run) => run.src ?? defaultSrc();
@@ -106,8 +126,24 @@ function BossTeam({t}: {t: Trainer}) {
 }
 
 // ---------- Picking an area's encounter ----------
-interface Mon { s: string; lv?: number; pct?: number; how?: string }
-function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; dupe: (s: string) => boolean; onPick: (s: string) => void}) {
+interface Way { how: string; lv?: number; pct?: number }
+interface Mon { s: string; lv?: number; pct?: number; how?: string; ways?: Way[] }
+// How a Pokémon is found, as a small icon on its card: grass (or a cave's floor), water, rods, gifts...
+const CAVE = /cave|tunnel|cavern|\bmt\.?\s|mount|tower|ruins|chamber|grotto|hideout|victory road|\bmine\b|falls|pillar|path\b|\bden\b|underground|chateau|catacomb|seafloor|abyssal|dungeon/i;
+const WAY_ICON: Record<string, [string, string]> = {
+  walking: ['🌿', 'Grass'], cave: ['🦇', 'Cave / walking'], surfing: ['🌊', 'Surfing'], 'old-rod': ['🎣', 'Old Rod'], 'good-rod': ['🎣', 'Good Rod'], 'super-rod': ['🎣', 'Super Rod'],
+  fishing: ['🎣', 'Fishing'], rock: ['🪨', 'Rock Smash'], headbutt: ['🌳', 'Headbutt'], honey: ['🍯', 'Honey tree'], 'local-honey-tree': ['🍯', 'Honey tree'], 'global-honey-tree': ['🍯', 'Honey tree'],
+  gift: ['🎁', 'Gift'], egg: ['🥚', 'Egg'], static: ['⭐', 'Static encounter'], trade: ['🔄', 'Trade'], underwater: ['🤿', 'Diving'], roaming: ['💨', 'Roaming'],
+  swarm: ['🐝', 'Swarm'], radar: ['📡', 'Poké Radar'], horde: ['👥', 'Horde'], grotto: ['🕳️', 'Hidden Grotto'],
+};
+const ROD_MARK: Record<string, string> = {'old-rod': 'O', 'good-rod': 'G', 'super-rod': 'S'};
+const wayKey = (how: string, area: string) => (how === 'walking' && CAVE.test(area) ? 'cave' : how);
+function WayIcon({how, area}: {how: string; area: string}) {
+  const k = wayKey(how, area), [icon, label] = WAY_ICON[k] || ['❔', how.replace(/-/g, ' ')];
+  return <span className="away" title={label}>{icon}{ROD_MARK[k] && <b>{ROD_MARK[k]}</b>}</span>;
+}
+const wayText = (w: {lv?: number; pct?: number}) => `${w.lv ? `Lv ${w.lv}` : ''}${w.lv && w.pct ? ' · ' : ''}${w.pct ? `${w.pct}%` : ''}`;
+function AreaPicker({value, mons, dupe, onPick, area = ''}: {value: string; mons: Mon[]; dupe: (s: string) => boolean; onPick: (s: string) => void; area?: string}) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const btn = useRef<HTMLButtonElement>(null);
@@ -133,8 +169,12 @@ function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; du
     {open && <div className="apop-bg" onClick={() => setOpen(false)}>
       <div className="apop" style={{left: pos.left, top: Math.max(0, pos.top)}} onClick={e => e.stopPropagation()}>
         {mons.length > 0 && <div className="agrid">{mons.map(m => <button key={m.s} className={'atile' + (dupe(m.s) ? ' dupe' : '') + (m.s === value ? ' on' : '')} onClick={() => pick(m.s)}
-          title={m.how ? `${m.s}: ${m.how}` : m.s}>
-          <BoxSprite species={m.s} /><span>{m.s}</span>{(m.lv || m.pct) ? <span className="ainfo">{m.lv ? `Lv ${m.lv}` : ''}{m.lv && m.pct ? ' · ' : ''}{m.pct ? `${m.pct}%` : ''}</span> : null}
+          title={m.ways?.length ? `${m.s}: ${m.ways.map(w => `${(WAY_ICON[wayKey(w.how, area)] || [, w.how])[1]}${wayText(w) ? ` (${wayText(w)})` : ''}`).join(', ')}` : m.s}>
+          {m.ways?.length ? <span className="aways">{[...new Set(m.ways.map(w => wayKey(w.how, area)))].map(k => <WayIcon key={k} how={k} area={area} />)}</span> : null}
+          <BoxSprite species={m.s} /><span>{m.s}</span>
+          {m.ways && m.ways.length > 1 && new Set(m.ways.map(wayText)).size > 1
+            ? m.ways.filter(w => wayText(w)).map((w, j) => <span key={j} className="ainfo"><WayIcon how={w.how} area={area} /> {wayText(w)}</span>)
+            : wayText(m.ways?.[0] || m) ? <span className="ainfo">{wayText(m.ways?.[0] || m)}</span> : null}
           {dupe(m.s) && <i>dupe</i>}</button>)}</div>}
         <div className="aother">
           <input autoFocus list="dl-species" value={text} placeholder={mons.length ? 'Something else (gift, trade, hack change)…' : 'Search any Pokémon…'}
@@ -250,6 +290,14 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     return () => { live = false; };
   }, [src]);
   const byLevel = src.startsWith('pa:') || !SRC_INDEX[src]?.bosses;
+  // How each Pokémon is found in the official game behind the list (PokeAPI, scripts/import-encounter-methods.mjs).
+  const [methods, setMethods] = useState<Methods | null>(null);
+  useEffect(() => {
+    let live = true; setMethods(null);
+    const vg = src.startsWith('pa:') ? src.slice(3) : METHOD_VG[src];
+    if (vg && methodLoaders[`./nuzmethods/${vg}.json`]) methodLoaders[`./nuzmethods/${vg}.json`]().then((m: any) => live && setMethods(m.default || m));
+    return () => { live = false; };
+  }, [src]);
   type AreaT = {key: string; name: string; lv: number; mons: Mon[]; visit?: string; id?: string};
   type SrcBoss = {label: string; group: string; at: string};
   const {areas, srcBosses} = useMemo(() => {
@@ -261,12 +309,22 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       if (r.v) { const key = areaKey(r.id || `${r.a} · ${r.v}`); if (!seen.has(key)) { seen.add(key); out.push({key, name: r.a, lv: 0, mons: [], visit: r.v, id: r.id}); } continue; }
       let key = areaKey(r.a); for (let n = 2; seen.has(key); n++) key = areaKey(`${r.a} ${n}`);
       seen.add(key);
-      const mons = r.m.map(([x, lv, pct, how]) => ({s: calcName(x), lv: src.startsWith('pa:') ? undefined : lv || undefined, pct, how}));
+      // One card per species, with every way of finding it (a list can name a species once per way).
+      const bySp = new Map<string, Mon>();
+      for (const [x, lv, pct, how] of r.m) {
+        const sp = calcName(x), l = src.startsWith('pa:') ? undefined : lv || undefined;
+        const m = bySp.get(sp) || bySp.set(sp, {s: sp, ways: []}).get(sp)!;
+        m.lv = m.lv && l ? Math.min(m.lv, l) : m.lv || l; m.pct = Math.max(m.pct || 0, pct || 0) || undefined;
+        for (const h of (how || '').split(', ').filter(Boolean)) m.ways!.push({how: h, lv: l, pct});
+        // Lists without ways of their own (Nuzlocke Redux's) get the official game's, from PokeAPI.
+        if (!how && methods) { const w = methodsFor(methods, r.a, x); if (w) m.ways!.push(...w); }
+      }
+      const mons = [...bySp.values()].map(m => (m.ways!.length ? {...m, how: m.ways!.map(w => w.how).join(', ')} : {...m, ways: undefined}));
       out.push({key, name: r.a, lv: src.startsWith('pa:') ? r.m[0]?.[1] || 0 : Math.min(...r.m.map(x => x[1] || 999)) % 999, mons});
     }
     for (const x of run.extra) if (!seen.has(x.key)) out.push({...x, lv: 0, mons: []});
     return {areas: out.filter((x): x is AreaT => 'key' in x), srcBosses: out};
-  }, [srcRows, run.extra, src]);
+  }, [srcRows, run.extra, src, methods]);
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
   const [openAreas, setOpenAreas] = useState<string[]>([]);
@@ -547,7 +605,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           const left = ts.filter(b => !run.beaten.includes(b.key));
           return <React.Fragment key={a.key}><div className={'erow st-' + (e.status || 'none')}>
             <span className="ename" title={a.lv ? `Wild Pokémon from about Lv ${a.lv}` : ''}>{a.name}{a.key.startsWith('x:') && <button className="ex" onClick={() => setRun(r => ({...r, extra: r.extra.filter(x => x.key !== a.key)}))}>✕</button>}</span>
-            <span><AreaPicker value={e.species} mons={a.key === STARTER_KEY && !a.mons.length && plan ? plan.trio.map(sp => ({s: sp})) : a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
+            <span><AreaPicker area={a.name} value={e.species} mons={a.key === STARTER_KEY && !a.mons.length && plan ? plan.trio.map(sp => ({s: sp})) : a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
               onPick={sp => setEnc(a.key, sp ? {species: sp, status: e.status || 'caught'} : {species: '', status: ''})} />
               {dupe && <span className="edupe" title="Same evolution line as an earlier catch">dupe</span>}</span>
             <span><input value={e.nick} placeholder="" onChange={ev => setEnc(a.key, {nick: ev.target.value})} /></span>
