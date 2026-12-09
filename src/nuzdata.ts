@@ -196,7 +196,13 @@ const CHECKED: Record<string, string> = {
   fr: "622 of 643 teams match FireRed's party data (pret/pokefirered); the rest are leftover trainers the game never uses, left off this page.",
   sgss: "617 of 627 regular teams match Drayano's Sacred Gold trainer document.",
   rp: "768 of 778 regular teams match Drayano's Renegade Platinum trainer document.",
+  pk: "Checked against the Platinum Kaizo Docs: 439 of 482 battles matched Emi's data; 38 changed teams were updated to the docs and 5 missing battles added.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
+};
+// The hack's own documentation, where it's known.
+const HACK_DOCS: Record<string, SourceLink[]> = {
+  pk: [{what: 'Documentation', label: 'Platinum Kaizo Docs (official Google Sheet)', url: 'https://docs.google.com/spreadsheets/d/1y95UYKY9HNgZjUlbeZbQ3BWf5IqcFqAkmstC-OSa6vc/edit'},
+    {what: 'Documentation', label: 'Platinum Kaizo trainer sheet, battle by battle (Owakeningowl)', url: 'https://github.com/Owakeningowl/platinum-kaizo-trainer-sheet'}],
 };
 const AREA_SITE: Record<string, SourceLink> = {
   'Nuzlocke Redux': {what: 'Areas and encounters', label: 'Nuzlocke Redux', url: 'https://nuzlocke-redux.vercel.app/'},
@@ -214,7 +220,8 @@ export function sourcesFor(pack: {id: string; title: string; source: string} | n
   }
   if (areaFrom === 'PokeAPI') out.push({what: 'Areas and encounters', label: 'PokeAPI', url: 'https://pokeapi.co/'});
   else if (areaFrom && AREA_SITE[areaFrom]) out.push(AREA_SITE[areaFrom]);
-  if (title) out.push({what: 'Documentation', label: `Search for the ${title} documentation`, url: `https://www.google.com/search?q=${encodeURIComponent(`"${title}" documentation trainers`)}`});
+  if (pack && HACK_DOCS[pack.id]) out.push(...HACK_DOCS[pack.id]);
+  else if (title) out.push({what: 'Documentation', label: `Search for the ${title} documentation`, url: `https://www.google.com/search?q=${encodeURIComponent(`"${title}" documentation trainers`)}`});
   out.push({what: 'Found a mistake?', label: 'Report it on GitHub', url: `https://github.com/Mo0n1ight/Kurts-Calculator/issues/new?title=${encodeURIComponent(`Nuzlocke data: ${title}`)}`});
   return out.filter(s => s.url);
 }

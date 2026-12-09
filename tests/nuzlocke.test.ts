@@ -84,6 +84,11 @@ const pkAreas = JSON.parse(readFileSync('src/nuzroutes/emi-pk.json', 'utf8')).ma
 eq(pkAreas.indexOf('Oreburgh City') < pkAreas.indexOf('Eterna City') && pkAreas.indexOf('Eterna City') < pkAreas.indexOf('Hearthome City') && pkAreas.indexOf('Snowpoint City') < pkAreas.indexOf('Sunyshore City'), true, 'Platinum Kaizo areas in play order');
 eq(findArea(new Map([['oreburghgate', 'g'], ['oreburghcity', 'c']]), 'Oreburgh Gym'), 'c', 'a gym is in its city');
 
+// Platinum Kaizo follows its documentation where Emi's older data differs.
+const pkPack = JSON.parse(readFileSync('src/packs/pk.json', 'utf8'));
+eq(pkPack.trainers.find((x: any) => /^Cyrus · Celestic/.test(x.name))?.mons.map((m: any) => m.s + ' ' + m.l).join(', '), 'Deoxys-Speed 56, Metagross 55, Rotom-Frost 56, Suicune 54, Salamence 54, Weavile 57', 'Platinum Kaizo Celestic Cyrus from the docs');
+eq(pkPack.trainers.filter((x: any) => /^Barry 6/.test(x.name)).every((x: any) => x.mons.some((m: any) => m.s === 'Staraptor')), true, 'Platinum Kaizo final Barry has Staraptor');
+
 // Real saves, when present (tests/saves is not committed).
 const real = (f: string) => { const p = `tests/saves/${f}`; if (!existsSync(p)) return null; const b = readFileSync(p); return parseSave(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const ss = real('Pokemon Storm Silver 1.1.sav');

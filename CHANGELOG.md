@@ -2,7 +2,16 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.12 (alpha, in testing)
+## 0.13 (alpha, in testing)
+
+### Platinum Kaizo checked against its documentation
+- Every one of the 482 battles in the Platinum Kaizo Docs (the official sheet, read through Owakeningowl's battle-by-battle copy) was compared with the calc's data, which came from Emi's Calc and turned out to be an older version of the hack.
+- 439 battles matched. 38 teams had changed and now follow the docs: Celestic Town Cyrus (Lv 56-57, Rotom-Frost), the Galactic HQ fights, Mars and Jupiter at Spear Pillar, the final Cyrus (all Lv 100), the final Barry (Staraptor instead of Swellow), the Iron Island tag battles and more.
+- 5 battles the old data didn't have were added: Maid Yoki, Veteran Grant, and the Lv 100 Route 212 Rangers.
+- Items, abilities, natures and moves follow the docs on 100 more Pokémon.
+- Sources now links the official Platinum Kaizo Docs and the battle-by-battle sheet.
+
+## 0.12
 
 ### Trainer data checked against the games
 - **Teams are whole again.** Several games' data (Emerald, FireRed and most hacks without trainer ids) split a team whose Pokémon differ in level into separate trainers: Emerald's Victory Road Wally came out as four. They're regrouped by party slot.
