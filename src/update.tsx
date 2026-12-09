@@ -9,6 +9,8 @@ export function UpdateButton() {
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [state, setState] = useState<'idle' | 'confirm' | 'working' | 'error'>('idle');
   const [err, setErr] = useState('');
+  const [step, setStep] = useState('');
+  useEffect(() => { window.kurtUpdate?.onProgress?.(setStep); }, []);
   useEffect(() => {
     if (!window.kurtUpdate) return;
     let live = true;
@@ -29,10 +31,11 @@ export function UpdateButton() {
         <button className="primary" disabled={state === 'working' || !info.packaged} onClick={async () => {
           setState('working');
           try { await window.kurtUpdate!.install(info.url!); } catch (e: any) { setErr(String(e?.message || e)); setState('error'); }
-        }}>{state === 'working' ? 'Downloading… the app restarts when done' : 'Update and restart'}</button>
+        }}>{state === 'working' ? step || 'Downloading…' : 'Update and restart'}</button>
         <button onClick={() => setState('idle')}>Later</button>
       </div>
       {!info.packaged && <div className="muted small">Updates install only in the packaged app.</div>}
+      {info.page && <div className="muted small">If the app doesn't reopen within a minute, start it again, or download v{latest} from <a href={info.page} target="_blank" rel="noreferrer">its GitHub release</a>.</div>}
     </div>}
   </div>;
 }

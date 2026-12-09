@@ -2,7 +2,15 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.07 (alpha, in testing)
+## 0.08 (alpha, in testing)
+
+### Updates
+- **Fixed: Update and restart could close the app without updating it.** The update is now downloaded and unpacked while the app is still open (with Windows' own tar), so a problem shows as a message instead of a closed app. The button shows each step (Downloading…, Unpacking…, Restarting…).
+- After the app closes, a plain batch script waits for it to exit, copies the new version in (retrying while Windows still holds files) and reopens it. It replaces the hidden PowerShell script, which antivirus software can block.
+- Each update writes `update-log.txt` next to `KurtsCalculator.exe`, so a failed update can be diagnosed.
+- The update popup links to the GitHub release in case the app doesn't reopen.
+
+## 0.07
 
 ### Nuzlocke page
 - **Trainers by area for Gen 3 games**, read from the pret decompilations' map scripts (pokeemerald, pokefirered): Emerald, FireRed and the hacks built on them (Emerald Kaizo, Inclement Emerald, FireRed Omega and others). Inclement Emerald's trainers are matched by the game's own trainer names.
