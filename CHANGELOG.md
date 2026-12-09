@@ -2,7 +2,12 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.15 (alpha, in testing)
+## 0.16 (alpha, in testing)
+
+### More room for encounters when the boss order is folded
+- Folding the boss order now widens the Pokémon column instead of Status, and each area shows as many of its wild Pokémon as fit before the "+N".
+
+## 0.15
 
 ### Boss order can be folded away
 - The ◂ button on the Boss order panel folds it into a thin strip, so the encounter list and the next battle get more room. ▸ brings it back, and the app remembers your choice.

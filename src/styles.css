@@ -286,7 +286,7 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nunhide { margin-top: 4px; align-self: flex-start; }
 .nenc { grid-area: enc; display: flex; flex-direction: column; }
 .elist { flex: 1; overflow-y: auto; }
-.erow { display: grid; grid-template-columns: 170px 230px 130px 44px 64px minmax(0, 1fr); gap: 6px; align-items: center; padding: 1px 4px; border-bottom: 1px solid var(--soft); min-height: 30px; }
+.erow { display: grid; grid-template-columns: 170px minmax(230px, 1fr) 130px 44px 64px 150px; gap: 6px; align-items: center; padding: 1px 4px; border-bottom: 1px solid var(--soft); min-height: 30px; }
 .erow input, .erow select { width: 100%; }
 .erow > span:nth-child(2) { position: relative; }
 .ehead { position: sticky; top: 0; background: var(--panel); font-weight: 700; color: var(--mut); min-height: 20px; z-index: 1; }

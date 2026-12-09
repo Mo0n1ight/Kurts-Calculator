@@ -1,7 +1,7 @@
 // Nuzlocke run tracker: boss order with level caps, an encounter log by area, and a graveyard.
 // One run per calc game, kept in localStorage. Marks follow each Pokémon by its personality value (DVs before Gen 3),
 // so loading a newer save keeps them.
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {MonSet, SPECIES_NAMES, MOVE_NAMES, PACK, MODE, gen, emptySet, getSpecies, getMove, monStat, STATS, STAT_LABEL} from './engine';
 import {TypeChip} from './components';
 import {defaultMoves} from './pokeapi';
@@ -112,6 +112,13 @@ function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; du
   const [text, setText] = useState('');
   const btn = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState({left: 0, top: 0});
+  // As many sprites as the column has room for (it widens when the boss order is folded away), then "+N".
+  const [fit, setFit] = useState(8);
+  useLayoutEffect(() => {
+    const b = btn.current; if (!b || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setFit(Math.max(3, Math.floor((b.clientWidth - 40) / 24))));
+    ro.observe(b); return () => ro.disconnect();
+  }, []);
   // The page is zoomed to fit the window: the button's screen position is divided by that zoom to place the popup.
   const show = () => { const b = btn.current!, r = b.getBoundingClientRect(), z = r.width / (b.offsetWidth || r.width) || 1;
     const below = r.bottom / z + 330 <= window.innerHeight / z;
@@ -120,7 +127,7 @@ function AreaPicker({value, mons, dupe, onPick}: {value: string; mons: Mon[]; du
   return <>
     <button ref={btn} className={'apick' + (value ? ' has' : '')} onClick={show} title={mons.length ? `${mons.length} Pokémon in this area` : 'Pick a Pokémon'}>
       {value ? <><BoxSprite species={value} /><span>{value}</span></>
-        : mons.length ? <span className="astrip">{mons.slice(0, 8).map(m => <BoxSprite key={m.s} species={m.s} />)}{mons.length > 8 && <span className="muted">+{mons.length - 8}</span>}</span>
+        : mons.length ? <span className="astrip">{(mons.length > fit ? mons.slice(0, fit - 1) : mons).map(m => <BoxSprite key={m.s} species={m.s} />)}{mons.length > fit && <span className="muted">+{mons.length - fit + 1}</span>}</span>
         : <span className="muted">Pick a Pokémon</span>}
     </button>
     {open && <div className="apop-bg" onClick={() => setOpen(false)}>
