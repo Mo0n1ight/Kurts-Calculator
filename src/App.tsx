@@ -3,7 +3,7 @@ import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK
 import {MAINLINE} from './nuzdata';
 import {PACKS, loadPack} from './packload';
 import {VERSION_GROUP, PackMon} from './packgen';
-import {defaultMoves} from './pokeapi';
+import {defaultMoves, useSprite} from './pokeapi';
 import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
@@ -12,12 +12,26 @@ import {BoxPage} from './boxpage';
 import {NuzlockePage, deadPids} from './nuzlocke';
 import {UpdateButton, VERSION} from './update';
 
+// Light (Espeon) or dark (Umbreon) look, kept between launches.
+const THEME_KEY = 'kurt-theme';
+const applyTheme = (dark: boolean) => document.documentElement.classList.toggle('dark', dark);
+applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => localStorage.getItem(THEME_KEY) === 'dark');
+  const espeon = useSprite('Espeon'), umbreon = useSprite('Umbreon');
+  const set = (d: boolean) => { setDark(d); applyTheme(d); try { localStorage.setItem(THEME_KEY, d ? 'dark' : 'light'); } catch { /* ignore */ } };
+  return <span className="theme" role="group" aria-label="Light or dark mode">
+    <button className={dark ? '' : 'on'} title="Light mode (Espeon)" aria-pressed={!dark} onClick={() => set(false)}>{espeon ? <img src={espeon} alt="Espeon" /> : '☀'}</button>
+    <button className={dark ? 'on' : ''} title="Dark mode (Umbreon)" aria-pressed={dark} onClick={() => set(true)}>{umbreon ? <img src={umbreon} alt="Umbreon" /> : '☾'}</button>
+  </span>;
+}
+
 const APRICORNS = ['#c8402e', '#e2a21b', '#3f7bc4', '#4e9a46', '#e07aa0', '#2b2b2b', '#f2efe6'];
 function Brand() {
   return <div className="brand">
     <span className="kurt"><img src="./kurt.png" alt="Kurt" /></span>
     <div><div className="bname">Kurt's Calculator <span className="ver">v{VERSION}</span></div>
-      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : '10v10 Champions'}</span></div></div>
+      <div className="apri">{APRICORNS.map(c => <i key={c} style={{background: c}} />)}<span>Azalea Town workshop · {PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : '10v10 Champions'}</span><ThemeToggle /></div></div>
   </div>;
 }
 

@@ -4,6 +4,9 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.19 (alpha, in testing)
 
+### Dark mode
+- An Espeon and Umbreon switch sits beside "Azalea Town workshop" at the top: Espeon for the usual light look, Umbreon for dark mode (night-blue panels with gold highlights). Every page follows it, and your choice is kept the next time you open the app.
+
 ### Later-visit trainers on the Nuzlocke page
 - Trainers in an early place who are only fought on a return trip (Black's Route 1 Rangers, the Dreamyard's scientists, Goldenrod's Radio Tower grunts and the Kimono Girls in Storm Silver / Sacred Gold) no longer sit with that place's first visit. They get a "later visit" row of their own, placed where the game's trainers reach their level. It has a trainer button only: your encounter stays with the first visit.
 - A trainer counts as a later visit when their ace is well above the game's progress at that point (more than 10 levels, or 35%, above the trainers before it). Bosses keep their own cards in the boss order, as before. Post-game routes listed after the league stay where they are.

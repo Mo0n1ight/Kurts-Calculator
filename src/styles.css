@@ -406,3 +406,67 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nsrc1 .muted { grid-column: 2; }
 .nswitch { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff6dc; border: 1px solid #e7c873; }
 .nswitch span { flex: 1; }
+
+/* Light / dark switch: Espeon and Umbreon beside the workshop name. */
+.theme { display: inline-flex; margin-left: 8px; border-radius: 10px; background: rgba(0,0,0,.25); padding: 1px; gap: 1px; }
+.top .theme button { height: 22px; width: 30px; padding: 0; border: 0; border-radius: 11px; background: transparent; opacity: .45; filter: grayscale(.7); display: grid; place-items: center; font-size: 11px; }
+.top .theme button.on { opacity: 1; filter: none; background: rgba(255,255,255,.18); }
+.top .theme button:hover { opacity: 1; }
+.theme img { height: 22px; width: 22px; object-fit: contain; }
+
+/* Dark mode (Umbreon): night-blue surfaces, gold rings for highlights. */
+html.dark {
+  --bg: #121318; --panel: #1b1d25; --ink: #e9e5dc; --mut: #9d97a8; --line: #343747; --soft: #252834; --accent: #e0563f;
+  --wood: #23202b; --wood2: #34303f; --pink: #e48db0; --field: #262a36; --card: #20232d; --gold: #e8b93a;
+  color-scheme: dark;
+}
+html.dark button:hover { border-color: #5b6075; }
+html.dark select, html.dark input, html.dark .trainer input { background: var(--field); border-color: var(--line); }
+html.dark .top { border-bottom-color: #0c0c10; }
+html.dark .top button, html.dark .top select { background: #2e2a38; border-color: #4a4458; }
+html.dark .card, html.dark .bslot, html.dark .bcell, html.dark .pitem, html.dark .brow, html.dark .tmon, html.dark .apick, html.dark .atile,
+html.dark .nstarter button, html.dark .nsources summary { background: var(--card); }
+html.dark .card, html.dark .tmon { border-color: var(--line); }
+html.dark .mpick { background: var(--panel); border-color: #4a4f63; }
+html.dark .mphead { background: #2b2f3c; color: var(--mut); }
+html.dark .mpopt.hi { background: #33384a; }
+html.dark .dstats tr.key td { background: #3a2633; }
+html.dark .dstats td { border-bottom-color: #2a2d39; }
+html.dark .cat.physical { background: #4a2a20; color: #f2a283; } html.dark .cat.special { background: #22314f; color: #9dbaf3; } html.dark .cat.status { background: #33343a; color: #b9b9b9; }
+html.dark .spe.fast { background: #1f3b22; color: #8fdc88; } html.dark .spe.slow { background: #4a2420; color: #f3a097; } html.dark .spe.tie { background: #4a3f12; color: #f2d870; }
+html.dark .tsum td.z { color: #5a5566; }
+html.dark .tsum .w1 { background: #4a2a26; } html.dark .tsum .w2 { background: #7a3428; } html.dark .tsum td.neg { background: #7a3428; }
+html.dark .tsum .r1 { background: #233a24; } html.dark .tsum .r2 { background: #2f5a2c; } html.dark .tsum td.pos { background: #2f5a2c; }
+html.dark .itemnote { background: #1d3a42; color: #8fd0de; }
+html.dark .bcell.on, html.dark .brow.shown { background: #3a2633; }
+html.dark .bwarn { background: #4a2420; color: #f3a097; }
+html.dark .nstats .alive { background: #1f3b22; color: #8fdc88; } html.dark .nstats .dead { background: #2c2a2e; color: #b5aeb8; }
+html.dark .nstats .cap, html.dark .bcap { background: #4a3a14; color: #f2d06a; }
+html.dark .brow.next { border-color: var(--gold); background: #2e2817; }
+html.dark .erow.st-caught { background: #1c2c1e; } html.dark .erow.st-dead { background: #29272c; }
+html.dark .ngrave { background: linear-gradient(180deg, #262236, var(--panel) 60%); }
+html.dark .bcell.rip { background: #29272c; }
+html.dark .eboss { background: #262318; border-color: #4f4422; }
+html.dark .eboss.next { border-color: var(--gold); }
+html.dark .eboss.beaten { background: #1e2027; border-color: var(--line); }
+html.dark .eboss.elabel { background: #22242c; }
+html.dark .tmon { border-color: #4f4422; }
+html.dark .apop, html.dark .nsrcpop { border-color: #4a4f63; box-shadow: 0 6px 20px rgba(0,0,0,.6); }
+html.dark .nnext { background: #262318; border-color: #4f4422; }
+html.dark .etbtn { background: #2e2817; border-color: #4f4422; color: #f2d06a; }
+html.dark .etbtn.on { background: var(--gold); border-color: var(--gold); color: #1b1d25; } html.dark .etbtn.on small { color: #1b1d25; }
+html.dark .etbtn.done { background: #1f3b22; border-color: #2f5a2c; color: #8fdc88; }
+html.dark .etrainers { border-left-color: #4f4422; }
+html.dark .etr { background: #22242c; border-color: #3a3a30; }
+html.dark .etrmon i { background: rgba(27,29,37,.85); }
+html.dark .nsources summary { border-color: #4a4f63; }
+html.dark .nsrc1 { border-top-color: #2e3140; }
+html.dark .nswitch { background: #2e2817; border-color: #6a5a24; }
+html.dark .astats th.left { color: #e8b04a; }
+html.dark .dtabs button.on { border-color: #c0607f; }
+html.dark ::-webkit-scrollbar { background: var(--bg); } html.dark ::-webkit-scrollbar-thumb { background: #3a3d4c; border-radius: 6px; }
+html.dark .stats .plus { color: #f0806f; } html.dark .stats .minus { color: #7fa8f0; }
+html.dark .moverow .pw.physical { color: #f2a283; } html.dark .moverow .pw.special { color: #9dbaf3; }
+html.dark .trainer input { color: var(--ink); }
+html.dark .nnote, html.dark .tmitem, html.dark .away b { color: #8fd0de; }
+html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { color: #f0806f; }
