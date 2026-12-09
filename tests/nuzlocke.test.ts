@@ -95,6 +95,8 @@ eq(pkPack.trainers.find((x: any) => /^Cyrus · Celestic/.test(x.name))?.mons.map
   eq(placed.every((t: any) => names.has(t.ar)), true, "Platinum Kaizo: every battle's place is a row of the area list");
   const at = (s: string) => rows.findIndex((r: any) => (r.id || r.a) === s);
   eq(at('Oreburgh Gym · Roark split') > at('Oreburgh Mine'), true, 'Platinum Kaizo: Roark after Oreburgh Mine');
+  const r215 = rows.find((r: any) => r.a === 'Route 215').m.map((m: any) => m[0]);
+  eq(r215.includes('staravia') && !r215.includes('pidgeot'), true, "Platinum Kaizo: Route 215's wild Pokémon from the sheet's Encounters tab");
   eq(at('Sunyshore City') < at('Galactic Hq'), true, 'Platinum Kaizo: Volkner before Team Galactic (the hack moves it)');
   eq(pkPack.trainers.findIndex((t: any) => /^Leader Roark/i.test(t.name)) < pkPack.trainers.findIndex((t: any) => /^Leader Gardenia/i.test(t.name)), true, 'Platinum Kaizo: trainers in the sheet order');
 }

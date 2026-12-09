@@ -1,6 +1,6 @@
 # Platinum Kaizo Docs (the official sheet, downloaded as .xlsx): every battle in its split tabs, in order, with its
 # place, and the Encounters tab's area order. Writes scripts/data/pk-sheet-splits.json for scripts/import-pk-doc.mjs
-# and scripts/pk-sheet-order.mjs.  Usage: python3 scripts/pk-sheet-splits.py "Platinum Kaizo Docs.xlsx" scripts/data/pk-sheet-splits.json
+# scripts/pk-sheet-order.mjs and scripts/pk-sheet-encounters.mjs.  Usage: python3 scripts/pk-sheet-splits.py "Platinum Kaizo Docs.xlsx" scripts/data/pk-sheet-splits.json
 import openpyxl,json,re,sys
 wb=openpyxl.load_workbook(sys.argv[1],read_only=True,data_only=True)
 splits=[w for w in wb.sheetnames if w.endswith('Split')]
@@ -46,6 +46,27 @@ for i,r in enumerate(enc[:-1]):
   if r[1] is not None and all((x is None or isinstance(x,(int,float))) for x in r) and sum(1 for x in r if x is not None)>2:
     for x in enc[i+1]:
       if isinstance(x,str) and x.strip() and x.strip() not in areas: areas.append(x.strip())
-json.dump({'battles':out,'encounterOrder':areas},open(sys.argv[2],'w'),ensure_ascii=False,indent=0)
+erows=enc
+encs=[]
+METH={'Grass':'walking','Day':'walking','Night':'walking','Surf':'surfing','Old Rod':'old-rod','Good Rod':'good-rod','Super Rod':'super-rod','Swarm':'swarm'}
+blocks=[]
+for i,r in enumerate(erows):
+  if r[1] is not None and all((x is None or isinstance(x,(int,float))) for x in r) and sum(1 for x in r if x is not None)>2: blocks.append(i)
+for bi,b in enumerate(blocks):
+  end=blocks[bi+1] if bi+1<len(blocks) else len(erows)
+  names=erows[b+1]
+  for c in range(1,len(names),2):
+    nm=names[c]
+    if not isinstance(nm,str) or not nm.strip(): continue
+    slots=[];meth=None;cond=''
+    for r in erows[b+2:end]:
+      if isinstance(r[0],str): cond=r[0].strip(); meth=METH.get(cond); continue
+      if meth is None: continue
+      sp=r[c] if c<len(r) else None; lv=r[c+1] if c+1<len(r) else None
+      if not isinstance(sp,str) or not sp.strip() or sp.startswith('#') or sp.strip() in('-','-----'): continue
+      m=re.findall(r'\d+',str(lv)); lo=int(m[0]) if m else 0; hi=int(m[-1]) if m else 0
+      slots.append([meth,r[0],sp.strip(),lo,hi,cond])
+    encs.append({'area':nm.strip(),'slots':slots})
+json.dump({'battles':out,'encounterOrder':areas,'encounters':encs},open(sys.argv[2],'w'),ensure_ascii=False,indent=0)
 print(len(out),'battles');
 for o in odd[:60]: print(o)

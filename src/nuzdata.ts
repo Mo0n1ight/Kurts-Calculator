@@ -200,7 +200,7 @@ const CHECKED: Record<string, string> = {
   fr: "622 of 643 teams match FireRed's party data (pret/pokefirered); the rest are leftover trainers the game never uses, left off this page.",
   sgss: "617 of 627 regular teams match Drayano's Sacred Gold trainer document.",
   rp: "768 of 778 regular teams match Drayano's Renegade Platinum trainer document.",
-  pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas follow the Encounters tab.",
+  pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
 };
 // The hack's own documentation, where it's known.

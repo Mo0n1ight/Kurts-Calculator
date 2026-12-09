@@ -2,7 +2,15 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.14 (alpha, in testing)
+## 0.15 (in progress, not released yet)
+
+### Platinum Kaizo wild Pokémon checked against the sheet
+- Every area's grass, surfing and fishing encounters were compared with the official sheet's Encounters tab: 70 of 79 areas matched, and the other 9 now follow the sheet.
+- Iron Island gains its outside area (Delibird, Sudowoodo, Gallade, Steelix, Scizor, Arcanine and more). Lake Verity adds its later Snorunt and Gyarados, and the Old Chateau adds Mismagius.
+- Route 215 has Staravia instead of Pidgeot and Lombre, and its Lickitung is Lv 42. Geodude (Ravaged Path), Tyrogue (Oreburgh Gate), Misdreavus (Amity Square), Shellos (Pastoria City) and Xatu (Route 212) were removed because the sheet doesn't list them there.
+- Encounter rates and the lowest grass levels follow the sheet too. Honey trees, Rock Smash, gifts and trades are unchanged, because that tab doesn't list them.
+
+## 0.14
 
 ### Platinum Kaizo checked against the full official sheet
 - All 482 battles were compared with the official Platinum Kaizo Docs sheet itself (its split tabs, Roark Split through Elite Four Split). Every team matches: Pokémon, levels, natures, abilities, items and moves.
