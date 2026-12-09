@@ -404,3 +404,5 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nsrcpop { position: fixed; right: 24px; top: 120px; z-index: 45; width: 440px; background: var(--panel); border: 1px solid #b59f86; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 8px 10px; }
 .nsrc1 { display: grid; grid-template-columns: 130px 1fr; gap: 2px 8px; padding: 4px 0; border-top: 1px solid #eee3d3; font-size: 12px; }
 .nsrc1 .muted { grid-column: 2; }
+.nswitch { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #fff6dc; border: 1px solid #e7c873; }
+.nswitch span { flex: 1; }

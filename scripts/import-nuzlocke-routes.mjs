@@ -28,7 +28,9 @@ const EXTRA_TITLES = {b2w2: 'Black 2 / White 2', bdsp: 'Brilliant Diamond / Shin
   rb: 'Red / Blue', rejuv: 'Rejuvenation', unbound_exp: 'Unbound (Expert)', wh2n: 'White 2', wh2c: 'White 2 (Challenge Mode)', xy: 'X / Y'};
 for (const [key, list] of Object.entries(routes)) {
   const title = games[key]?.title || EXTRA_TITLES[key] || key;
-  const rows = list.map(r => (r.type === 'gym' ? {b: r.boss || r.name, g: r.group || '', at: r.name}
+  // Upstream typo in every Unova list: the E Room is Marshal's, not a second Caitlin.
+  const boss = r => (r.boss === 'Caitlin' && r.name === 'Pokémon League E Room' ? 'Marshal' : r.boss || r.name);
+  const rows = list.map(r => (r.type === 'gym' ? {b: boss(r), g: r.group || '', at: r.name}
     : {a: r.name, m: (r.encounters || []).filter(x => typeof x === 'string').map(x => [x])}));
   save(`nr-${key}`, title, 'Nuzlocke Redux', rows);
 }

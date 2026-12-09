@@ -1,6 +1,6 @@
 // Nuzlocke helpers: evolution families, boss detection, area lists and save met locations.
 import {readFileSync, existsSync} from 'node:fs';
-import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea, starterPlan, fitsStarter, trainerLabel} from '../src/nuzdata';
+import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea, starterPlan, fitsStarter, trainerLabel, MAINLINE, gameForList} from '../src/nuzdata';
 import INDEX from '../src/nuzroutes/index.json';
 import PACKS from '../src/packs/index.json';
 import {VERSION_GROUP} from '../src/packgen';
@@ -24,7 +24,7 @@ eq(variantOf('Rival Silver4 - Starter 3'), 'Starter 3', 'starter number variant'
 eq(variantOf('MayRoute103Torchic'), 'Torchic', 'starter species variant');
 
 // Every game's area list is there, and every hack points at one.
-for (const [pack, vg] of Object.entries(VERSION_GROUP)) if (!vg.startsWith('brilliant')) eq(!!R.games[vg]?.length, true, `areas for ${pack} (${vg})`);
+for (const [pack, vg] of Object.entries(VERSION_GROUP)) if (!vg.startsWith('brilliant') && vg !== 'scarlet-violet') eq(!!R.games[vg]?.length, true, `areas for ${pack} (${vg})`);
 eq(R.games['platinum'][0][1], 'Route 201', 'Platinum starts at Route 201');
 eq(R.met['4']['178']?.[1], 'Route 30', 'HGSS met location 178');
 eq(R.met['3']['16']?.[1], 'Route 101', 'Gen 3 met location 16');
@@ -138,5 +138,22 @@ if (em) eq(R.met['3'][String(em.party[0].met)]?.[1], 'Route 104', 'Emerald lead 
   eq(tr('crys').filter((t: any) => /^Rival Silver/.test(t.name) && t.ar).length, 21, 'Crystal: seven rival fights, each in three starter versions, placed on their maps');
   eq(find('rs', /^Leader Roxanne/).mons.map((m: any) => m.n).join(' '), 'Docile Modest', "Ruby/Sapphire: Roxanne's natures from the game's personality values");
   eq(find('dp', /^Youngster Tristan/).mons[0].n, 'Careful', "Diamond/Pearl: Tristan's Starly nature from the game's personality value (matches Platinum's)");
+  eq(tr('gs').filter((t: any) => /^Rocket Executive/.test(t.name) && /Rocket Hideout$/.test(t.name)).length, 2, "Gold/Silver: the Mahogany executives are placed in the Rocket Hideout");
+  eq(find('rs', /^Magma Admin Tabitha 2/).name.endsWith('Mt. Chimney'), true, "Ruby: Tabitha placed on Mt. Chimney through the version-dependent script name");
+  // X/Y to Scarlet/Violet: Nuzlocke Redux's boss teams (scripts/import-nr-leagues.ts).
+  for (const [id, re] of [['xy', /^Leader Viola/], ['oras', /^Leader Roxanne/], ['sm', /Hala/], ['usum', /Hala/], ['swsh', /^Champion Leon/], ['bdsp', /^Leader Roark/], ['sv', /Geeta/]] as const)
+    eq(!!find(id, re)?.mons.length, true, `${id}: has ${re}`);
+}
+// Every main-series game has trainers, and every list of one points back to it.
+eq(MAINLINE.length, 19, 'nineteen main-series games');
+for (const id of MAINLINE) { eq(!!PACK_SRC[id], true, `${id} has a Nuzlocke list`); eq(PACKS.some((p: any) => p.id === id), true, `${id} has a trainer pack`); }
+for (const [list, game] of [['nr-x', 'xy'], ['nr-sw', 'swsh'], ['nr-red', 'rb'], ['nr-crys', 'crys'], ['nr-sc', 'sv']]) eq(gameForList(list), game, `list ${list} is ${game}`);
+{
+  // A trainer document's second part of a place is that place; the Unova lists' E Room is Marshal's.
+  const byId = new Map([['route16', 'a:route16'], ['nimbasacity', 'a:nimbasacity']]);
+  eq(findArea(byId, 'Route 16 1'), 'a:route16', 'Route 16 1 is Route 16');
+  eq(findArea(byId, 'Nimbasa City 1'), 'a:nimbasacity', 'Nimbasa City 1 is Nimbasa City');
+  const labs: string[] = []; (function w(x: any) { if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === 'object') { if (x.b && x.at === 'Pokémon League E Room') labs.push(x.b); Object.values(x).forEach(w); } })(JSON.parse(readFileSync('src/nuzroutes/nr-bl.json', 'utf8')));
+  eq([...new Set(labs)].join(), 'Marshal', "Black: the E Room is Marshal's");
 }
 console.log(`nuzlocke: ${n} checks passed`);

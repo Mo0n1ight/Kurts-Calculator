@@ -208,7 +208,7 @@ function gen2(repo: string) {
     if (!f.endsWith('.asm')) continue;
     const map = f.replace(/\.asm$/, ''), lm = landmark.get(map); if (!lm) continue;
     for (const m of read(`${repo}/maps/${f}`).matchAll(/(?:trainer|loadtrainer)\s+(\w+),\s*(\w+)/g)) {
-      const k = `${m[1]}|${m[2]}`; if (!where.has(k)) where.set(k, LM[lm] || title(lm));
+      const k = `${m[1]}|${m[2]}`; if (!where.has(k)) where.set(k, /^TeamRocketBase/.test(map) ? 'Rocket Hideout' : LM[lm] || title(lm));
     }
   }
   const trainers: T[] = [];
@@ -256,11 +256,20 @@ function gen3(repo: string) {
   }
   const walk = (d: string) => { for (const f of fs.readdirSync(d, {withFileTypes: true})) { const p = `${d}/${f.name}`; if (f.isDirectory()) walk(p); else if (f.name.endsWith('.inc')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/TRAINER_[A-Z0-9_]+/g)) used.add(m[0]); } };
   for (const d of ['data/maps', 'data/scripts']) if (has(`${repo}/${d}`)) walk(path.join(root, repo, d));
+  // Ruby/Sapphire scripts battle version-dependent names (TRAINER_MT_CHIMNEY_GRUNT_1 is Matt in Sapphire, Tabitha in Ruby): Ruby's.
+  const alias = new Map<string, string>();
+  if (has(`${repo}/constants/version.inc`)) {
+    let sapph = false;
+    for (const line of read(`${repo}/constants/version.inc`).split('\n')) {
+      if (/\.ifdef SAPPHIRE/.test(line)) sapph = true; else if (/\.else|\.endif/.test(line)) sapph = false;
+      const m = line.match(/\.set (TRAINER_\w+),\s*(TRAINER_\w+)/); if (m && !sapph) alias.set(m[1], m[2]);
+    }
+  }
   for (const map of fs.readdirSync(path.join(root, repo, 'data/maps'))) {
     const f = `${repo}/data/maps/${map}/map.json`; if (!has(f)) continue;
     const sec = JSON.parse(read(f)).region_map_section?.replace(/^MAPSEC_/, ''); if (!sec || /^(NONE|DYNAMIC)$/.test(sec)) continue;
     const text = (has(`${repo}/data/maps/${map}/scripts.inc`) ? read(`${repo}/data/maps/${map}/scripts.inc`) : '') + (shared.get(map) || '');
-    for (const m of text.matchAll(/trainerbattle\w*\s+(TRAINER_[A-Z0-9_]+)/g)) if (!areaOf.has(m[1])) areaOf.set(m[1], title(sec).replace(/^Mt /, 'Mt. ').replace(/Pokemon/, 'Pokémon'));
+    for (const m of text.matchAll(/trainerbattle\w*\s+(TRAINER_[A-Z0-9_]+)/g)) { const k = alias.get(m[1]) || m[1]; if (!areaOf.has(k)) areaOf.set(k, title(sec).replace(/^Mt /, 'Mt. ').replace(/Pokemon/, 'Pokémon')); }
   }
   const counts = new Map<string, number>();
   const trainers: T[] = rs.map((t: any, i: number) => {

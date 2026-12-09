@@ -1,4 +1,5 @@
 // Nuzlocke data helpers (no React): area lists, met locations, evolution families and boss detection.
+import {VERSION_GROUP} from './packgen';
 import ROUTES from './data/routes.json';
 import type {Trainer} from './packgen';
 
@@ -109,7 +110,17 @@ export const PACK_SRC: Record<string, string> = {
   hgss: 'nr-hg', sgss: 'nr-stormsilv', ster: 'nr-hg', ster117: 'nr-hg', garbgold: 'nr-hg', rg: 'nr-hg', pt: 'nr-pt', rp: 'nr-renplat', azure: 'nr-pt',
   pk: 'emi-pk', ckplus: 'emi-ckplus', ckplusxp: 'emi-ckplus', em: 'nr-em', ek: 'doc-ek', inc: 'nr-incem', 'inc-noev': 'nr-incem', navy: 'nr-em',
   roysaph: 'nr-saph', rs: 'nr-ruby', dp: 'nr-d', rb: 'nr-red', yel: 'nr-yel', gs: 'nr-gold', crys: 'nr-crys', fr: 'nr-fr', fro: 'nr-fr', bw: 'nr-bl', bb: 'nr-blaze', vw: 'nr-volt', vwplus: 'nr-volt', bw2: 'nr-bl2n', bb2: 'nr-blazevolt2_n',
-  'bb2redux1-4': 'nr-blazevolt2_n', casc: 'nr-bl2n', pitch: 'nr-bl2n', w2k: 'nr-bl2n', ax: 'nr-x', exwy: 'nr-x', rrss: 'nr-rrss', pspm: 'nr-sun', lumi: 'nr-bd',
+  'bb2redux1-4': 'nr-blazevolt2_n', xy: 'nr-x', oras: 'nr-or', sm: 'nr-sun', usum: 'nr-usun', swsh: 'nr-sw', bdsp: 'nr-bd', sv: 'nr-sc', casc: 'nr-bl2n', pitch: 'nr-bl2n', w2k: 'nr-bl2n', ax: 'nr-x', exwy: 'nr-x', rrss: 'nr-rrss', pspm: 'nr-sun', lumi: 'nr-bd',
+};
+// The main-series games with trainer data, and which one an area list or PokeAPI version group belongs to.
+export const MAINLINE = ['rb', 'yel', 'gs', 'crys', 'rs', 'em', 'fr', 'dp', 'pt', 'hgss', 'bw', 'bw2', 'xy', 'oras', 'sm', 'usum', 'swsh', 'bdsp', 'sv'];
+const LIST_GAME: Record<string, string> = {red: 'rb', blue: 'rb', rb: 'rb', yel: 'yel', gold: 'gs', silv: 'gs', gsc: 'crys', crys: 'crys', ruby: 'rs', saph: 'rs', em: 'em',
+  fr: 'fr', lg: 'fr', frlg: 'fr', d: 'dp', p: 'dp', dp: 'dp', pt: 'pt', plat: 'pt', hg: 'hgss', ss: 'hgss', bl: 'bw', wh: 'bw', bl2n: 'bw2', bl2c: 'bw2', wh2n: 'bw2', wh2c: 'bw2',
+  b2w2: 'bw2', x: 'xy', y: 'xy', xy: 'xy', or: 'oras', as: 'oras', sun: 'sm', moon: 'sm', usun: 'usum', umoon: 'usum', sw: 'swsh', sh: 'swsh', bd: 'bdsp', sp: 'bdsp', bdsp: 'bdsp', sc: 'sv', vi: 'sv'};
+export const gameForList = (src: string) => {
+  if (src.startsWith('nr-')) return LIST_GAME[src.slice(3)] || '';
+  if (src.startsWith('pa:')) { const vg = src.slice(3); return MAINLINE.find(id => VERSION_GROUP[id] === vg) || (vg === 'gold-silver' ? 'gs' : ''); }
+  return '';
 };
 export const VG_SRC: Record<string, string> = {
   'red-blue': 'nr-red', yellow: 'nr-yel', 'gold-silver': 'nr-gold', crystal: 'nr-crys', 'ruby-sapphire': 'nr-ruby', emerald: 'nr-em',
@@ -177,8 +188,13 @@ const ALIAS: Record<string, string | string[]> = {veilstonewarehouse: 'galactich
   // The games' own spellings and buildings, for lists that spell towns differently or leave a building out.
   vermilioncity: 'vermillioncity', fuchsiacity: 'fuschiacity', ssanne: ['vermilioncity', 'vermillioncity'], silphco: 'saffroncity', fightingdojo: 'saffroncity',
   gamecorner: 'celadoncity', rockethideout: 'celadoncity', oakslab: 'pallettown', radiotower: 'goldenrodcity', lighthouse: 'olivinecity',
-  fastship: 'olivinecity', ssaqua: 'olivinecity', silvercave: 'mtsilver'};
-export function findArea(byId: Map<string, string>, name: string) {
+  fastship: 'olivinecity', ssaqua: 'olivinecity', silvercave: 'mtsilver',
+  // Nuzlocke Redux's Unova lists spell Icirrus "Iccirus".
+  icirruscity: 'icciruscity', icirrusgym: 'icciruscity'};
+export function findArea(byId: Map<string, string>, name: string): string | undefined {
+  // A trainer document's second part of a place ("Route 16 1", "Nimbasa City 1") is that place.
+  const part = name.match(/^(.*(?:\d|City|Town)) \d+$/);
+  if (part) return findArea(byId, part[1]);
   const id = areaId(name), ids = [...byId.keys()];
   const hit = byId.get(id) ?? ids.find(x => within(x, id) || within(id, x));
   if (hit) return byId.get(hit) ?? hit;

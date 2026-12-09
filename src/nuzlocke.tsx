@@ -8,7 +8,8 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel, MAINLINE, gameForList} from './nuzdata';
+import {PACKS} from './packload';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
 
@@ -253,7 +254,7 @@ function TombModal({g, trainers, onSave, onClose}: {g: Grave; trainers: string[]
 }
 
 // ---------- The page ----------
-export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLoadTrainer: (i: number) => void; current?: number}) {
+export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game: string; onLoadTrainer: (i: number) => void; current?: number; onSwitchGame?: (id: string) => void}) {
   const [run, setRunState] = useState<Run>(() => loadRun(game));
   const setRun = (f: (r: Run) => Run) => setRunState(r => { const n = f(r); try { localStorage.setItem(runKey(game), JSON.stringify(n)); } catch { /* full */ } return n; });
   const [tomb, setTomb] = useState<Grave | null>(null);
@@ -315,6 +316,15 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   }, [src]);
   type AreaT = {key: string; name: string; lv: number; mons: Mon[]; visit?: string; id?: string};
   type SrcBoss = {label: string; group: string; at: string};
+  // Every trainer's area: Drayano's documents for the games that share his hacks' trainers, else the area in the trainer's name.
+  const [doc, setDoc] = useState<[string, string[]][] | null>(null);
+  useEffect(() => {
+    let live = true; const d = PACK && TRAINER_DOC[PACK.id];
+    setDoc(null);
+    if (d) srcLoaders[`./nuzroutes/trainers-${d}.json`]?.().then((m: any) => live && setDoc(m.default || m));
+    return () => { live = false; };
+  }, []);
+  const placed = useMemo(() => trainerAreas(trainers, doc), [trainers, doc]);
   const {areas, srcBosses} = useMemo(() => {
     const out: (AreaT | SrcBoss)[] = []; const seen = new Set<string>();
     if (!(srcRows || []).some(r => 'a' in r && tid(r.a) === 'starter')) { out.push({key: areaKey('Starter'), name: 'Starter', lv: 0, mons: []}); seen.add(areaKey('Starter')); }
@@ -337,24 +347,43 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
       const mons = [...bySp.values()].map(m => (m.ways!.length ? {...m, how: m.ways!.map(w => w.how).join(', ')} : {...m, ways: undefined}));
       out.push({key, name: r.a, lv: src.startsWith('pa:') ? r.m[0]?.[1] || 0 : Math.min(...r.m.map(x => x[1] || 999)) % 999, mons});
     }
+    // Places with trainers but no wild Pokémon (Pewter City, Mauville City, Nimbasa City...) aren't in encounter lists:
+    // each gets a "battles only" row, before the first area with stronger trainers.
+    if (srcRows?.length) {
+      const byId = new Map<string, string>();
+      for (const x of out) if ('key' in x) { const id = areaId(x.id || x.name); if (!byId.has(id)) byId.set(id, x.key); }
+      const extra = new Map<string, number>(), areaAce = new Map<string, number>();
+      for (const [area, list] of placed) {
+        const live = list.filter(i => !trainers[i].x), key = findArea(byId, area);
+        const aces = live.map(i => aceLevel(trainers[i])).sort((a, b) => a - b), mid = aces[aces.length >> 1];
+        // A listed place's level: its weakest trainer (the first visit). An unlisted one's: its middle trainer.
+        if (key && live.length) areaAce.set(key, Math.min(areaAce.get(key) ?? 999, aces[0]));
+        // Bosses have their own cards: a place gets a row for its other trainers.
+        if (key || !live.some(i => !isBoss(trainers[i]))) continue;
+        const name = area.replace(/ ~ .*$/, '').replace(/^(.*(?:\d|City|Town)) \d+$/, '$1'), ace = mid;
+        if (findArea(byId, name)) continue;
+        extra.set(name, Math.min(extra.get(name) ?? 999, ace));
+      }
+      for (const [name, ace] of [...extra].sort((a, b) => a[1] - b[1])) {
+        const key = areaKey(`${name} · trainers`); if (seen.has(key)) continue; seen.add(key);
+        // Before the list's first battle there ("Elesa @ Nimbasa Gym"), else before the first area where the game so far
+        // (its trainers', or wild Pokémon's, levels) is past this place's.
+        const id = areaId(name), first = words(name)[0];
+        const here = out.findIndex(x => 'at' in x && !!x.at && (within(areaId(x.at), id) || (first !== 'route' && first.length >= 4 && words(x.at)[0] === first)));
+        let top = 0;
+        const at = here >= 0 ? here : out.findIndex(x => 'key' in x && !x.visit && (top = Math.max(top, areaAce.get(x.key) ?? x.lv)) > ace);
+        out.splice(at < 0 ? out.length : at, 0, {key, name, lv: 0, mons: [], visit: 'trainers'});
+      }
+    }
     for (const x of run.extra) if (!seen.has(x.key)) out.push({...x, lv: 0, mons: []});
     return {areas: out.filter((x): x is AreaT => 'key' in x), srcBosses: out};
-  }, [srcRows, run.extra, src, methods]);
+  }, [srcRows, run.extra, src, methods, placed, trainers]);
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
   const [openAreas, setOpenAreas] = useState<string[]>([]);
   // The boss order can fold away to a thin strip, for more room on smaller screens (kept between visits).
   const [bossFold, setBossFoldState] = useState(() => localStorage.getItem('kurt-nuz-bossfold') === '1');
   const setBossFold = (v: boolean) => { setBossFoldState(v); try { localStorage.setItem('kurt-nuz-bossfold', v ? '1' : '0'); } catch { /* ignore */ } };
-  // Every trainer's area: Drayano's documents for the games that share his hacks' trainers, else the area in the trainer's name.
-  const [doc, setDoc] = useState<[string, string[]][] | null>(null);
-  useEffect(() => {
-    let live = true; const d = PACK && TRAINER_DOC[PACK.id];
-    setDoc(null);
-    if (d) srcLoaders[`./nuzroutes/trainers-${d}.json`]?.().then((m: any) => live && setDoc(m.default || m));
-    return () => { live = false; };
-  }, []);
-  const placed = useMemo(() => trainerAreas(trainers, doc), [trainers, doc]);
   // Bosses sit in the area list after the areas whose wild Pokémon are weaker than their ace (when levels say anything).
   // Each placed trainer's area in the list, by trainer index.
   const areaOf = useMemo(() => {
@@ -386,21 +415,47 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
     const left = [...inline];
     const used = new Set(inline.map(b => b.key));
     let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it (8 levels of slack: Mauville Wally after a Lv 20 rival)
+    // Same person, spelled differently by the list and the game data (or a calc pack that names the role, not the person).
+    const ALIAS: Record<string, string[]> = {erica: ['erika'], valeria: ['valerie'], girls: ['girl'], executives: ['executive'], barry: ['cedric'], hugh: ['rival']};
+    const TITLE = ['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'executives', 'admin', 'rocket', 'team', 'pkmn', 'trainer', 'captain', 's', 'trial'];
     const take = (label: string, area?: string) => {
-      const w = words(label).filter(x => !['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'admin', 'rocket', 'team', 'pkmn', 'trainer'].includes(x));
-      const name = w[w.length - 1];
+      const all0 = words(label.replace(/\([^)]*\)/g, ' '));
+      const w = all0.filter(x => !TITLE.includes(x));
+      // No name left ("Rival", "Executives"): the title is what the game data calls them.
+      const name = w[w.length - 1] || all0.filter(x => ['rival', 'executive', 'executives', 'admin', 'boss', 'captain'].includes(x)).pop();
       if (!name) return null;
-      const fitsName = (b: BossT) => words(trainerLabel(b.t)).includes(name) && b.ace >= prev - 8;
-      // The one fought in this area (when the game's trainer locations say), else the weakest that fits.
-      const here = area ? left.findIndex(b => fitsName(b) && areaOf.get(b.i) === area) : -1;
-      const j = here >= 0 ? here : left.findIndex(fitsName);
-      // Not one of the detected bosses (Sage Li, ...): any trainer of that name.
-      const found = j >= 0 ? left.splice(j, 1)[0] : all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && fitsName(b)).sort((x, y) => x.ace - y.ace)[0];
+      const title = all0.find(x => ['rival', 'executive', 'executives', 'admin'].includes(x));
+      const amp = label.includes('&');
+      // The trainer's own name, not where they're fought ("Aliana · Lysandre Labs" is no Lysandre).
+      const nameWords = (b: BossT) => words(trainerLabel(b.t).split(' · ')[0]);
+      const fitter = (need: string[], strict: boolean, sameAmp: boolean) => (b: BossT) => {
+        const tw = nameWords(b);
+        return need.every(n => [n, ...(ALIAS[n] || [])].some(x => tw.includes(x))) && (!strict || b.ace >= prev - 8)
+          && (!sameAmp || trainerLabel(b.t).split(' · ')[0].includes('&') === amp);
+      };
+      const need = w.length ? w : [name];
+      // Most to least exact: a pair ("Faba & Employee") is a different fight from the person alone; levels tell rematches apart;
+      // then the name alone (a boss far stronger or weaker than the one before); then the title (GSC executives have no names in the game).
+      const passes = [fitter(need, true, true), fitter(need, false, true), fitter(need, true, false), fitter(need, false, false),
+        // A pair or a choice ("Mars & Jupiter", "Chili, Cress or Cilan"): any one of the named people, not the grunt beside them.
+        ...need.filter(x => !['grunt', 'employee', 'or', 'and', 'crasher'].includes(x)).map(x => fitter([x], false, false)),
+        ...(title && title !== name ? [fitter([title], true, false), fitter([title], false, false)] : [])];
+      const weakest = (f: (b: BossT) => boolean) => left.reduce((k, b, i) => (f(b) && (k < 0 || b.ace < left[k].ace) ? i : k), -1);
+      const j = [
+        // The one fought in this area (when the game's trainer locations say), else the weakest detected boss that fits...
+        ...(area ? passes.map(f => weakest(b => f(b) && areaOf.get(b.i) === area)) : []),
+        ...passes.map(weakest)].find(k => k >= 0) ?? -1;
+      const found = j >= 0 ? left.splice(j, 1)[0]
+        // ...else any trainer of that name, for one not detected as a boss (Sage Li, ...).
+        : passes.map(f => all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && f(b)).sort((x, y) => x.ace - y.ace)[0]).find(Boolean);
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
       return found || null;
     };
     let lastArea: string | undefined;
-    const out: Row[] = srcBosses.map(r => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, lastArea))));
+    const byId = new Map<string, string>();
+    for (const a of areas) { const id = areaId(a.id || a.name); if (!byId.has(id)) byId.set(id, a.key); }
+    // Where the list says the battle is ("Rocket Hideout"), else the area it comes after.
+    const out: Row[] = srcBosses.map(r => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, (r.at && findArea(byId, r.at)) || lastArea))));
     // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
     // first placed boss with a stronger ace.
     for (const b of left) {
@@ -520,7 +575,20 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const done = areas.filter(a => !a.visit && run.enc[a.key]?.status).length;
   const trainerNames = useMemo(() => [...new Set(trainers.map(trainerLabel))], [trainers]);
 
+  // The area list is a main-series game whose trainers are in that game's own entry (picked "Gen 4", or Platinum with
+  // HeartGold's list): offer to switch, carrying this run over when that game has none yet.
+  const listGame = gameForList(src);
+  const otherGame = listGame && listGame !== PACK?.id && (!PACK || MAINLINE.includes(PACK.id)) ? PACKS.find(p => p.id === listGame) : undefined;
+  const switchTo = (id: string) => {
+    try { if (!localStorage.getItem(runKey(id))) localStorage.setItem(runKey(id), JSON.stringify({...run, src: undefined})); } catch { /* full */ }
+    onSwitchGame?.(id);
+  };
+
   return <div className={'nuzpage' + (bossFold ? ' bossfold' : '')}>
+    {otherGame && onSwitchGame && <div className="panel nswitch">
+      <span>{PACK ? `These areas are ${otherGame.title}'s, but the trainers and bosses shown are ${PACK.title}'s.` : `No trainers or bosses here: "${game.replace(/^gen/, 'Gen ')}" has every Pokémon and move but no game's trainers.`}</span>
+      <button className="boxbtn on" onClick={() => switchTo(otherGame.id)}>Switch to {otherGame.title} ({otherGame.trainers} trainers)</button>
+    </div>}
     <section className="panel nbar">
       <h2>Nuzlocke run</h2>
       <input className="nname" value={run.name} placeholder="Name this run" onChange={e => setRun(r => ({...r, name: e.target.value}))} />
@@ -608,7 +676,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           const a = row;
           if (a.visit) { const ts = areaTrainers.get(a.key) || [], tOpen = openAreas.includes(a.key), left = ts.filter(b => !run.beaten.includes(b.key));
             return <React.Fragment key={a.key}><div className="erow evisit">
-              <span className="ename" title={`Back to ${a.name} later in the game (${a.visit}): its battles from then. No new encounter here.`}>{a.name} <small className="muted">{a.visit}</small></span>
+              <span className="ename" title={a.visit === 'trainers' ? `No wild Pokémon at ${a.name}: its trainers, placed by their levels.` : `Back to ${a.name} later in the game (${a.visit}): its battles from then. No new encounter here.`}>{a.name} {a.visit !== 'trainers' && <small className="muted">{a.visit}</small>}</span>
               <span className="muted small">battles only</span><span /><span />
               <span>{ts.length > 0 && <button className={'etbtn' + (tOpen ? ' on' : '') + (left.length ? '' : ' done')} onClick={() => toggleArea(a.key)}
                 title={`${ts.length} trainer${ts.length === 1 ? '' : 's'} here, ${left.length} not beaten. Strongest: Lv ${Math.max(...ts.map(b => b.ace))}`}>⚔ {left.length || '✓'}<small>/{ts.length}</small></button>}</span><span />

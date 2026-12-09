@@ -296,12 +296,44 @@
   "trainers": 949
  },
  {
+  "id": "xy",
+  "title": "X/Y",
+  "gen": 6,
+  "species": 883,
+  "moves": 640,
+  "trainers": 54
+ },
+ {
+  "id": "oras",
+  "title": "Omega Ruby/Alpha Sapphire",
+  "gen": 6,
+  "species": 883,
+  "moves": 640,
+  "trainers": 46
+ },
+ {
   "id": "pspm",
   "title": "Photonic Sun/Prismatic Moon",
   "gen": 7,
   "species": 964,
   "moves": 728,
   "trainers": 511
+ },
+ {
+  "id": "sm",
+  "title": "Sun/Moon",
+  "gen": 7,
+  "species": 1051,
+  "moves": 743,
+  "trainers": 59
+ },
+ {
+  "id": "usum",
+  "title": "Ultra Sun/Ultra Moon",
+  "gen": 7,
+  "species": 1051,
+  "moves": 743,
+  "trainers": 83
  },
  {
   "id": "inc",
@@ -326,5 +358,29 @@
   "species": 581,
   "moves": 809,
   "trainers": 847
+ },
+ {
+  "id": "swsh",
+  "title": "Sword/Shield",
+  "gen": 8,
+  "species": 1172,
+  "moves": 847,
+  "trainers": 327
+ },
+ {
+  "id": "bdsp",
+  "title": "Brilliant Diamond/Shining Pearl",
+  "gen": 8,
+  "species": 1172,
+  "moves": 847,
+  "trainers": 36
+ },
+ {
+  "id": "sv",
+  "title": "Scarlet/Violet",
+  "gen": 9,
+  "species": 1406,
+  "moves": 941,
+  "trainers": 47
  }
 ]

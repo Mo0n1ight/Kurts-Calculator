@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP, badgeRules, OFFICIAL_GENS, gen} from './engine';
+import {MAINLINE} from './nuzdata';
 import {PACKS, loadPack} from './packload';
 import {VERSION_GROUP, PackMon} from './packgen';
 import {defaultMoves} from './pokeapi';
@@ -79,13 +80,18 @@ const GEN_NAMES: Record<number, string> = {1: 'Red/Blue/Yellow', 2: 'Gold/Silver
   5: 'Black/White/B2W2', 6: 'X/Y/ORAS', 7: 'Sun/Moon/USUM', 8: 'Sword/Shield', 9: 'Scarlet/Violet'};
 
 function GamePicker({game, set}: {game: string; set: (g: string) => void}) {
-  const gens = [...new Set(PACKS.map(p => p.gen))].sort();
+  // The main series first (each with its trainers), then ROM hacks by the generation whose mechanics they use.
+  const main = MAINLINE.map(id => PACKS.find(p => p.id === id)).filter((p): p is (typeof PACKS)[number] => !!p);
+  const hacks = PACKS.filter(p => !MAINLINE.includes(p.id));
+  const gens = [...new Set(hacks.map(p => p.gen))].sort();
   return <label className="fmt">Game<select value={game} onChange={e => set(e.target.value)}>
     <option value="champions">Pokémon Champions (Lv 50, SP)</option>
-    <optgroup label="Official games (all Pokémon and moves, no trainers)">
+    <optgroup label="Main series (with trainers)">
+      {main.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>
+    {gens.map(g => <optgroup key={g} label={`ROM hacks · Gen ${g} mechanics`}>
+      {hacks.filter(p => p.gen === g).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
+    <optgroup label="Any game of a generation (all Pokémon and moves, no trainers)">
       {[...OFFICIAL_GENS].reverse().map(n => <option key={n} value={`gen${n}`}>Gen {n}{GEN_NAMES[n] ? `: ${GEN_NAMES[n]}` : ' (new)'}</option>)}</optgroup>
-    {gens.map(g => <optgroup key={g} label={`Gen ${g} mechanics`}>
-      {PACKS.filter(p => p.gen === g).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
   </select></label>;
 }
 
@@ -152,7 +158,10 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
   const [view, setView] = useState<{A: 'top' | 'bench'; B: 'top' | 'bench'}>({A: 'top', B: 'top'});
   const [selDef, setSelDef] = useState(0);
   const [pool, setPool] = useState<'all' | 'top'>('all');
-  const [page, setPage] = useState<'calc' | 'box' | 'nuz'>('calc');
+  // The page survives a change of game (the Nuzlocke page's "switch to this game" keeps you on it).
+  const [page, setPageState] = useState<'calc' | 'box' | 'nuz'>(() => (sessionStorage.getItem('kurt-page') as 'box' | 'nuz') || 'calc');
+  const setPage = (f: 'calc' | 'box' | 'nuz' | ((p: 'calc' | 'box' | 'nuz') => 'calc' | 'box' | 'nuz')) => setPageState(p => {
+    const n = typeof f === 'function' ? f(p) : f; try { sessionStorage.setItem('kurt-page', n); } catch { /* ignore */ } return n; });
   const moveMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
     if (from === to) return p;
     const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]];
@@ -221,7 +230,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
     {page === 'box' ? <BoxPage teamA={s.teamA} setTeamA={t => setS(p => ({...p, teamA: t}))} gameLabel={PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : 'Champions'} dead={deadPids(game)} />
-    : page === 'nuz' ? <NuzlockePage game={game} current={s.trainer} onLoadTrainer={i => { loadTrainer(i); setPage('calc'); }} /> : <>
+    : page === 'nuz' ? <NuzlockePage game={game} current={s.trainer} onLoadTrainer={i => { loadTrainer(i); setPage('calc'); }} onSwitchGame={setGameId} /> : <>
 
     <section className="panel team atk">
       <h2>Attackers <span className="tag">Team {atkTeam}</span><BenchTabs team={atkTeam} /></h2>

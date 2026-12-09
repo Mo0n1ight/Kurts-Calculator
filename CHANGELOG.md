@@ -10,6 +10,27 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 - Rivals are numbered by fight with all three starter versions (Rival Silver 1 to 7, Rival Blue 1 to 12, Brendan and May), so picking your starter shows only the right team.
 - Phone and gym rematches stay in the calc's trainer list but don't crowd the Nuzlocke page.
 
+### X/Y through Scarlet/Violet: boss teams on the Nuzlocke page
+- X/Y, Omega Ruby/Alpha Sapphire, Sun/Moon, Ultra Sun/Ultra Moon, Sword/Shield, Brilliant Diamond/Shining Pearl and Scarlet/Violet now have trainers: every gym leader, Elite Four member, champion, rival and villain team from Nuzlocke Redux's data (github.com/domtronn/nuzlocke.data), 385 battles in all, with moves, abilities and held items. Sword/Shield also gets its full trainer list from the game's own data.
+- Natures and IVs for these seven games aren't in that data, so their Pokémon are set to a neutral nature and perfect IVs. Check the in-game summary if a close calc depends on it.
+
+### Game list and the Nuzlocke page
+- The game picker now lists the 19 main-series games with trainers first, in release order, then ROM hacks by generation, then the "any game of a generation" entries (all Pokémon and moves, no trainers).
+- Opening the Nuzlocke page for a "Gen N" entry, or for a different game than the list you picked, now shows a button to switch to the game that has that list's trainers. Your run comes with you.
+
+### Every boss in the boss order
+- A check of all 19 main-series games found 45 boss battles in the Nuzlocke lists that didn't match a trainer. All are fixed, except a few that aren't trainer battles at all (Scarlet/Violet's Titans, which are wild Pokémon, and Eusine, who only battles in Crystal). Fixes include:
+  - Different spellings: Erica and Erika, Valeria and Valerie, Barry where Platinum's data says Cedric, Hugh where Black 2/White 2's says Rival.
+  - Bosses fought far above or below the one before them: Janine, Cyrus, Ghetsis, Aliana, Peony and the Alola captains.
+  - Gold/Silver/Crystal's Team Rocket executives, who have no names in the game's data: matched by where they're fought, the Rocket Hideout or the Radio Tower.
+  - Double battles like "Faba & Employee" are no longer matched to the solo fight, and "Lysandre" no longer matches someone fought at Lysandre Labs.
+- The Unova lists had a second Caitlin where the E Room is Marshal's. It's fixed in every Black/White and Black 2/White 2 list, including Blaze Black, Volt White and their Redux versions.
+- These fixes also cleared most unmatched bosses in ROM hacks, such as Renegade Platinum (33 down to 0), Sacred Gold / Storm Silver (15 to 0) and Blaze Black 2 (25 to 3).
+
+### Trainers in towns with no wild Pokémon
+- Places with trainers but no encounters (Pewter City's gym, Mauville City, Nimbasa City, Opelucid City, the Seven Stars Restaurant and others) weren't in the encounter lists, so their trainers didn't show. Each now gets a "battles only" row, placed just before the list's boss battle there or by its trainers' levels.
+- Ruby/Sapphire places more trainers on their maps, including Team Magma's on Mt. Chimney.
+
 ### Natures fixed in Emerald and FireRed
 - 83 Emerald and 160 FireRed teams had a wrong nature on a Pokémon (mostly teams with two of the same Pokémon, where the second copied the first). They now match the nature the game actually gives.
 

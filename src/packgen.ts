@@ -92,6 +92,7 @@ export function packGeneration(pack: Pack): any {
 
 // PokeAPI version group to read default (level-up) movesets from, for trainers whose moves aren't listed.
 export const VERSION_GROUP: Record<string, string> = {
+  xy: 'x-y', oras: 'omega-ruby-alpha-sapphire', sm: 'sun-moon', usum: 'ultra-sun-ultra-moon', swsh: 'sword-shield', bdsp: 'brilliant-diamond-shining-pearl', sv: 'scarlet-violet',
   rb: 'red-blue', yel: 'yellow', gs: 'gold-silver', crys: 'crystal', rs: 'ruby-sapphire', dp: 'diamond-pearl',
   em: 'emerald', ek: 'emerald', roysaph: 'emerald', navy: 'emerald', fr: 'firered-leafgreen', fro: 'firered-leafgreen',
   pt: 'platinum', rp: 'platinum', azure: 'platinum', hgss: 'heartgold-soulsilver', sgss: 'heartgold-soulsilver',
