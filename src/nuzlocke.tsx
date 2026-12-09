@@ -353,7 +353,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     if (srcRows?.length) {
       const byId = new Map<string, string>();
       for (const x of out) if ('key' in x) { const id = areaId(x.id || x.name); if (!byId.has(id)) byId.set(id, x.key); }
-      const extra = new Map<string, number>(), areaAce = new Map<string, number>(), here = new Map<string, number[]>();
+      const areaAce = new Map<string, number>(), here = new Map<string, number[]>();
       // Trainers met on a later visit to an early place (Black's Route 1 Rangers, Storm Silver's Route 30 rematch-level trainers):
       // walking the list in order, a place's regular trainers far stronger than the game so far get a "later visit" row of
       // their own, where the game's progress reaches them. Bosses keep their own cards, in the boss order.
@@ -367,8 +367,8 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         const ts = here.get(x.key) || [], p = Math.max(top, x.lv || 0, floor), cut = p + Math.max(10, Math.round(p * 0.35));
         const early = ts.filter(i => aceLevel(trainers[i]) <= cut), later = ts.filter(i => aceLevel(trainers[i]) > cut);
         if (later.length) late.set(x.key, later);
-        // A listed place's level: its weakest trainer of the first visit.
-        if (early.length) { const lo = Math.min(...early.map(i => aceLevel(trainers[i]))); areaAce.set(x.key, lo); top = Math.max(top, lo); }
+        // A listed place's level: the middle of its first visit's trainers.
+        if (early.length) { const e = early.map(i => aceLevel(trainers[i])).sort((a, b) => a - b), mid = e[e.length >> 1]; areaAce.set(x.key, mid); top = Math.max(top, mid); }
         else if (x.lv) top = Math.max(top, x.lv);
         topAfter.push([k, top]);
       });
@@ -380,28 +380,42 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         const from = out.findIndex(x => 'key' in x && x.key === key);
         const after = topAfter.find(([k, t]) => k > from && t > lo);
         if (!after) continue;
-        const row = after ? out[after[0]] : undefined, at = row ? out.indexOf(row) : -1;
-        out.splice(at < 0 ? out.length : at, 0, {key: lk, name: a.name, lv: 0, mons: [], visit: 'later'});
+        // Right before the list's later battle there (Giovanni @ Viridian Gym), when one is close to where the level says.
+        const row = out[after[0]], byLv = out.indexOf(row), id = areaId(a.name), first = words(a.name)[0];
+        const boss = out.findIndex((x, k) => k > from && k >= byLv - 12 && k < byLv + 8 && 'at' in x && !!x.at && (within(areaId(x.at), id) || (first !== 'route' && first.length >= 4 && words(x.at)[0] === first)));
+        const at = boss >= 0 ? boss : byLv;
+        out.splice(at, 0, {key: lk, name: a.name, lv: 0, mons: [], visit: 'later'});
         for (const i of list) lateOf.set(i, lk);
       }
+      const extraTs = new Map<string, number[]>();
       for (const [area, list] of placed) {
-        const live = list.filter(i => !trainers[i].x), key = findArea(byId, area);
-        const aces = live.map(i => aceLevel(trainers[i])).sort((a, b) => a - b), mid = aces[aces.length >> 1];
+        const live = list.filter(i => !trainers[i].x && !isBoss(trainers[i]));
         // Bosses have their own cards: a place gets a row for its other trainers.
-        if (key || !live.some(i => !isBoss(trainers[i]))) continue;
-        const name = area.replace(/ ~ .*$/, '').replace(/^(.*(?:\d|City|Town)) \d+$/, '$1'), ace = mid;
-        if (findArea(byId, name)) continue;
-        extra.set(name, Math.min(extra.get(name) ?? 999, ace));
+        if (!live.length || findArea(byId, area)) continue;
+        const name = area.replace(/ ~ .*$/, '').replace(/^(.*(?:\d|City|Town)) \d+$/, '$1');
+        if (findArea(byId, name) || /^Pok[eé]mon Center$/i.test(name)) continue;
+        extraTs.set(name, [...(extraTs.get(name) || []), ...live]);
       }
-      for (const [name, ace] of [...extra].sort((a, b) => a[1] - b[1])) {
+      const byLevel = (ace: number) => { let top = 0; return out.findIndex(x => 'key' in x && !x.visit && (top = Math.max(top, areaAce.get(x.key) ?? x.lv)) > ace); };
+      for (const [name, list] of [...extraTs].map(([n, l]) => [n, l, Math.min(...l.map(i => aceLevel(trainers[i])))] as const).sort((x, y) => x[2] - y[2]).map(([n, l]) => [n, l] as const)) {
         const key = areaKey(`${name} · trainers`); if (seen.has(key)) continue; seen.add(key);
+        // Its first visit's trainers; ones far stronger (Nimbasa's post-game Big Stadium) get a later-visit row of their own.
+        const lo = Math.min(...list.map(i => aceLevel(trainers[i]))), cut = lo + Math.max(10, Math.round(lo * 0.35));
+        const later = list.filter(i => aceLevel(trainers[i]) > cut), ace = lo;
         // Before the list's first battle there ("Elesa @ Nimbasa Gym"), else before the first area where the game so far
         // (its trainers', or wild Pokémon's, levels) is past this place's.
         const id = areaId(name), first = words(name)[0];
         const here = out.findIndex(x => 'at' in x && !!x.at && (within(areaId(x.at), id) || (first !== 'route' && first.length >= 4 && words(x.at)[0] === first)));
-        let top = 0;
-        const at = here >= 0 ? here : out.findIndex(x => 'key' in x && !x.visit && (top = Math.max(top, areaAce.get(x.key) ?? x.lv)) > ace);
+        // The list's battle there, unless the game is far past these trainers by then.
+        const topHere = here >= 0 ? out.slice(0, here).reduce((m, x) => ('key' in x && !x.visit ? Math.max(m, areaAce.get(x.key) ?? x.lv) : m), 0) : 0;
+        const at = here >= 0 && ace - topHere <= Math.max(12, topHere * 0.35) ? here : byLevel(ace);
         out.splice(at < 0 ? out.length : at, 0, {key, name, lv: 0, mons: [], visit: 'trainers'});
+        if (later.length) {
+          const lk = areaKey(`${name} · later`); if (seen.has(lk)) continue; seen.add(lk);
+          const at2 = byLevel(Math.min(...later.map(i => aceLevel(trainers[i]))));
+          out.splice(at2 < 0 ? out.length : at2, 0, {key: lk, name, lv: 0, mons: [], visit: 'later'});
+          for (const i of later) lateOf.set(i, lk);
+        }
       }
     }
     for (const x of run.extra) if (!seen.has(x.key)) out.push({...x, lv: 0, mons: []});
@@ -460,7 +474,9 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
       const nameWords = (b: BossT) => words(trainerLabel(b.t).split(' · ')[0]);
       const fitter = (need: string[], strict: boolean, sameAmp: boolean) => (b: BossT) => {
         const tw = nameWords(b);
-        return need.every(n => [n, ...(ALIAS[n] || [])].some(x => tw.includes(x))) && (!strict || b.ace >= prev - 8)
+        // Strict: about as strong as the bosses so far (a rematch far stronger isn't the first fight).
+        // Never a placeholder team far below the run so far (Lv 1 Colress, Lv 5 Maxie in some hacks).
+        return need.every(n => [n, ...(ALIAS[n] || [])].some(x => tw.includes(x))) && b.ace >= prev * 0.4 && (!strict || (b.ace >= prev - 8 && (!prev || b.ace <= prev + Math.max(15, prev * 0.6))))
           && (!sameAmp || trainerLabel(b.t).split(' · ')[0].includes('&') === amp);
       };
       const need = w.length ? w : [name];
@@ -468,13 +484,12 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
       // then the name alone (a boss far stronger or weaker than the one before); then the title (GSC executives have no names in the game).
       const passes = [fitter(need, true, true), fitter(need, false, true), fitter(need, true, false), fitter(need, false, false),
         // A pair or a choice ("Mars & Jupiter", "Chili, Cress or Cilan"): any one of the named people, not the grunt beside them.
-        ...need.filter(x => !['grunt', 'employee', 'or', 'and', 'crasher'].includes(x)).map(x => fitter([x], false, false)),
+        ...[true, false].flatMap(strict => need.filter(x => !['grunt', 'employee', 'or', 'and', 'crasher'].includes(x)).map(x => fitter([x], strict, false))),
         ...(title && title !== name ? [fitter([title], true, false), fitter([title], false, false)] : [])];
       const weakest = (f: (b: BossT) => boolean) => left.reduce((k, b, i) => (f(b) && (k < 0 || b.ace < left[k].ace) ? i : k), -1);
-      const j = [
+      const j = passes.flatMap(f => [
         // The one fought in this area (when the game's trainer locations say), else the weakest detected boss that fits...
-        ...(area ? passes.map(f => weakest(b => f(b) && areaOf.get(b.i) === area)) : []),
-        ...passes.map(weakest)].find(k => k >= 0) ?? -1;
+        ...(area ? [weakest(b => f(b) && areaOf.get(b.i) === area)] : []), weakest(f)]).find(k => k >= 0) ?? -1;
       const found = j >= 0 ? left.splice(j, 1)[0]
         // ...else any trainer of that name, for one not detected as a boss (Sage Li, ...).
         : passes.map(f => all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && f(b)).sort((x, y) => x.ace - y.ace)[0]).find(Boolean);
@@ -488,8 +503,11 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     const out: Row[] = srcBosses.map(r => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, (r.at && findArea(byId, r.at)) || lastArea))));
     // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
     // first placed boss with a stronger ace.
+    // A boss far stronger than the bosses up to its area is a later visit there (a rematch, the final Route 22 rival): by level.
+    const levelAt = (i: number) => out.slice(0, i + 1).reduce((m, r) => ('boss' in r ? Math.max(m, r.boss.ace) : m), 0);
     for (const b of left) {
-      const ak = areaOf.get(b.i), ai = ak ? out.findIndex(r => 'key' in r && r.key === ak) : -1;
+      const ak = areaOf.get(b.i), a0 = ak ? out.findIndex(r => 'key' in r && r.key === ak) : -1;
+      const l0 = a0 >= 0 ? levelAt(a0) : 0, ai = a0 >= 0 && (!l0 || (b.ace <= l0 + Math.max(12, l0 * 0.35) && b.ace >= l0 * 0.4)) ? a0 : -1;
       if (ai >= 0) { let j = ai + 1; while (j < out.length && 'boss' in out[j]) j++; out.splice(j, 0, {boss: b}); continue; }
       const at = out.findIndex(r => 'boss' in r && r.boss.ace > b.ace);
       out.splice(at < 0 ? out.length : at, 0, {boss: b});
@@ -689,7 +707,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         {rows.map((row, ri) => {
           if ('boss' in row) { const b = row.boss, beaten = run.beaten.includes(b.key);
             const showTeam = !beaten || peek.includes(b.key);
-            return <div key={'b' + b.key} className={'eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
+            return <div key={'b' + b.key} data-ace={b.ace} className={'eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
               <div className="ebhead">
                 <label className="nchk"><input type="checkbox" checked={beaten} onChange={() => toggle('beaten', b.key)} />Beaten</label>
                 <span className="ebname">{trainerLabel(b.t)}</span>
@@ -708,7 +726,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
           const a = row;
           if (a.visit === 'later' && !areaTrainers.get(a.key)?.length) return null;
           if (a.visit) { const ts = areaTrainers.get(a.key) || [], tOpen = openAreas.includes(a.key), left = ts.filter(b => !run.beaten.includes(b.key));
-            return <React.Fragment key={a.key}><div className="erow evisit">
+            return <React.Fragment key={a.key}><div className="erow evisit" data-visit={a.visit} data-ace={ts.length ? Math.min(...ts.map(b => b.ace)) : undefined}>
               <span className="ename" title={a.visit === 'trainers' ? `No wild Pokémon at ${a.name}: its trainers, placed by their levels.`
                 : a.visit === 'later' ? `Back to ${a.name} later in the game: trainers there you can only beat (or only reach) by now. Your encounter stays with the first visit.`
                 : `Back to ${a.name} later in the game (${a.visit}): its battles from then. No new encounter here.`}>{a.name} {a.visit !== 'trainers' && <small className="muted">{a.visit === 'later' ? 'later visit' : a.visit}</small>}</span>

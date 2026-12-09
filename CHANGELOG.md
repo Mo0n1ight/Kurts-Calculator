@@ -10,6 +10,12 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 - The document's "Team Rocket HQ" is now recognized as the list's Rocket Hideout, so those executives sit at Mahogany instead of in a separate row.
 - The same fixes apply to HeartGold/SoulSilver, Sterling Silver, Rocket Gold and other games that use these lists.
 
+### Battle order checked in every game
+- Every game's Nuzlocke page now passes an automated order check: no boss far stronger or weaker than the bosses around it, and no battles-only or later-visit row out of step with the run. The 19 main-series games all pass. The few flags left are correct, like Red at the end on Mt. Silver and the Pokémon Tower rival right after Celadon.
+- A rematch or stronger boss in an early place (the final Route 22 rival, a captain's rematch at their trial site) now goes where its level belongs, not at the place's first visit. Lv 1 and Lv 5 placeholder teams that some hacks include no longer stand in for real bosses.
+- More place names now match the lists, including "Pokemon" vs "Pokémon", "The Lost Tower", FireRed's Sevii Island routes and caves, Platinum's Seven Stars Restaurant, Route 219 and Galactic HQ, and Kanto Victory Road.
+- Battles-only places that also host post-game trainers (Nimbasa's Big Stadium, Battle Subway) split them into a later-visit row. Later-visit rows sit right before the list's later boss at that place, such as Viridian City's gym trainers before Giovanni.
+
 ## 0.19
 
 ### Dark mode

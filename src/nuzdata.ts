@@ -144,7 +144,8 @@ export const nameArea = (name: string) => {
   return m && !/^Starter\b/.test(m[1]) ? m[1].trim() : '';
 };
 /** Area names as lists write them, reduced for matching: "Violet City ~ Violet City Gym" and "Route 32 (gauntlet)" -> "violetcity", "route32". */
-export const areaId = (name: string) => tid(name.split('~')[0].replace(/\([^)]*\)/g, ''));
+// Accents and a leading "The" don't change a place ("Pokemon Tower" is "Pokémon Tower", "The Lost Tower" is "Lost Tower").
+export const areaId = (name: string) => tid(name.split('~')[0].replace(/\([^)]*\)/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^\s*the\s+/i, ''));
 /** Trainer indices per area name, in the document's order, then trainers whose names carry their area. */
 export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | null): [string, number[]][] {
   const used = new Set<number>(), out = new Map<string, number[]>();
@@ -197,7 +198,18 @@ const ALIAS: Record<string, string | string[]> = {veilstonewarehouse: 'galactich
   // Nuzlocke Redux's Unova lists spell Icirrus "Iccirus".
   icirruscity: 'icciruscity', icirrusgym: 'icciruscity',
   // Drayano's Johto documents call Mahogany's hideout "Team Rocket HQ".
-  teamrockethq: 'rockethideout'};
+  teamrockethq: 'rockethideout',
+  // FireRed's Sevii Islands: each island's routes and caves, for lists that list only the islands.
+  treasurebeach: 'oneisland', kindleroad: 'oneisland', mtember: 'oneisland', bondbridge: 'threeisland', berryforest: 'threeisland',
+  threeislandport: 'threeisland', icefallcave: 'fourisland', rocketwarehouse: 'fiveisland', fiveislandmeadow: 'fiveisland',
+  memorialpillar: 'fiveisland', waterlabyrinth: 'fiveisland', resortgorgeous: 'fiveisland', lostcave: 'fiveisland',
+  waterpath: 'sixisland', ruinvalley: 'sixisland', patternbush: 'sixisland', greenpath: 'sixisland', outcastisland: 'sixisland',
+  alteringcave: 'sixisland', dottedhole: 'sixisland', sevaultcanyon: 'sevenisland', canyonentrance: 'sevenisland',
+  tanobyruins: 'sevenisland', trainertower: 'sevenisland',
+  // Platinum: the restaurant on Route 212; Nuzlocke Redux writes "Routes 219".
+  sevenstarsrestaurant: 'route212', route219: 'routes219',
+  // Team Galactic's HQ is in Veilstone City, for lists without the HQ.
+  galactichq: 'veilstonecity', kantovictoryroad: 'victoryroad'};
 export function findArea(byId: Map<string, string>, name: string): string | undefined {
   // A trainer document's second part of a place ("Route 16 1", "Nimbasa City 1") is that place.
   const part = name.match(/^(.*(?:\d|City|Town)) \d+$/);
