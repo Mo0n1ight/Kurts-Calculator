@@ -263,6 +263,9 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
   const [openAreas, setOpenAreas] = useState<string[]>([]);
+  // The boss order can fold away to a thin strip, for more room on smaller screens (kept between visits).
+  const [bossFold, setBossFoldState] = useState(() => localStorage.getItem('kurt-nuz-bossfold') === '1');
+  const setBossFold = (v: boolean) => { setBossFoldState(v); try { localStorage.setItem('kurt-nuz-bossfold', v ? '1' : '0'); } catch { /* ignore */ } };
   // Every trainer's area: Drayano's documents for the games that share his hacks' trainers, else the area in the trainer's name.
   const [doc, setDoc] = useState<[string, string[]][] | null>(null);
   useEffect(() => {
@@ -437,13 +440,13 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const done = areas.filter(a => !a.visit && run.enc[a.key]?.status).length;
   const trainerNames = useMemo(() => [...new Set(trainers.map(trainerLabel))], [trainers]);
 
-  return <div className="nuzpage">
+  return <div className={'nuzpage' + (bossFold ? ' bossfold' : '')}>
     <section className="panel nbar">
       <h2>Nuzlocke run</h2>
       <input className="nname" value={run.name} placeholder="Name this run" onChange={e => setRun(r => ({...r, name: e.target.value}))} />
       <label className="small">Areas from<select className="nsrc" value={src} onChange={e => setRun(r => ({...r, src: e.target.value}))}>
         <option value="">None (add areas by hand)</option>
-        {['Nuzlocke Redux', "Emi's Calc"].map(from => <optgroup key={from} label={`${from} (play order)`}>
+        {['Nuzlocke Redux', "Emi's Calc", 'EK Mastersheet'].map(from => <optgroup key={from} label={`${from} (play order)`}>
           {Object.entries(SRC_INDEX).filter(([, v]) => v.from === from).sort((x, y) => x[1].title.localeCompare(y[1].title))
             .map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</optgroup>)}
         <optgroup label="PokeAPI (base games, by level)">
@@ -468,8 +471,13 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
         {confirmReset ? 'Click again to wipe this run' : 'New run'}</button>
     </section>
 
+    {bossFold ? <section className="panel nboss folded">
+      <button className="nfold" title="Show the boss order" onClick={() => setBossFold(false)}>▸</button>
+      <span className="nfoldlabel">Boss order · {ordered.length}</span>
+    </section> :
     <section className="panel nboss">
-      <h2>Boss order <span className="muted small">{ordered.length}</span>
+      <h2><button className="nfold" title="Hide the boss order to give the encounters and next battle more room" onClick={() => setBossFold(true)}>◂</button>
+        Boss order <span className="muted small">{ordered.length}</span>
         {variants.length > 0 && <select value={run.variant} onChange={e => setRun(r => ({...r, variant: e.target.value}))} title="Rival and boss teams that depend on a starter">
           <option value="">All variants</option>{variants.map(v => <option key={v} value={v}>{v}</option>)}</select>}
         {trainers.length > 0 && <label className="small nchk"><input type="checkbox" checked={run.showAll} onChange={e => setRun(r => ({...r, showAll: e.target.checked}))} />All trainers</label>}
@@ -488,7 +496,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
         </div>;
       })}</div>
       {run.hidden.length > 0 && <button className="small nunhide" onClick={() => setRun(r => ({...r, hidden: []}))}>Show {run.hidden.length} hidden</button>}
-    </section>
+    </section>}
 
     <section className="panel nenc">
       <h2>Encounters <span className="muted small">First Pokémon in each area. {!src ? '' : byLevel && src.startsWith('pa:') ? 'Areas are in rough game order, by their wild Pokémon\'s levels.' : `Areas in play order from ${SRC_INDEX[src]?.from}.`}</span>

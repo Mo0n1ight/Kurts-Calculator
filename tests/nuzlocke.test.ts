@@ -70,6 +70,14 @@ eq(ckr.filter((x: any) => /Victoary/.test(x.name)).length, 1, 'CK+ Victory Road:
 eq(rivalsFor('hgss', 'Chikorita').every((x: any) => x.mons.some((m: any) => /Cyndaquil|Quilava|Typhlosion/.test(m.s))), true, 'HGSS Chikorita: Silver has Cyndaquil');
 const incl = rivalsFor('inc', 'Torchic').map(trainerLabel);
 eq(incl.includes('BrendanRoute103Torchic') && !incl.includes('BrendanRoute103Mudkip'), true, 'Inclement Emerald: names carry the player starter');
+{
+  const ek = JSON.parse(readFileSync('src/packs/ek.json', 'utf8')).trainers, rows = JSON.parse(readFileSync('src/nuzroutes/doc-ek.json', 'utf8'));
+  const names = new Set(rows.map((r: any) => r.v ? r.id : r.a));
+  eq(ek.every((t: any) => names.has(t.ar)), true, "Emerald Kaizo: every battle's place is a row of the area list");
+  eq(ek.find((t: any) => /^Leader Roxanne/.test(t.name))?.mons.map((m: any) => m.s + ' ' + m.l).join(', '), 'Nosepass 15, Lileep 14, Anorith 14, Relicanth 14, Shuckle 14, Lunatone 15', 'Emerald Kaizo: Roxanne whole team (Dynamic Calc split it by level)');
+  eq(ek.filter((t: any) => /^Elite Four|^Champion/.test(t.name)).length, 5, 'Emerald Kaizo: Elite Four and Steven');
+  eq(rows.find((r: any) => r.a === 'Granite Cave').m.some((m: any) => m[0] === 'aron'), true, 'Emerald Kaizo: Granite Cave wild Pokémon from the Mastersheet');
+}
 eq(rivalsFor('ek', 'Torchic').every((x: any) => /Marshtomp|Mudkip|Swampert/.test(x.name)), true, 'Emerald Kaizo: label names the rival starter');
 const bwr = rivalsFor('bw', 'Tepig');
 eq(bwr.filter((x: any) => /Bianca/.test(x.name)).every((x: any) => x.mons.some((m: any) => /Snivy|Servine|Serperior/.test(m.s))), true, 'Black/White: Bianca takes the weak one');

@@ -269,6 +269,11 @@ button.primary:disabled { opacity: .5; cursor: default; }
 .nstats .cap { background: #fbe7b5; color: #7a5410; }
 .nnote { color: #2c6a7a; }
 .nboss { grid-area: boss; display: flex; flex-direction: column; }
+.nuzpage.bossfold { grid-template-columns: 34px minmax(0, 1fr) 480px; }
+.nboss.folded { align-items: center; padding: 6px 2px; gap: 10px; }
+.nfold { height: 22px; min-width: 24px; padding: 0 5px; font-size: 12px; margin-right: 6px; }
+.nboss.folded .nfold { margin: 0; }
+.nfoldlabel { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; white-space: nowrap; color: var(--mut); }
 .blist { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
 .brow { display: flex; align-items: center; gap: 5px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-height: 34px; }
 .brow input[type=checkbox] { height: auto; } .brow.beaten { opacity: .5; } .brow.next { border: 2px solid #e2a21b; background: #fff9ea; }
@@ -361,7 +366,8 @@ button.primary:disabled { opacity: .5; cursor: default; }
 
 /* Next battle panel */
 .nnext { flex: none; background: #fffaf0; border-color: #ecd9a8; }
-.nnext h2 .nnname { font-size: 15px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; }
+.nnext h2 .nnname { font-size: 15px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
+.nnext h2 button, .nnext h2 .bcap { flex: none; white-space: nowrap; }
 .nnext h2 .spacer { flex: 1; } .nnmeta { margin: -2px 0 4px; }
 .nnteam .bteamgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
 .nnteam .tmon { padding: 5px 6px; } .nnteam .tmhead .bsprite { width: 52px; height: 52px; }

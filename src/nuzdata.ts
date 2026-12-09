@@ -55,7 +55,9 @@ export interface StarterPlan { trio: string[]; rival: Map<number, {fam: number; 
  *  is read from a label in the name ("|Grovyle|"), else from the one trio member in the team. */
 export function starterPlan(trainers: Trainer[]): StarterPlan | null {
   let best: StarterPlan | null = null, bestN = 0;
-  for (const trio of TRIOS) {
+  // Names that label a starter ("|Combusken|") settle the generation: Emerald Kaizo's rivals also carry Kanto and Johto starters.
+  const labelled = TRIOS.filter(trio => trainers.some(t => { const lab = (t.name.match(/\|([^|]+)\|/) || [])[1]; return !!lab && trio.map(familyOf).includes(familyOf(lab)); }));
+  for (const trio of labelled.length ? labelled : TRIOS) {
     const fams = trio.map(familyOf), labels = trio.map(x => tid(x));
     // The starter a label in the name names ("|Marshtomp|", "BrendanRoute103Torchic"), and the one trio member in the team.
     const labelOf = (t: Trainer) => {
@@ -105,7 +107,7 @@ export const trainerLabel = (t: Trainer) => {
 // Calc games and official version groups -> their area list.
 export const PACK_SRC: Record<string, string> = {
   hgss: 'nr-hg', sgss: 'nr-stormsilv', ster: 'nr-hg', ster117: 'nr-hg', garbgold: 'nr-hg', rg: 'nr-hg', pt: 'nr-pt', rp: 'nr-renplat', azure: 'nr-pt',
-  pk: 'emi-pk', ckplus: 'emi-ckplus', ckplusxp: 'emi-ckplus', em: 'nr-em', ek: 'nr-emkaizo', inc: 'nr-incem', 'inc-noev': 'nr-incem', navy: 'nr-em',
+  pk: 'emi-pk', ckplus: 'emi-ckplus', ckplusxp: 'emi-ckplus', em: 'nr-em', ek: 'doc-ek', inc: 'nr-incem', 'inc-noev': 'nr-incem', navy: 'nr-em',
   roysaph: 'nr-saph', fr: 'nr-fr', fro: 'nr-fr', bw: 'nr-bl', bb: 'nr-blaze', vw: 'nr-volt', vwplus: 'nr-volt', bw2: 'nr-bl2n', bb2: 'nr-blazevolt2_n',
   'bb2redux1-4': 'nr-blazevolt2_n', casc: 'nr-bl2n', pitch: 'nr-bl2n', w2k: 'nr-bl2n', ax: 'nr-x', exwy: 'nr-x', rrss: 'nr-rrss', pspm: 'nr-sun', lumi: 'nr-bd',
 };
@@ -200,6 +202,7 @@ const CHECKED: Record<string, string> = {
   fr: "622 of 643 teams match FireRed's party data (pret/pokefirered); the rest are leftover trainers the game never uses, left off this page.",
   sgss: "617 of 627 regular teams match Drayano's Sacred Gold trainer document.",
   rp: "768 of 778 regular teams match Drayano's Renegade Platinum trainer document.",
+  ek: "Every battle is rebuilt from the Emerald Kaizo documentation (EK Mastersheet, and Rival Teams for all six player and starter choices), in battle order with its place. Dynamic Calc's data had split each team by level; abilities come from it and from EK Learnsets.",
   pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
 };
