@@ -43,6 +43,7 @@ type SrcRow = {a: string; m: [string, number?, number?, string?][]} | {b: string
 const defaultSrc = () => (PACK ? PACK_SRC[PACK.id] : '') || VG_SRC[defaultVg()] || (defaultVg() ? `pa:${defaultVg()}` : '');
 const srcOf = (run: Run) => run.src ?? defaultSrc();
 const areaKey = (name: string) => `a:${tid(name)}`;
+const STARTER_KEY = 'a:starter'; // areaKey('Starter')
 const newRun = (): Run => ({name: '', vg: defaultVg(), src: defaultSrc(), dupes: true, beaten: [], hidden: [], order: [], variant: '', showAll: false, extra: [], enc: {}, graves: []});
 export const loadRun = (game: string): Run => {
   try {
@@ -204,7 +205,9 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
   const all = useMemo(() => trainers.map((t, i) => ({t, i, key: tKey(t), ace: aceLevel(t), variant: variantOf(t.name), boss: isBoss(t)})), [trainers]);
   // Rival teams that depend on the player's starter: once it's picked, only the rival's matching teams are listed.
   const plan = useMemo(() => starterPlan(trainers), [trainers]);
-  const pick = plan ? run.starter ?? -1 : -1;
+  // The starter is the Pokémon logged in the list's "Starter" area (or picked in the top bar when the list has none).
+  const starterMon = run.enc[STARTER_KEY]?.species;
+  const pick = !plan ? -1 : starterMon ? plan.trio.map(familyOf).indexOf(familyOf(starterMon)) : run.starter ?? -1;
   const variants = useMemo(() => (plan ? [] : [...new Set(all.filter(b => b.boss && b.variant).map(b => b.variant))].sort()), [all, plan]);
   const fits = (b: {i: number; variant: string}) => (plan ? fitsStarter(plan, b.i, pick) : !run.variant || !b.variant || b.variant === run.variant);
   const bosses = useMemo(() => {
@@ -416,6 +419,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
 
   const encs = Object.values(run.enc);
   const alive = encs.filter(e => e.status === 'caught').length, dead = encs.filter(e => e.status === 'dead').length;
+  const hasStarterArea = areas.some(a => a.key === STARTER_KEY);
   const done = areas.filter(a => run.enc[a.key]?.status).length;
   const trainerNames = useMemo(() => [...new Set(trainers.map(trainerLabel))], [trainers]);
 
@@ -430,7 +434,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
             .map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</optgroup>)}
         <optgroup label="PokeAPI (base games, by level)">
           {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={`pa:${v}`}>{VG_LABEL[v]}</option>)}</optgroup></select></label>
-      {plan && <label className="small nstarter" title="Your starter decides which of the rival's teams you'll face: only those are listed">Starter
+      {plan && !hasStarterArea && <label className="small nstarter" title="Your starter decides which of the rival's teams you'll face: only those are listed">Starter
         {plan.trio.map((m, k) => <button key={m} className={pick === k ? 'on' : ''} title={pick === k ? 'Show every rival team again' : `I picked ${m}`}
           onClick={() => setRun(r => ({...r, starter: pick === k ? -1 : k}))}><BoxSprite species={m} /></button>)}</label>}
       <label className="small nchk"><input type="checkbox" checked={run.dupes} onChange={e => setRun(r => ({...r, dupes: e.target.checked}))} />Dupes clause</label>
@@ -502,7 +506,7 @@ export function NuzlockePage({game, onLoadTrainer, current}: {game: string; onLo
           const left = ts.filter(b => !run.beaten.includes(b.key));
           return <React.Fragment key={a.key}><div className={'erow st-' + (e.status || 'none')}>
             <span className="ename" title={a.lv ? `Wild Pokémon from about Lv ${a.lv}` : ''}>{a.name}{a.key.startsWith('x:') && <button className="ex" onClick={() => setRun(r => ({...r, extra: r.extra.filter(x => x.key !== a.key)}))}>✕</button>}</span>
-            <span><AreaPicker value={e.species} mons={a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
+            <span><AreaPicker value={e.species} mons={a.key === STARTER_KEY && !a.mons.length && plan ? plan.trio.map(sp => ({s: sp})) : a.mons} dupe={m => run.dupes && isDupe(a.key, m)}
               onPick={sp => setEnc(a.key, sp ? {species: sp, status: e.status || 'caught'} : {species: '', status: ''})} />
               {dupe && <span className="edupe" title="Same evolution line as an earlier catch">dupe</span>}</span>
             <span><input value={e.nick} placeholder="" onChange={ev => setEnc(a.key, {nick: ev.target.value})} /></span>

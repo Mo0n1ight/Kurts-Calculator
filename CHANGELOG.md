@@ -2,7 +2,15 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.10 (alpha, in testing)
+## 0.11 (alpha, in testing)
+
+### Nuzlocke page
+- **The starter is picked in the encounter list's Starter row**, which now offers the game's three starters. The rival teams follow whatever is logged there. The top-bar picker only shows for area lists without a Starter row.
+
+### Updates
+- **No console window while updating.** The app restarts with the new code whenever Electron itself is unchanged; the program file only differed by its version number before, which sent every update down the slower path. When Electron does change, the copy script now runs hidden.
+
+## 0.10
 
 ### Nuzlocke page
 - **Pick your starter** (the three sprites in the top bar) and only the rival teams you'll actually face are listed, in the boss order and the area trainer lists. The rival takes the starter strong against yours, except Bianca (Black/White), Shauna, Hau and Hop, who take the weak one. Click the starter again to see every team.

@@ -76,8 +76,11 @@ async function install(url, progress) {
   const appDir = path.join('resources', 'app');
   fs.cpSync(path.join(src, appDir), path.join(dest, appDir), {recursive: true, force: true});
   log('Copied the new app code');
+  // The .exe carries the app's version number, so it differs every release even when Electron didn't change:
+  // Electron's own version file decides, and the old .exe keeps running the new app code.
+  const sameElectron = same(path.join(src, 'version'), path.join(dest, 'version'));
   const changed = listFiles(src, r => r === appDir).filter(f => !same(path.join(src, f), path.join(dest, f)));
-  if (!changed.length) {
+  if (sameElectron || !changed.length) {
     log('Electron files unchanged: relaunching');
     progress('Restarting…');
     app.relaunch();
@@ -98,7 +101,11 @@ async function install(url, progress) {
     `start "" "${exe}"`,
   ].join('\r\n'));
   progress('Restarting…');
-  spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/c', cmd], {detached: true, stdio: 'ignore', windowsHide: true}).unref();
+  // Started through Windows Script Host with a hidden window (style 0): the script and the programs it runs show no console.
+  const vbs = path.join(dir, 'update.vbs');
+  const q = s => '""' + s + '""'; // a quote inside a VBScript string
+  fs.writeFileSync(vbs, `CreateObject("WScript.Shell").Run "${q(path.join(sys, 'cmd.exe'))} /d /c ${q(cmd)}", 0, False\r\n`);
+  spawn(path.join(sys, 'wscript.exe'), ['//B', '//Nologo', vbs], {detached: true, stdio: 'ignore', windowsHide: true}).unref();
   setTimeout(() => app.quit(), 500);
   return true;
 }
