@@ -19,47 +19,82 @@ async function check() {
     available: !!zip && newer(parse(rel.tag_name), parse(app.getVersion())), url: zip && zip.browser_download_url, packaged: app.isPackaged};
 }
 
-// Updating in two steps, so a failure shows in the app instead of leaving it closed:
-//  1. While the app is open: download the zip and unpack it with Windows' own tar.exe, and check the new app is there.
-//  2. After the app quits: a small batch script waits for every KurtsCalculator.exe to close, copies the new files over
-//     the app folder (robocopy, retrying while files are still locked), writes update-log.txt next to the app, and
-//     starts the app again. A batch file is used rather than a hidden PowerShell script, which antivirus tends to block.
+// Updating, so that a failure shows in the app instead of leaving it closed:
+//  1. Download the zip and unpack it with Windows' own tar.exe, and check the new app is there.
+//  2. Copy the new app code (resources/app) over this one while the app is still open: those files aren't locked.
+//  3. If Electron's own files (the .exe, .dll, .pak ...) are unchanged, which is the usual case, just relaunch.
+//     Only when they changed does a batch script finish the copy after the app closes (that one shows a console window).
+// Every step is logged to update-log.txt next to KurtsCalculator.exe.
+const crypto = require('crypto');
+const same = (a, b) => {
+  try {
+    const sa = fs.statSync(a), sb = fs.statSync(b);
+    if (sa.size !== sb.size) return false;
+    const h = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
+    return h(a) === h(b);
+  } catch { return false; }
+};
+function listFiles(root, skip) {
+  const out = [];
+  const walk = rel => {
+    for (const d of fs.readdirSync(path.join(root, rel), {withFileTypes: true})) {
+      const r = path.join(rel, d.name);
+      if (skip(r)) continue;
+      if (d.isDirectory()) walk(r); else out.push(r);
+    }
+  };
+  walk('');
+  return out;
+}
+
 async function install(url, progress) {
   if (!app.isPackaged) throw new Error('Updates only install in the packaged app.');
+  const exe = process.execPath, dest = path.dirname(exe), name = path.basename(exe);
+  const logFile = path.join(dest, 'update-log.txt');
+  const log = msg => { try { fs.appendFileSync(logFile, `${new Date().toISOString()} ${msg}\r\n`); } catch { /* read-only */ } };
+  try { fs.writeFileSync(logFile, ''); } catch { /* read-only */ }
+  log(`Updating from ${app.getVersion()} using ${url}`);
   progress('Downloading…');
   const r = await fetch(url, {headers: {'User-Agent': 'KurtsCalculator'}});
   if (!r.ok) throw new Error(`Download failed: GitHub answered ${r.status}`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kurt-update-'));
   const zip = path.join(dir, 'update.zip');
   fs.writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
+  log(`Downloaded ${fs.statSync(zip).size} bytes to ${zip}`);
   progress('Unpacking…');
   const out = path.join(dir, 'unpacked');
   fs.mkdirSync(out);
   const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
   const res = spawnSync(fs.existsSync(tar) ? tar : 'tar', ['-xf', zip, '-C', out], {windowsHide: true});
-  if (res.status !== 0) throw new Error(`Couldn't unpack the update (${String(res.stderr || res.error || res.status).trim().slice(0, 200)}).`);
-  const exe = process.execPath, dest = path.dirname(exe), name = path.basename(exe);
+  if (res.status !== 0) { log(`tar failed: ${res.stderr || res.error}`); throw new Error(`Couldn't unpack the update (${String(res.stderr || res.error || res.status).trim().slice(0, 200)}).`); }
   const inner = fs.readdirSync(out, {withFileTypes: true}).find(d => d.isDirectory());
   const src = inner && fs.existsSync(path.join(out, inner.name, name)) ? path.join(out, inner.name) : out;
   if (!fs.existsSync(path.join(src, name))) throw new Error(`The update doesn't contain ${name}.`);
-  const log = path.join(dest, 'update-log.txt');
+  log(`Unpacked to ${src}`);
+
+  progress('Installing…');
+  const appDir = path.join('resources', 'app');
+  fs.cpSync(path.join(src, appDir), path.join(dest, appDir), {recursive: true, force: true});
+  log('Copied the new app code');
+  const changed = listFiles(src, r => r === appDir).filter(f => !same(path.join(src, f), path.join(dest, f)));
+  if (!changed.length) {
+    log('Electron files unchanged: relaunching');
+    progress('Restarting…');
+    app.relaunch();
+    setTimeout(() => app.quit(), 300);
+    return true;
+  }
+  // Electron itself changed: copy the rest after the app closes. robocopy retries while Windows still holds the files.
+  log(`Electron files changed (${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ' ...' : ''}): copying after the app closes`);
+  const sys = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
   const cmd = path.join(dir, 'update.cmd');
   fs.writeFileSync(cmd, [
     '@echo off',
-    `set "LOG=${log}"`,
-    'echo %date% %time% waiting for the app to close> "%LOG%"',
-    'set /a n=0',
-    ':wait',
-    `tasklist /FI "IMAGENAME eq ${name}" 2>nul | find /I "${name}" >nul`,
-    'if errorlevel 1 goto copy',
-    'set /a n+=1',
-    'if %n% geq 60 goto copy',
-    'ping -n 2 127.0.0.1 >nul', // a one-second pause (timeout.exe needs a console, which this script doesn't have)
-    'goto wait',
-    ':copy',
-    'echo %date% %time% copying the new version>> "%LOG%"',
-    `robocopy "${src}" "${dest}" /E /IS /IT /R:30 /W:1 /NP /NFL /NDL >> "%LOG%"`,
-    'echo %date% %time% robocopy finished with code %errorlevel% (below 8 is success)>> "%LOG%"',
+    'title Updating Kurt\'s Calculator',
+    `"${sys}\\PING.EXE" -n 4 127.0.0.1 >nul`,
+    `echo %date% %time% copying the new version>> "${logFile}"`,
+    `"${sys}\\Robocopy.exe" "${src}" "${dest}" /E /IS /IT /R:60 /W:1 /NP /NFL /NDL >> "${logFile}"`,
+    `echo %date% %time% robocopy finished with code %errorlevel% (below 8 is success)>> "${logFile}"`,
     `start "" "${exe}"`,
   ].join('\r\n'));
   progress('Restarting…');

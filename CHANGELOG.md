@@ -2,7 +2,14 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.08 (alpha, in testing)
+## 0.09 (alpha, in testing)
+
+### Updates
+- **Fixed: Update and restart could leave a "find" console window open and never reopen the app.** The new version's app code is now copied in while the app is still open, then the app restarts itself. No console window and no waiting loop.
+- Only when Electron's own files change does a short batch script finish the copy after the app closes, and it no longer waits on `tasklist`.
+- `update-log.txt` next to `KurtsCalculator.exe` now records every step.
+
+## 0.08
 
 ### Updates
 - **Fixed: Update and restart could close the app without updating it.** The update is now downloaded and unpacked while the app is still open (with Windows' own tar), so a problem shows as a message instead of a closed app. The button shows each step (Downloading…, Unpacking…, Restarting…).
