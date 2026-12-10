@@ -459,11 +459,13 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     const left = [...inline];
     const used = new Set(inline.map(b => b.key));
     const sibs = new Map<string, BossT[]>();
+    const amped = new Set<string>(); // bosses the list names as a pair or tag battle ("Executive Ariana & Grunt")
+    const nameWords = (b: BossT) => words(trainerLabel(b.t).split(' · ')[0]);
     let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it (8 levels of slack: Mauville Wally after a Lv 20 rival)
     // Same person, spelled differently by the list and the game data (or a calc pack that names the role, not the person).
     const ALIAS: Record<string, string[]> = {erica: ['erika'], valeria: ['valerie'], girls: ['girl'], executives: ['executive'], barry: ['cedric'], hugh: ['rival']};
     const TITLE = ['leader', 'gym', 'elite', 'four', 'champion', 'rival', 'boss', 'executive', 'executives', 'admin', 'rocket', 'team', 'pkmn', 'trainer', 'captain', 's', 'trial'];
-    const take = (label: string, area?: string) => {
+    const take = (label: string, area?: string, ctx = '', laterSame = false) => {
       const all0 = words(label.replace(/\([^)]*\)/g, ' '));
       const w = all0.filter(x => !TITLE.includes(x));
       // No name left ("Rival", "Executives"): the title is what the game data calls them.
@@ -472,7 +474,6 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
       const title = all0.find(x => ['rival', 'executive', 'executives', 'admin'].includes(x));
       const amp = label.includes('&');
       // The trainer's own name, not where they're fought ("Aliana · Lysandre Labs" is no Lysandre).
-      const nameWords = (b: BossT) => words(trainerLabel(b.t).split(' · ')[0]);
       const fitter = (need: string[], strict: boolean, sameAmp: boolean) => (b: BossT) => {
         const tw = nameWords(b);
         // Strict: about as strong as the bosses so far (a rematch far stronger isn't the first fight).
@@ -487,14 +488,28 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         // A pair or a choice ("Mars & Jupiter", "Chili, Cress or Cilan"): any one of the named people, not the grunt beside them.
         ...[true, false].flatMap(strict => need.filter(x => !['grunt', 'employee', 'or', 'and', 'crasher'].includes(x)).map(x => fitter([x], strict, false))),
         ...(title && title !== name ? [fitter([title], true, false), fitter([title], false, false)] : [])];
+      // A title the list gives the battle ("elite-four" at "Champion Fight") picks the trainer with that title first:
+      // HeartGold's Champion Lance, not the Lv 40 Lance who helps at the Rocket Hideout.
+      const ROLE = ['champion', 'leader', 'elite', 'four', 'admin', 'executive', 'boss'];
+      const roles = words(`${label} ${ctx.replace(/-/g, ' ')}`).filter(x => ROLE.includes(x));
+      const titled = (b: BossT) => nameWords(b).some(x => roles.includes(x));
+      if (roles.length) passes.unshift(...passes.slice(0, 4).map(f => (b: BossT) => f(b) && titled(b)));
       const weakest = (f: (b: BossT) => boolean) => left.reduce((k, b, i) => (f(b) && (k < 0 || b.ace < left[k].ace) ? i : k), -1);
-      const j = passes.flatMap(f => [
-        // The one fought in this area (when the game's trainer locations say), else the weakest detected boss that fits...
-        ...(area ? [weakest(b => f(b) && areaOf.get(b.i) === area)] : []), weakest(f)]).find(k => k >= 0) ?? -1;
+      // The one fought in this area (when the game's trainer locations say), unless it's far stronger than another that
+      // fits (Platinum's Lv 69 rematch Aaron at the League vs the Lv 53 first battle); else the weakest detected boss that fits...
+      const inArea = (f: (b: BossT) => boolean) => {
+        const k = area ? weakest(b => f(b) && areaOf.get(b.i) === area) : -1, w = weakest(f);
+        return k >= 0 && w >= 0 && left[k].ace > left[w].ace + Math.max(8, left[w].ace * 0.15) ? -1 : k;
+      };
+      const j = passes.flatMap(f => [inArea(f), weakest(f)]).find(k => k >= 0) ?? -1;
+      // Far stronger than the run so far while the list names this person again later: the game data lacks this fight
+      // (BW2's tournament Colress), so the stronger team is left for the later label.
       const found = j >= 0 ? left.splice(j, 1)[0]
         // ...else any trainer of that name, for one not detected as a boss (Sage Li, ...).
         : passes.map(f => all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && f(b)).sort((x, y) => x.ace - y.ace)[0]).find(Boolean);
+      if (found && laterSame && prev && found.ace > prev + Math.max(12, prev * 0.35)) { if (j >= 0) left.splice(j, 0, found); return null; }
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
+      if (found && amp) amped.add(found.key);
       // The same fight's other versions come along (not left for a later label to take): its starter variants when no
       // starter is logged, and teams under the very same name (Yellow's rival, whose Eevee evolves by how early fights went).
       if (found) {
@@ -509,18 +524,37 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     const byId = new Map<string, string>();
     for (const a of areas) { const id = areaId(a.id || a.name); if (!byId.has(id)) byId.set(id, a.key); }
     // Where the list says the battle is ("Rocket Hideout"), else the area it comes after.
-    const out: Row[] = srcBosses.map(r => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, (r.at && findArea(byId, r.at)) || lastArea))));
+    const out: Row[] = srcBosses.map((r, ri) => ('key' in r ? (lastArea = r.key, r) : (b => (b ? {boss: b} : {label: r.label, group: r.group}))(take(r.label, (r.at && findArea(byId, r.at)) || lastArea, `${r.group} ${r.at || ''}`,
+      srcBosses.slice(ri + 1).some(x => 'label' in x && x.label === r.label)))));
     // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
     // first placed boss with a stronger ace.
     // A boss far stronger than the bosses up to its area is a later visit there (a rematch, the final Route 22 rival): by level.
     // No starter logged yet: a rival fight's other starter variants sit right beside the one the list matched.
     for (let r = out.length - 1; r >= 0; r--) { const x = out[r], sb = 'boss' in x && sibs.get(x.boss.key); if (sb) out.splice(r + 1, 0, ...sb.map(b => ({boss: b}))); }
-    const levelAt = (i: number) => out.slice(0, i + 1).reduce((m, r) => ('boss' in r ? Math.max(m, r.boss.ace) : m), 0);
+    // The run's level at a place: the list's own bosses up to there (not leftovers already slotted in by level).
+    const listed = new Set(out.flatMap(r => ('boss' in r ? [r.boss.key] : [])));
+    const levelAt = (i: number) => out.slice(0, i + 1).reduce((m, r) => ('boss' in r && listed.has(r.boss.key) ? Math.max(m, r.boss.ace) : m), 0);
     for (const b of left) {
       const ak = areaOf.get(b.i), a0 = ak ? out.findIndex(r => 'key' in r && r.key === ak) : -1;
       const l0 = a0 >= 0 ? levelAt(a0) : 0, ai = a0 >= 0 && (!l0 || (b.ace <= l0 + Math.max(12, l0 * 0.35) && b.ace >= l0 * 0.4)) ? a0 : -1;
-      if (ai >= 0) { let j = ai + 1; while (j < out.length && 'boss' in out[j]) j++; out.splice(j, 0, {boss: b}); continue; }
-      const at = out.findIndex(r => 'boss' in r && r.boss.ace > b.ace);
+      // After the place's battles, but before a far stronger one there (rematches before Red on Mt. Silver).
+      if (ai >= 0) { let j = ai + 1; while (j < out.length && (r => 'boss' in r && r.boss.ace <= b.ace + Math.max(12, b.ace * 0.35))(out[j])) j++; out.splice(j, 0, {boss: b}); continue; }
+      // A champion's one-Pokémon team is them fighting beside you (HeartGold's Lance at the Rocket Hideout): at the list's
+      // tag battle ("Executive Ariana & Grunt") near its level.
+      const nw = nameWords(b);
+      if (b.t.mons.length === 1 && out.some(r => 'boss' in r && r.boss !== b && nameWords(r.boss).includes('champion') && nameWords(r.boss).includes(nw[nw.length - 1]))) {
+        const tag = out.findIndex(r => 'boss' in r && amped.has(r.boss.key) && r.boss.ace <= b.ace + 2 && r.boss.ace >= b.ace - 15);
+        if (tag >= 0) { out.splice(tag + 1, 0, {boss: b}); continue; }
+      }
+      let at = out.findIndex(r => 'boss' in r && r.boss.ace > b.ace);
+      // Never inside a league's run of battles (Elite Four, Champion): after it.
+      if (at > 0 && 'boss' in out[at - 1]) {
+        let s0 = at - 1, e = at; while (s0 > 0 && 'boss' in out[s0 - 1]) s0--; while (e < out.length && 'boss' in out[e]) e++;
+        if (e - s0 >= 4 && out.slice(s0, e).some(r => 'boss' in r && listed.has(r.boss.key) && nameWords(r.boss).includes('elite'))) {
+          at = e; const c = out.slice(e, e + 4).findIndex(r => 'boss' in r && nameWords(r.boss).includes('champion'));
+          if (c >= 0) at = e + c + 1; // and the Champion right after it
+        }
+      }
       out.splice(at < 0 ? out.length : at, 0, {boss: b});
     }
     return out;

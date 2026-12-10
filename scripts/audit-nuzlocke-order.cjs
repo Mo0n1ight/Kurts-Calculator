@@ -25,6 +25,11 @@ const med = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s
       if (x.ace > m + tol) flags.push(`  strong  ${x.name} Lv${x.ace} ${ctx(i)} (nearby ~${m})`);
       else if (x.ace < m - tol) flags.push(`  weak    ${x.name} Lv${x.ace} ${ctx(i)} (nearby ~${m})`);
     });
+    // A boss well above the next few bosses (HeartGold's Champion Lance right after Clair).
+    bi.forEach(([x, i], k) => {
+      const next = bi.slice(k + 1, k + 4).map(([y]) => y.ace); if (next.length < 3) return;
+      if (Math.max(...next) < x.ace - Math.max(6, x.ace * 0.15)) flags.push(`  ahead   ${x.name} Lv${x.ace} ${ctx(i)} (next bosses ${next.join(', ')})`);
+    });
     const vis = items.map((x, i) => [x, i]).filter(([x]) => x.t === 'V' && x.ace != null);
     for (const [x, i] of vis) {
       const before = bi.filter(([, j]) => j < i).slice(-3).map(([y]) => y.ace), after = bi.filter(([, j]) => j > i).slice(0, 3).map(([y]) => y.ace);
