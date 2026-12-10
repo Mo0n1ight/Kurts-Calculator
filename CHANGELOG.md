@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.21 (alpha, in testing)
+## 0.21
 
 ### Rival battles before you pick a starter
 - When no starter is logged yet, all three versions of a rival battle (one per starter you could pick) now sit together at that fight's place. Before, the spare versions were taken by the list's next rival label or scattered by level, so a Lv 21 Azalea rival could show up at Burned Tower. This affects Storm Silver, Sacred Gold, HeartGold/SoulSilver and other games whose rival teams depend on your starter. Once a starter is logged, only the matching version shows, as before.
