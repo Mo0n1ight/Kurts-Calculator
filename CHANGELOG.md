@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.20 (alpha, in testing)
+## 0.20
 
 ### Storm Silver / Sacred Gold battle order
 - Rival battles no longer pile up at the top of the Nuzlocke page. Their names end in "- Starter 3", which was being read as a place called "Starter".
