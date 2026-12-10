@@ -8,7 +8,7 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel, MAINLINE, gameForList} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel, MAINLINE, gameForList, baseName} from './nuzdata';
 import {PACKS} from './packload';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
@@ -458,6 +458,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     }
     const left = [...inline];
     const used = new Set(inline.map(b => b.key));
+    const sibs = new Map<string, BossT[]>();
     let prev = 0; // bosses get stronger through the game: a match can't be much weaker than the boss before it (8 levels of slack: Mauville Wally after a Lv 20 rival)
     // Same person, spelled differently by the list and the game data (or a calc pack that names the role, not the person).
     const ALIAS: Record<string, string[]> = {erica: ['erika'], valeria: ['valerie'], girls: ['girl'], executives: ['executive'], barry: ['cedric'], hugh: ['rival']};
@@ -494,6 +495,12 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         // ...else any trainer of that name, for one not detected as a boss (Sage Li, ...).
         : passes.map(f => all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && f(b)).sort((x, y) => x.ace - y.ace)[0]).find(Boolean);
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
+      // No starter logged: the same fight's other starter variants come along (not left for a later label to take).
+      if (found && pick < 0 && plan?.rival.has(found.i)) {
+        const bn = baseName(found.t), sb = left.filter(b => plan.rival.has(b.i) && Math.abs(b.ace - found.ace) <= 1 && baseName(b.t) === bn);
+        for (const b of sb) { left.splice(left.indexOf(b), 1); used.add(b.key); }
+        if (sb.length) sibs.set(found.key, sb);
+      }
       return found || null;
     };
     let lastArea: string | undefined;
@@ -504,6 +511,8 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     // The game's remaining bosses (rematches, extra rival fights): after their area when it's known, else before the
     // first placed boss with a stronger ace.
     // A boss far stronger than the bosses up to its area is a later visit there (a rematch, the final Route 22 rival): by level.
+    // No starter logged yet: a rival fight's other starter variants sit right beside the one the list matched.
+    for (let r = out.length - 1; r >= 0; r--) { const x = out[r], sb = 'boss' in x && sibs.get(x.boss.key); if (sb) out.splice(r + 1, 0, ...sb.map(b => ({boss: b}))); }
     const levelAt = (i: number) => out.slice(0, i + 1).reduce((m, r) => ('boss' in r ? Math.max(m, r.boss.ace) : m), 0);
     for (const b of left) {
       const ak = areaOf.get(b.i), a0 = ak ? out.findIndex(r => 'key' in r && r.key === ak) : -1;

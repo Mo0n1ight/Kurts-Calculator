@@ -48,7 +48,7 @@ export const TRIOS = [['Bulbasaur', 'Charmander', 'Squirtle'], ['Chikorita', 'Cy
 const ALL_STARTERS = TRIOS.flat().join('|');
 const WEAK_RIVALS = new Set(['bianca', 'shauna', 'hau', 'hop']);
 // The trainer without the rematch number, area and variant label: "Rival Silver4 - Starter 3" -> "rival silver".
-const baseName = (t: Trainer) => words(trainerLabel(t).replace(new RegExp(ALL_STARTERS, 'gi'), ' ').replace(/\s(?:·|@)\s.*$/, '').replace(/\|[^|]*\|/g, '').replace(/\s-\s.*$/, '')
+export const baseName = (t: Trainer) => words(trainerLabel(t).replace(new RegExp(ALL_STARTERS, 'gi'), ' ').replace(/\s(?:·|@)\s.*$/, '').replace(/\|[^|]*\|/g, '').replace(/\s-\s.*$/, '')
   .replace(/[~#]?\d+(?:\.\d+)?/g, ' ')).filter(x => x !== 'starter').join(' ');
 export interface StarterPlan { trio: string[]; rival: Map<number, {fam: number; weak: boolean}> }
 /** Which of a game's trainers have a team that depends on the player's starter, and which starter each one has.
