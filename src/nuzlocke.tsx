@@ -495,9 +495,11 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         // ...else any trainer of that name, for one not detected as a boss (Sage Li, ...).
         : passes.map(f => all.filter(b => !used.has(b.key) && !run.hidden.includes(b.key) && fits(b) && f(b)).sort((x, y) => x.ace - y.ace)[0]).find(Boolean);
       if (found) { used.add(found.key); prev = Math.max(prev, found.ace); }
-      // No starter logged: the same fight's other starter variants come along (not left for a later label to take).
-      if (found && pick < 0 && plan?.rival.has(found.i)) {
-        const bn = baseName(found.t), sb = left.filter(b => plan.rival.has(b.i) && Math.abs(b.ace - found.ace) <= 1 && baseName(b.t) === bn);
+      // The same fight's other versions come along (not left for a later label to take): its starter variants when no
+      // starter is logged, and teams under the very same name (Yellow's rival, whose Eevee evolves by how early fights went).
+      if (found) {
+        const bn = baseName(found.t), nm = trainerLabel(found.t), starterless = pick < 0 && !!plan?.rival.has(found.i);
+        const sb = left.filter(b => Math.abs(b.ace - found.ace) <= 1 && (trainerLabel(b.t) === nm || (starterless && plan!.rival.has(b.i) && baseName(b.t) === bn)));
         for (const b of sb) { left.splice(left.indexOf(b), 1); used.add(b.key); }
         if (sb.length) sibs.set(found.key, sb);
       }

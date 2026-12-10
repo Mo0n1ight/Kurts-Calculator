@@ -6,6 +6,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ### Rival battles before you pick a starter
 - When no starter is logged yet, all three versions of a rival battle (one per starter you could pick) now sit together at that fight's place. Before, the spare versions were taken by the list's next rival label or scattered by level, so a Lv 21 Azalea rival could show up at Burned Tower. This affects Storm Silver, Sacred Gold, HeartGold/SoulSilver and other games whose rival teams depend on your starter. Once a starter is logged, only the matching version shows, as before.
+- Yellow's rival has three teams for each fight after Cerulean, depending on what his Eevee evolved into. The three now sit together at that fight. Before, the Pokémon Tower, Silph Co. and final Route 22 versions were spread across several places, with two Route 22 teams showing up before Blaine.
 
 ## 0.20
 
