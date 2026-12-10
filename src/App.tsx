@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP, badgeRules, OFFICIAL_GENS, gen} from './engine';
+import {MonSet, FieldState, defaultField, emptySet, emptySP, setGame, MODE, PACK, SP, badgeRules, gen} from './engine';
 import {MAINLINE} from './nuzdata';
 import {PACKS, loadPack} from './packload';
 import {VERSION_GROUP, PackMon} from './packgen';
@@ -72,8 +72,15 @@ function TrainerPicker({current, onLoad}: {current?: number; onLoad: (i: number)
 /** Picks the game, loads its data pack, then shows the calculator for it. */
 export default function App() {
   const [game, setGameId] = useState(() => {
-    const g = localStorage.getItem('kurt-game') || 'champions';
-    return g === 'champions' || PACKS.some(p => p.id === g) || OFFICIAL_GENS.includes(officialGen(g)) ? g : 'champions';
+    let g = localStorage.getItem('kurt-game') || 'champions';
+    // "Any game of Gen N" is gone from the menu: move to that generation's newest main-series game, with its Nuzlocke run.
+    const n = officialGen(g);
+    if (n) {
+      const to = GEN_GAME[n] && PACKS.some(p => p.id === GEN_GAME[n]) ? GEN_GAME[n] : 'champions';
+      try { const run = localStorage.getItem(`kurt-nuz-${g}`); if (run && to !== 'champions' && !localStorage.getItem(`kurt-nuz-${to}`)) localStorage.setItem(`kurt-nuz-${to}`, run); } catch { /* full */ }
+      g = to;
+    }
+    return g === 'champions' || PACKS.some(p => p.id === g) ? g : 'champions';
   });
   const [ready, setReady] = useState<string | null>(null);
   useEffect(() => {
@@ -90,8 +97,7 @@ export default function App() {
 }
 
 const officialGen = (id: string) => (/^gen\d+$/.test(id) ? +id.slice(3) : 0);
-const GEN_NAMES: Record<number, string> = {1: 'Red/Blue/Yellow', 2: 'Gold/Silver/Crystal', 3: 'Ruby/Sapphire/Emerald/FRLG', 4: 'Diamond/Pearl/Platinum/HGSS',
-  5: 'Black/White/B2W2', 6: 'X/Y/ORAS', 7: 'Sun/Moon/USUM', 8: 'Sword/Shield', 9: 'Scarlet/Violet'};
+const GEN_GAME: Record<number, string> = {1: 'yel', 2: 'crys', 3: 'em', 4: 'pt', 5: 'bw2', 6: 'oras', 7: 'usum', 8: 'swsh', 9: 'sv'};
 
 function GamePicker({game, set}: {game: string; set: (g: string) => void}) {
   // The main series first (each with its trainers), then ROM hacks by the generation whose mechanics they use.
@@ -104,8 +110,6 @@ function GamePicker({game, set}: {game: string; set: (g: string) => void}) {
       {main.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>
     {gens.map(g => <optgroup key={g} label={`ROM hacks · Gen ${g} mechanics`}>
       {hacks.filter(p => p.gen === g).map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</optgroup>)}
-    <optgroup label="Any game of a generation (all Pokémon and moves, no trainers)">
-      {[...OFFICIAL_GENS].reverse().map(n => <option key={n} value={`gen${n}`}>Gen {n}{GEN_NAMES[n] ? `: ${GEN_NAMES[n]}` : ' (new)'}</option>)}</optgroup>
   </select></label>;
 }
 

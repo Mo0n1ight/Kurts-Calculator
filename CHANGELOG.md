@@ -6,6 +6,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ### One game picker, and blind runs
 - The Game menu at the top now decides the Nuzlocke tracker's areas too. The tracker's own "Areas from" picker is gone, except for a "Gen N" pick or a hack with no area list. A run saved with another game's areas gets a "Use this game's areas" button.
+- The Game menu no longer has the "Any game of Gen N (no trainers)" choices. If you had one picked, the app moves you to that generation's newest main-series game (Gen 4 goes to Platinum), and your Nuzlocke run comes with you.
 - New Blind run switch in the Nuzlocke tracker: every trainer's and boss's team stays hidden until you beat them. Each has a Peek button. Level caps still show.
 
 ### Boss order fixes
