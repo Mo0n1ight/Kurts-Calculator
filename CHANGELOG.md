@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.22 (alpha, in testing)
+## 0.22
 
 ### One game picker, and blind runs
 - The Game menu at the top now decides the Nuzlocke tracker's areas too. The tracker's own "Areas from" picker is gone, except for a "Gen N" pick or a hack with no area list. A run saved with another game's areas gets a "Use this game's areas" button.
