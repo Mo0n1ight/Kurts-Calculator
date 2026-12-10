@@ -19,7 +19,7 @@ export interface Enc { species: string; nick: string; status: Status; pid?: numb
 export interface Grave { key: string; area: string; species: string; nick: string; level: number; killer: string; move: string; epitaph: string; date: string; respects: number }
 export interface Run {
   name: string; vg: string; src?: string; dupes: boolean;
-  beaten: string[]; hidden: string[]; order: string[]; variant: string; starter?: number; showAll: boolean;
+  beaten: string[]; hidden: string[]; order: string[]; variant: string; starter?: number; showAll: boolean; blind?: boolean;
   extra: {key: string; name: string}[]; enc: Record<string, Enc>; graves: Grave[];
 }
 
@@ -296,6 +296,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
 
   // Areas: the chosen list (with its boss battles), then any added by hand or by a save.
   const src = srcOf(run);
+  const customSrc = run.src !== undefined && run.src !== defaultSrc();
   const [srcRows, setSrcRows] = useState<SrcRow[] | null>(null);
   useEffect(() => {
     let live = true;
@@ -423,6 +424,9 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
   }, [srcRows, run.extra, src, methods, placed, trainers]);
   const [newArea, setNewArea] = useState('');
   const [peek, setPeek] = useState<string[]>([]);
+  // A blind run keeps every team out of sight until it's beaten or peeked at.
+  const hideTeam = (b: {key: string}) => !!run.blind && !run.beaten.includes(b.key) && !peek.includes(b.key);
+  const peekBtn = (key: string) => <button className="bpeek" title="Blind run: show this team" onClick={() => setPeek(p => [...p, key])}>Peek</button>;
   const [openAreas, setOpenAreas] = useState<string[]>([]);
   // The boss order can fold away to a thin strip, for more room on smaller screens (kept between visits).
   const [bossFold, setBossFoldState] = useState(() => localStorage.getItem('kurt-nuz-bossfold') === '1');
@@ -581,7 +585,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         <input type="checkbox" checked={beaten} title="Beaten" onChange={() => toggle('beaten', b.key)} />
         <span className="etrname" title={b.t.name}>{trainerLabel(b.t).replace(/\s(?:·|-|@)\s+[A-Z].*$/, '')}</span>
         {b.t.battle === 'Doubles' && <span className="muted small">Doubles</span>}
-        <span className="etrmons">{b.t.mons.map((m, j) => <span key={j} className="etrmon" title={`${m.s} Lv ${m.l}`}><BoxSprite species={m.s} /><i>{m.l}</i></span>)}</span>
+        {hideTeam(b) ? <span className="etrmons muted small">{b.t.mons.length} Pokémon</span> : <span className="etrmons">{b.t.mons.map((m, j) => <span key={j} className="etrmon" title={`${m.s} Lv ${m.l}`}><BoxSprite species={m.s} /><i>{m.l}</i></span>)}</span>}
         <span className="spacer" />
         <button onClick={() => setPeek(p => (open ? p.filter(k => k !== b.key) : [...p, b.key]))}>{open ? 'Hide team' : 'Team'}</button>
         <button className="bload" onClick={() => onLoadTrainer(b.i)}>Fight in calc</button>
@@ -687,16 +691,20 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     <section className="panel nbar">
       <h2>Nuzlocke run</h2>
       <input className="nname" value={run.name} placeholder="Name this run" onChange={e => setRun(r => ({...r, name: e.target.value}))} />
-      <label className="small">Areas from<select className="nsrc" value={src} onChange={e => setRun(r => ({...r, src: e.target.value}))}>
+      {/* The top Game menu picks the game, and with it the area list. The list picker is only for a generation with no
+          game's data ("Gen 4"), a hack with no list, or a run saved with another game's list. */}
+      {PACK && !customSrc && defaultSrc() ? null : <label className="small">Areas from<select className="nsrc" value={src} onChange={e => setRun(r => ({...r, src: e.target.value}))}>
         <option value="">None (add areas by hand)</option>
         {['Nuzlocke Redux', "Emi's Calc", 'EK Mastersheet'].map(from => <optgroup key={from} label={`${from} (play order)`}>
           {Object.entries(SRC_INDEX).filter(([, v]) => v.from === from).sort((x, y) => x[1].title.localeCompare(y[1].title))
             .map(([k, v]) => <option key={k} value={k}>{v.title}</option>)}</optgroup>)}
         <optgroup label="PokeAPI (base games, by level)">
-          {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={`pa:${v}`}>{VG_LABEL[v]}</option>)}</optgroup></select></label>
+          {Object.keys(VG_LABEL).filter(v => R.games[v]).map(v => <option key={v} value={`pa:${v}`}>{VG_LABEL[v]}</option>)}</optgroup></select></label>}
+      {PACK && customSrc && <button className="boxbtn" onClick={() => setRun(r => ({...r, src: defaultSrc()}))}>Use {PACK.title}'s areas</button>}
       {plan && !hasStarterArea && <label className="small nstarter" title="Your starter decides which of the rival's teams you'll face: only those are listed">Starter
         {plan.trio.map((m, k) => <button key={m} className={pick === k ? 'on' : ''} title={pick === k ? 'Show every rival team again' : `I picked ${m}`}
           onClick={() => setRun(r => ({...r, starter: pick === k ? -1 : k}))}><BoxSprite species={m} /></button>)}</label>}
+      {trainers.length > 0 && <label className="small nchk" title="Hide every trainer's team until you beat them (each has a Peek button). Level caps still show."><input type="checkbox" checked={!!run.blind} onChange={e => setRun(r => ({...r, blind: e.target.checked}))} />Blind run</label>}
       <label className="small nchk"><input type="checkbox" checked={run.dupes} onChange={e => setRun(r => ({...r, dupes: e.target.checked}))} />Dupes clause</label>
       <div className="nstats">
         <span className="alive">{alive} alive</span><span className="dead">{dead} dead</span><span>{done}/{encCount} areas</span>
@@ -732,7 +740,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
           <input type="checkbox" checked={beaten} title="Beaten" onChange={() => toggle('beaten', b.key)} />
           <span className="bcap" title="Their strongest Pokémon's level">{b.ace}</span>
           <span className="btn-name" title={`${b.t.name}: click to preview the team`} onClick={() => setFocus(b.key)}>{trainerLabel(b.t)}{b.t.battle === 'Doubles' ? <span className="muted"> · Doubles</span> : null}</span>
-          <span className="bmons">{b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span>
+          <span className="bmons">{hideTeam(b) ? null : b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span>
           <span className="barrows"><button onClick={() => move(k, -1)} title="Move up">▲</button><button onClick={() => move(k, 1)} title="Move down">▼</button></span>
           <button className="bload" onClick={() => onLoadTrainer(b.i)} title="Load as Team B">Fight</button>
           <button className="bhide" onClick={() => toggle('hidden', b.key)} title="Hide from this run">✕</button>
@@ -751,7 +759,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
         <div className="erow ehead"><span>Area</span><span>Pokémon</span><span>Nickname</span><span>Lv</span><span>Trainers</span><span>Status</span></div>
         {rows.map((row, ri) => {
           if ('boss' in row) { const b = row.boss, beaten = run.beaten.includes(b.key);
-            const showTeam = !beaten || peek.includes(b.key);
+            const showTeam = beaten ? peek.includes(b.key) : !hideTeam(b);
             return <div key={'b' + b.key} data-ace={b.ace} className={'eboss' + (beaten ? ' beaten' : '') + (b === next ? ' next' : '')}>
               <div className="ebhead">
                 <label className="nchk"><input type="checkbox" checked={beaten} onChange={() => toggle('beaten', b.key)} />Beaten</label>
@@ -762,6 +770,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
                 {beaten ? <span className="ebmons">{b.t.mons.slice(0, 6).map((m, j) => <BoxSprite key={j} species={m.s} />)}</span> : null}
                 <span className="bcap" title="Level cap: their strongest Pokémon's level">{b.ace}</span>
                 {beaten && <button onClick={() => setPeek(p => (p.includes(b.key) ? p.filter(k => k !== b.key) : [...p, b.key]))}>{showTeam ? 'Hide team' : 'Show team'}</button>}
+                {!showTeam && !beaten && peekBtn(b.key)}
                 <button className="bload primary" onClick={() => onLoadTrainer(b.i)}>Fight in calc</button>
               </div>
               {showTeam && <BossTeam t={b.t} />}
@@ -813,7 +822,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
           {shown !== next && next && <button onClick={() => setFocus('')}>Back to next</button>}
           <button className="primary" onClick={() => onLoadTrainer(shown.i)}>Fight in calc</button></h2>
         <div className="muted small nnmeta">{shown.t.battle === 'Doubles' ? 'Double battle · ' : ''}{shown.t.mons.length} Pokémon · click any boss on the left to preview it here</div>
-        <div className="nnteam"><BossTeam t={shown.t} /></div>
+        <div className="nnteam">{hideTeam(shown) ? <div className="bempty">Blind run: the team stays hidden until you beat them. {peekBtn(shown.key)}</div> : <BossTeam t={shown.t} />}</div>
       </> : <><h2>Next battle</h2><div className="bempty">{trainers.length ? 'Every boss is beaten. Nice run.' : 'This game has no trainer data.'}</div></>}
     </section>
     <section className="panel ngrave">

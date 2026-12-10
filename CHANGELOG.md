@@ -2,6 +2,19 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.22 (alpha, in testing)
+
+### One game picker, and blind runs
+- The Game menu at the top now decides the Nuzlocke tracker's areas too. The tracker's own "Areas from" picker is gone, except for a "Gen N" pick or a hack with no area list. A run saved with another game's areas gets a "Use this game's areas" button.
+- New Blind run switch in the Nuzlocke tracker: every trainer's and boss's team stays hidden until you beat them. Each has a Peek button. Level caps still show.
+
+### Boss order fixes
+- HeartGold/SoulSilver (and Rocket Gold): Champion Lance is back after Karen. His Lv 40 one-Dragonite team, where he fights beside you, now sits at the Rocket Hideout tag battle.
+- Platinum: the Lv 69 Elite Four rematch no longer takes the first League run's place.
+- Black 2/White 2: the post-game Colress, Elite Four and Iris teams no longer land in the main story. When the game data lacks a fight the list names (like the tournament Colress), that label stays empty, so a later, stronger team doesn't fill it.
+- Post-game battles placed by level no longer split the Elite Four and Champion.
+- The order check now also flags a boss far stronger than the next few bosses, which is how the Lance problem looked.
+
 ## 0.21
 
 ### Rival battles before you pick a starter
