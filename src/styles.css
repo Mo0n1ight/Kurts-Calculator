@@ -541,3 +541,7 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .ovrow .ko b { font-size: 12.5px; }
 .ovrow .ko sup { font-size: 8px; font-weight: 600; }
 .defpool button { flex: none; white-space: nowrap; }
+.ovrow .ln .nm { flex: 0 1 auto; }
+.ovrow .ln .mv { flex: 0 1 auto; }
+.ovrow .ln .dmg, .ovrow .ln .ko { margin-left: auto; padding-left: 8px; }
+.ovrow .ln .dmg { font-size: 10px; letter-spacing: .2px; }
