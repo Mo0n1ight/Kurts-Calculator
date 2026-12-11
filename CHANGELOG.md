@@ -4,7 +4,8 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.25 (alpha, in testing)
 
-- New **Meta Top 10** button (Champions). It fills the defending team with the 10 most used Pokémon in VGC 2026 Reg M-D on Pikalytics, each with its most common build: item, ability, moves, and the ladder's top nature and SP spread. A Mega Stone loads the Mega form. The desktop app pulls the current list from Pikalytics each time you press it. If it can't reach Pikalytics, it uses the copy saved with this version (2026-12-11) and says so above the Defenders.
+- New **Meta Top 10** button in the Defenders header (Champions). It fills the defending team with the 10 most used Pokémon in VGC 2026 Reg M-D on Pikalytics, each with its most common build: item, ability, moves, and the ladder's top nature and SP spread. A Mega Stone loads the Mega form. The desktop app pulls the current list from Pikalytics each time you press it. If it can't reach Pikalytics, it uses the copy saved with this version (2026-12-11) and says so above the Defenders.
+- The Showdown button is now called **Import / Export**. It still pastes a team in from Pokémon Showdown or copies one out.
 
 ## 0.24
 

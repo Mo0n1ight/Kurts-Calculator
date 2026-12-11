@@ -267,12 +267,10 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <UpdateButton />
       <button className={'boxbtn' + (page === 'box' ? ' on' : '')} onClick={() => setPage(p => (p === 'box' ? 'calc' : 'box'))}>{page === 'box' ? '← Back to calc' : 'Pokémon Box'}</button>
       <button className={'boxbtn' + (page === 'nuz' ? ' on' : '')} onClick={() => setPage(p => (p === 'nuz' ? 'calc' : 'nuz'))}>{page === 'nuz' ? '← Back to calc' : 'Nuzlocke'}</button>
-      <button onClick={() => setPaste(true)} title="Paste a team from Pokémon Showdown, or copy one out">Showdown</button>
+      <button onClick={() => setPaste(true)} title="Paste a team in from Pokémon Showdown, or copy one out as Showdown text">Import / Export</button>
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
-      {!classic && <button disabled={metaBusy} title={`Fill the defending team with the 10 most used Pokémon in ${META_FORMAT_LABEL} on Pikalytics, each with its most common build`}
-        onClick={loadMeta}>{metaBusy ? 'Loading…' : 'Meta Top 10'}</button>}
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
@@ -287,7 +285,9 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     </section>
     <FieldPanel f={s.field} set={f => setS(p => ({...p, field: f}))} />
     <section className="panel team def">
-      <h2>Defenders <span className="tag">Team {defTeam}</span>{metaNote && !classic ? <span className="metanote" title={metaNote.title}>{metaNote.text}</span> : <span className="muted small">Click a card to see its matchups</span>}<BenchTabs team={defTeam} /></h2>
+      <h2>Defenders <span className="tag">Team {defTeam}</span>{metaNote && !classic ? <span className="metanote" title={metaNote.title}>{metaNote.text}</span> : <span className="muted small">Click a card to see its matchups</span>}
+        {!classic && <button className="metabtn" disabled={metaBusy} title={`Fill the defenders with the 10 most used Pokémon in ${META_FORMAT_LABEL} on Pikalytics, each with its most common build`}
+          onClick={loadMeta}>{metaBusy ? 'Loading…' : 'Meta Top 10'}</button>}<BenchTabs team={defTeam} /></h2>
       <div className="cards">{range(defTeam).map(i => <DefenderCard key={defTeam + i} idx={i} set={defenders[i]} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(defTeam, i)}
         selected={i === selDef} onSelect={() => setSelDef(i)} />)}</div>
     </section>
