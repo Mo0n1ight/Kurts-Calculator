@@ -92,6 +92,19 @@ function AbilityItem({set, onChange, burn, nature}: {set: MonSet; onChange: (s: 
   </div>;
 }
 
+/** In-battle stat stages, -6 to +6, one per stat (HP has none). Set on the Pokémon itself, so each one keeps its own. */
+const STAGE_STATS: StatID[] = ['atk', 'def', 'spa', 'spd', 'spe'];
+function Stages({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+  const b = set.boosts || {};
+  const put = (k: StatID, v: number) => { const nb = {...b, [k]: v}; if (!v) delete nb[k]; onChange({...set, boosts: Object.keys(nb).length ? nb : undefined}); };
+  return <div className="stages" title="Stat stages in battle (Swords Dance +2, Intimidate -1, ...)">
+    {STAGE_STATS.map(k => { const v = b[k] || 0;
+      return <label key={k} className={v > 0 ? 'up' : v < 0 ? 'down' : ''}>{STAT_LABEL[k]}<select value={v} onChange={e => put(k, +e.target.value)}>
+        {[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map(n => <option key={n} value={n}>{n > 0 ? '+' + n : n}</option>)}</select></label>; })}
+    {Object.keys(b).length > 0 && <button className="sreset" title="Clear stages" onClick={() => onChange({...set, boosts: undefined})}>×</button>}
+  </div>;
+}
+
 function WRI({set}: {set: MonSet}) {
   const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
   return <div className="wri">
@@ -271,6 +284,7 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
             onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
         </div>
       </div>
+      <Stages set={set} onChange={onChange} />
       <WRI set={set} />
     </>}
   </div>;
@@ -293,6 +307,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
           {set.auto && <i>default moves</i>}
         </div>
       </div>
+      <Stages set={set} onChange={onChange} />
       <WRI set={set} />
     </>}
     {sp && MODE === 'champions' && <>
@@ -306,6 +321,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
             : SPREADS.map(s => <td key={s.label} className="final">{statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')}</td>)}
         </tr>)}</tbody>
       </table>
+      <Stages set={set} onChange={onChange} />
       <WRI set={set} />
     </>}
   </div>;

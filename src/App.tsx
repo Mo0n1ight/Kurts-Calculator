@@ -138,7 +138,6 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
       <Toggle on={!!f.tabletsRuin} set={v => u({tabletsRuin: v})}>Tablets Ruin</Toggle><Toggle on={!!f.vesselRuin} set={v => u({vesselRuin: v})}>Vessel Ruin</Toggle></div>}
     <div className="flabel">Attacker</div>
     <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Crit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle></div>
-    <label className="fsel">Atk/SpA stage<select value={f.atkBoost} onChange={e => u({atkBoost: +e.target.value})}>{[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n > 0 ? '+' + n : n}</option>)}</select></label>
     {(gen.num || 9) >= 9 && <>
     <label className="fsel" title="The attacker's teammates that have fainted: Last Respects gains 50 power for each, and Supreme Overlord boosts by 10% each (up to 5)">Fainted allies<select value={f.fainted || 0} onChange={e => u({fainted: +e.target.value})}>{[0, 1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
     <label className="fsel" title="Times the attacker has been hit: Rage Fist gains 50 power for each (up to 6)">Times hit<select value={f.rageHits || 0} onChange={e => u({rageHits: +e.target.value})}>{[0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label></>}

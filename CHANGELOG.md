@@ -8,6 +8,10 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 - New Showdown button at the top. Paste a team copied from Showdown's Teambuilder (Import/Export) and put it in Team A or Team B. In Champions mode, the EVs are read as stat points. In other games, EVs, IVs and levels come along. Names the game doesn't know are listed, so nothing is dropped silently.
 - The same box copies Team A or Team B out as Showdown text, ready to import there.
 
+### Stat stages on every Pokémon
+- Each card, attacker or defender, now has its own stat stages for Atk, Def, SpA, SpD and Spe, from -6 to +6. A Swords Dance attacker, an Intimidated defender or a +1 Speed Dragon Dance user each keep their own stages, and the Speed order uses them too. Raised stages show in green, lowered in red, and × clears them.
+- This replaces the Field panel's single "Atk/SpA stage", which only went from -2 to +6 and applied to every attacker at once.
+
 ### More in the Field panel
 - Fainted allies (0–5): Last Respects gains 50 power for each, and Supreme Overlord gives 10% more for each. Before, Last Respects was always 50 power and Supreme Overlord never boosted.
 - Times hit (0–6): Rage Fist gains 50 power for each hit. It was stuck at 50 before.

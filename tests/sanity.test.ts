@@ -75,6 +75,12 @@ import('../src/engine').then(E => {
   ok(dmg(bascu, 'Last Respects', {fainted: 2}) > 2.7 * dmg(bascu, 'Last Respects', {}), 'Last Respects with 2 fainted allies is 150 power');
   ok(dmg(ape, 'Rage Fist', {rageHits: 3}) > 3.6 * dmg(ape, 'Rage Fist', {}), 'Rage Fist after 3 hits is 200 power');
   ok(dmg(kg, 'Iron Head', {fainted: 3}) > 1.25 * dmg(kg, 'Iron Head', {}), 'Supreme Overlord with 3 fainted allies');
+  // Stat stages live on each Pokémon: +2 Atk doubles, -1 Def on the target is x1.5; +1 Speed is x1.5.
+  ok(dmg({...chomp, boosts: {atk: 2}}, 'Earthquake', {}) >= 1.9 * dmg(chomp, 'Earthquake', {}), '+2 Atk stage');
+  const plain = E.calcMoveVsDefender(chomp, lefties, 'Earthquake', E.defaultField(), E.bulkProfiles(lefties))!.hits[0].max;
+  const dropped = E.calcMoveVsDefender(chomp, {...lefties, boosts: {def: -1}}, 'Earthquake', E.defaultField(), E.bulkProfiles(lefties))!.hits[0].max;
+  ok(dropped > 1.4 * plain, `-1 Def stage on the defender: ${plain} -> ${dropped}`);
+  ok(E.battleSpeed({...mk('Garchomp', ''), boosts: {spe: 1}}, E.defaultField()) === Math.floor(E.battleSpeed(mk('Garchomp', ''), E.defaultField()) * 1.5), '+1 Speed stage');
   E.setGame(9);
   ok(dmg(chomp, 'Earthquake', {swordRuin: true}) > dmg(chomp, 'Earthquake', {}), 'Sword of Ruin on the field (Gen 9)');
   ok(dmg(chomp, 'Earthquake', {powerSpot: true}) > dmg(chomp, 'Earthquake', {}), 'Power Spot (Gen 9)');

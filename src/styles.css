@@ -481,3 +481,12 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .sdbox p { margin: 0; }
 .sdbox textarea { height: 300px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
 .sdwarn { margin: 4px 0 0; padding-left: 18px; color: #b0413e; }
+
+/* Stat stages on each card */
+.stages { display: flex; gap: 4px; align-items: center; font-size: 10px; color: var(--mut); margin-top: 3px; }
+.stages label { display: flex; align-items: center; gap: 1px; flex: 1; }
+.stages select { height: 18px; font-size: 10px; padding: 0; flex: 1; min-width: 22px; appearance: none; -webkit-appearance: none; background-image: none; text-align: center; text-align-last: center; cursor: pointer; }
+.stages label { justify-content: center; }
+.stages .up { color: #2f8a4c; font-weight: 700; } .stages .up select { border-color: #2f8a4c; }
+.stages .down { color: #b0413e; font-weight: 700; } .stages .down select { border-color: #b0413e; }
+.stages .sreset { height: 18px; padding: 0 5px; font-size: 11px; }

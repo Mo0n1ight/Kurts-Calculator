@@ -28,6 +28,7 @@ export interface MonSet {
   evs?: SP;
   ivs?: SP;
   auto?: boolean; // moves filled in from the default level-up moveset
+  boosts?: Partial<SP>; // in-battle stat stages, -6 to +6 (Atk, Def, SpA, SpD, Spe)
   player?: boolean; // set at calc time for Team A, which gets badge boosts in Gen 2-3 games
 }
 
@@ -116,7 +117,8 @@ export function monStat(set: MonSet, stat: StatID) {
   try { const p = makePokemon(set); return stat === 'hp' ? p.maxHP() : p.rawStats[stat]; } catch { return 0; }
 }
 
-export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}, boosts?: Partial<SP>) {
+export function makePokemon(set: MonSet, overrides?: {sp?: Partial<SP>; nature?: string}, extra?: Partial<SP>) {
+  const boosts = set.boosts || extra ? {...(set.boosts || {}), ...(extra || {})} : undefined;
   if (MODE === 'classic') {
     return new Pokemon(gen, set.species, {
       boosts: boosts as any,
@@ -141,7 +143,7 @@ export interface FieldState {
   weather: '' | 'Sun' | 'Rain' | 'Sand' | 'Snow';
   terrain: '' | 'Electric' | 'Grassy' | 'Psychic' | 'Misty';
   gravity: boolean; magicRoom: boolean; wonderRoom: boolean;
-  crit: boolean; helpingHand: boolean; atkBoost: number;
+  crit: boolean; helpingHand: boolean;
   fainted: number; // the attacker's fainted teammates: Last Respects and Supreme Overlord
   rageHits: number; // times the attacker has been hit: Rage Fist
   battery: boolean; powerSpot: boolean; steelySpirit: boolean; flowerGift: boolean; charge: boolean; // from the attacker's ally, or Charge
@@ -152,7 +154,7 @@ export interface FieldState {
 }
 export const defaultField = (): FieldState => ({
   gameType: 'Doubles', weather: '', terrain: '', gravity: false, magicRoom: false, wonderRoom: false,
-  crit: false, helpingHand: false, atkBoost: 0, fainted: 0, rageHits: 0,
+  crit: false, helpingHand: false, fainted: 0, rageHits: 0,
   battery: false, powerSpot: false, steelySpirit: false, flowerGift: false, charge: false,
   swordRuin: false, beadsRuin: false, tabletsRuin: false, vesselRuin: false,
   reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0, badges: 0,
@@ -371,6 +373,9 @@ export const withItemSpeed = (spe: number, set: MonSet) => Math.floor(spe * item
 export function battleSpeed(set: MonSet, field: FieldState) {
   let spe: number;
   try { const p = makePokemon(set); applyStatBadges(p, set, field); spe = p.stats.spe; } catch { spe = monStat(set, 'spe'); }
+  // Speed stage: x(2+n)/2 up, x2/(2+n) down (Gen 1-2 round to a table, close enough for turn order).
+  const n = Math.max(-6, Math.min(6, set.boosts?.spe || 0));
+  if (n) spe = Math.floor(spe * (n > 0 ? (2 + n) / 2 : 2 / (2 - n)));
   return withItemSpeed(spe, set);
 }
 
@@ -431,7 +436,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
   const mv = getMove(moveName);
   if (!mv || (mv.category || 'Status') === 'Status') return null;
   try {
-    const attacker = makePokemon(atkSet, undefined, field.atkBoost ? {...emptySP(), atk: field.atkBoost, spa: field.atkBoost} : undefined);
+    const attacker = makePokemon(atkSet);
     applyStatBadges(attacker, atkSet, field);
     const rules = badgeRules();
     const has = (need?: number) => !!rules && need != null && need <= field.badges;
