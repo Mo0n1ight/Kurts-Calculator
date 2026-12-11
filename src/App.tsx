@@ -305,6 +305,8 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
       {clearing ? <span className="clearbar">
         <button className="primary" disabled={!picked.size} onClick={clearPicked}>Clear {picked.size || ''} picked</button>
+        <button title="Empty all 10 of Team A's cards" onClick={() => { setS(p => ({...p, teamA: blankTeam()})); endClear(); }}>Clear Team A</button>
+        <button title="Empty all 10 of Team B's cards" onClick={() => { setS(p => ({...p, teamB: blankTeam(), trainer: undefined})); endClear(); }}>Clear Team B</button>
         <button onClick={() => { setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined})); endClear(); }}>Clear all</button>
         <button onClick={endClear}>Cancel</button>
       </span> : <button onClick={() => { setClearing(true); setPicked(new Set()); }} title="Pick the cards to clear">Clear</button>}
