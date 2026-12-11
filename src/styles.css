@@ -550,3 +550,4 @@ html.dark .ovhead, html.dark .stats th .stgbtn, html.dark .stgpop, html.dark .dt
 html.dark .ovhead { border-color: var(--line); }
 html.dark .stats th .stgbtn.on, html.dark .dtabs .unitsw button.on { background: var(--pink); color: #fff; }
 html.dark .stats th .stgbtn.on { background: #2f8a4c; }
+.gscroll.ovscroll { overflow-x: auto; }

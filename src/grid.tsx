@@ -157,7 +157,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       <div className="dline"><b>All defenders</b><div className="seg small defpool" title="Defenders shown: the top 6, or the bench too">
         <button className={allTen ? '' : 'on'} onClick={() => setTen(false)}>Top 6 defenders</button><button className={allTen ? 'on' : ''} onClick={() => setTen(true)}>All 10</button></div>
         <span className="muted">moves ranked by damage against each one · first hit, no crit</span>{extra}</div>
-      <div className="gscroll"><div className="overview" style={{gridTemplateColumns: `repeat(${overview.length}, minmax(0, 1fr))`}}>
+      <div className="gscroll ovscroll"><div className="overview" style={{gridTemplateColumns: `repeat(${overview.length}, minmax(250px, 1fr))`}}>
         {overview.map(({d, i, prof, list}) => <div key={i} className="ovcol">
           <button className="ovhead" onClick={() => { setAllView(false); setSel(i); }} title={`Open ${d.species}'s full grid`}>
             <MiniSprite species={d.species} /><span className="ovname">{d.species}</span>
