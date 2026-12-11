@@ -68,6 +68,17 @@ import('../src/engine').then(E => {
   const haban = mk('Hydreigon', 'Haban Berry');
   const rh = E.calcMoveVsDefender(chomp, haban, 'Dragon Claw', E.defaultField(), E.bulkProfiles(haban))!;
   ok(rh.hits[0].ko?.n === 2 && rh.hits[0].min === 126, `Haban Berry only softens the first hit: ${JSON.stringify(rh.hits[0])}`);
+  // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
+  const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
+  const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};
+  const kg = {...mk('Kingambit', ''), ability: 'Supreme Overlord', moves: ['Iron Head', '', '', '']};
+  ok(dmg(bascu, 'Last Respects', {fainted: 2}) > 2.7 * dmg(bascu, 'Last Respects', {}), 'Last Respects with 2 fainted allies is 150 power');
+  ok(dmg(ape, 'Rage Fist', {rageHits: 3}) > 3.6 * dmg(ape, 'Rage Fist', {}), 'Rage Fist after 3 hits is 200 power');
+  ok(dmg(kg, 'Iron Head', {fainted: 3}) > 1.25 * dmg(kg, 'Iron Head', {}), 'Supreme Overlord with 3 fainted allies');
+  E.setGame(9);
+  ok(dmg(chomp, 'Earthquake', {swordRuin: true}) > dmg(chomp, 'Earthquake', {}), 'Sword of Ruin on the field (Gen 9)');
+  ok(dmg(chomp, 'Earthquake', {powerSpot: true}) > dmg(chomp, 'Earthquake', {}), 'Power Spot (Gen 9)');
+  E.setGame(null);
   ok(E.battleSpeed({...mk('Garchomp', 'Choice Scarf')}, E.defaultField()) === Math.floor(E.battleSpeed(mk('Garchomp', ''), E.defaultField()) * 1.5), 'Choice Scarf speed');
   ok(mons > 50000, `expected every trainer Pokémon, found ${mons}`);
   console.log(`sanity: ${n} checks passed across ${index.length} games (engine ${source.repo}@${String(source.sha).slice(0, 7)})`);

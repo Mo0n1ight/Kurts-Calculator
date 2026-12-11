@@ -142,13 +142,19 @@ export interface FieldState {
   terrain: '' | 'Electric' | 'Grassy' | 'Psychic' | 'Misty';
   gravity: boolean; magicRoom: boolean; wonderRoom: boolean;
   crit: boolean; helpingHand: boolean; atkBoost: number;
+  fainted: number; // the attacker's fainted teammates: Last Respects and Supreme Overlord
+  rageHits: number; // times the attacker has been hit: Rage Fist
+  battery: boolean; powerSpot: boolean; steelySpirit: boolean; flowerGift: boolean; charge: boolean; // from the attacker's ally, or Charge
+  swordRuin: boolean; beadsRuin: boolean; tabletsRuin: boolean; vesselRuin: boolean; // a Ruin ability elsewhere on the field
   reflect: boolean; lightScreen: boolean; auroraVeil: boolean; friendGuard: boolean;
   stealthRock: boolean; spikes: number;
   badges: number; // Gen 2-3 games: badges held by Team A (the player)
 }
 export const defaultField = (): FieldState => ({
   gameType: 'Doubles', weather: '', terrain: '', gravity: false, magicRoom: false, wonderRoom: false,
-  crit: false, helpingHand: false, atkBoost: 0,
+  crit: false, helpingHand: false, atkBoost: 0, fainted: 0, rageHits: 0,
+  battery: false, powerSpot: false, steelySpirit: false, flowerGift: false, charge: false,
+  swordRuin: false, beadsRuin: false, tabletsRuin: false, vesselRuin: false,
   reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0, badges: 0,
 });
 
@@ -156,7 +162,9 @@ function toField(f: FieldState) {
   return new Field({
     gameType: f.gameType, weather: (f.weather || undefined) as any, terrain: (f.terrain || undefined) as any,
     isGravity: f.gravity, isMagicRoom: f.magicRoom, isWonderRoom: f.wonderRoom,
-    attackerSide: {isHelpingHand: f.helpingHand},
+    isSwordOfRuin: !!f.swordRuin, isBeadsOfRuin: !!f.beadsRuin, isTabletsOfRuin: !!f.tabletsRuin, isVesselOfRuin: !!f.vesselRuin,
+    attackerSide: {isHelpingHand: f.helpingHand, isBattery: !!f.battery, isPowerSpot: !!f.powerSpot, isSteelySpirit: !!f.steelySpirit,
+      isFlowerGift: !!f.flowerGift, isCharge: !!f.charge},
     defenderSide: {isReflect: f.reflect, isLightScreen: f.lightScreen, isAuroraVeil: f.auroraVeil, isFriendGuard: f.friendGuard,
       isSR: f.stealthRock, spikes: f.spikes},
   });
@@ -432,8 +440,12 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       def: d.player && has(rules.stats[stat]) ? rules.mult : 0,
       type: atkSet.player && has(rules.types[mv.type]) ? rules.mult : 0,
     };
-    const move = new Move(gen, moveName, {isCrit: field.crit});
-    const critMove = new Move(gen, moveName, {isCrit: true});
+    if (field.fainted) attacker.alliesFainted = Math.min(5, field.fainted); // Supreme Overlord
+    // Moves whose power grows over a battle: 50 more for each fainted teammate (Last Respects) or each hit taken (Rage Fist).
+    const grow = id(moveName) === 'lastrespects' ? Math.min(5, field.fainted || 0) : id(moveName) === 'ragefist' ? Math.min(6, field.rageHits || 0) : 0;
+    const opts = grow ? {overrides: {basePower: 50 + 50 * grow}} : {};
+    const move = new Move(gen, moveName, {isCrit: field.crit, ...opts} as any);
+    const critMove = new Move(gen, moveName, {isCrit: true, ...opts} as any);
     const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
     const f = toField(field);
     let desc = '', itemNote = '';

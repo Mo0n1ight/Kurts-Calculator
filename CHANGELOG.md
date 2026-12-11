@@ -8,6 +8,12 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 - New Showdown button at the top. Paste a team copied from Showdown's Teambuilder (Import/Export) and put it in Team A or Team B. In Champions mode, the EVs are read as stat points. In other games, EVs, IVs and levels come along. Names the game doesn't know are listed, so nothing is dropped silently.
 - The same box copies Team A or Team B out as Showdown text, ready to import there.
 
+### More in the Field panel
+- Fainted allies (0–5): Last Respects gains 50 power for each, and Supreme Overlord gives 10% more for each. Before, Last Respects was always 50 power and Supreme Overlord never boosted.
+- Times hit (0–6): Rage Fist gains 50 power for each hit. It was stuck at 50 before.
+- Charge: doubles the attacker's next Electric move.
+- In the main-series games that have them: Flower Gift, Battery, Power Spot and Steely Spirit from an ally, and the four Ruin abilities on the field. Champions doesn't have these, so they don't show there.
+
 ### Real IVs for X/Y
 - X/Y's bosses now have the game's own IVs, from a dump of Pokémon X's trainer data, instead of 31 in every stat. Gym Leaders, the Elite Four and Serena/Calem have 18, Diantha and AZ 25, Lysandre 22, and Shauna, Tierno and Trevor 15. Olympia's Meowstic is the exception, at 30.
 - The other Gen 6–9 games still assume 31 IVs and neutral natures, because their data doesn't include them. The Sources panel on the Nuzlocke page now says so for each of those games.

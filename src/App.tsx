@@ -133,9 +133,20 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
     <div className="flabel">Field</div>
     <div className="togs"><Toggle on={f.gravity} set={v => u({gravity: v})}>Gravity</Toggle><Toggle on={f.magicRoom} set={v => u({magicRoom: v})}>Magic Rm</Toggle>
       <Toggle on={f.wonderRoom} set={v => u({wonderRoom: v})}>Wonder Rm</Toggle></div>
+    {MODE === 'classic' && gen.num >= 9 && <div className="togs" title="A Ruin ability on another Pokémon in the battle (one on the attacker or defender already counts)">
+      <Toggle on={!!f.swordRuin} set={v => u({swordRuin: v})}>Sword Ruin</Toggle><Toggle on={!!f.beadsRuin} set={v => u({beadsRuin: v})}>Beads Ruin</Toggle>
+      <Toggle on={!!f.tabletsRuin} set={v => u({tabletsRuin: v})}>Tablets Ruin</Toggle><Toggle on={!!f.vesselRuin} set={v => u({vesselRuin: v})}>Vessel Ruin</Toggle></div>}
     <div className="flabel">Attacker</div>
     <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Crit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle></div>
     <label className="fsel">Atk/SpA stage<select value={f.atkBoost} onChange={e => u({atkBoost: +e.target.value})}>{[-2, -1, 0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n > 0 ? '+' + n : n}</option>)}</select></label>
+    {(gen.num || 9) >= 9 && <>
+    <label className="fsel" title="The attacker's teammates that have fainted: Last Respects gains 50 power for each, and Supreme Overlord boosts by 10% each (up to 5)">Fainted allies<select value={f.fainted || 0} onChange={e => u({fainted: +e.target.value})}>{[0, 1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+    <label className="fsel" title="Times the attacker has been hit: Rage Fist gains 50 power for each (up to 6)">Times hit<select value={f.rageHits || 0} onChange={e => u({rageHits: +e.target.value})}>{[0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label></>}
+    <div className="togs" title="The attacker used Charge (doubles its next Electric move), or an ally's ability boosts it">
+      <Toggle on={!!f.charge} set={v => u({charge: v})}>Charge</Toggle>
+      {MODE === 'classic' && gen.num >= 4 && <Toggle on={!!f.flowerGift} set={v => u({flowerGift: v})}>Flower Gift</Toggle>}
+      {MODE === 'classic' && gen.num >= 7 && <Toggle on={!!f.battery} set={v => u({battery: v})}>Battery</Toggle>}
+      {MODE === 'classic' && gen.num >= 8 && <><Toggle on={!!f.powerSpot} set={v => u({powerSpot: v})}>Power Spot</Toggle><Toggle on={!!f.steelySpirit} set={v => u({steelySpirit: v})}>Steely Spirit</Toggle></>}</div>
     <div className="flabel">Defender</div>
     <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Scr</Toggle>
       <Toggle on={f.auroraVeil} set={v => u({auroraVeil: v})}>Aurora Veil</Toggle><Toggle on={f.friendGuard} set={v => u({friendGuard: v})}>Friend Guard</Toggle>
