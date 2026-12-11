@@ -5,6 +5,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 ## 0.27 (alpha, in testing)
 
 - Speed follows the field. Swift Swim (rain), Chlorophyll (sun), Sand Rush (sand), Slush Rush (snow / hail) and Surge Surfer (Electric Terrain) double Speed, Quick Feet raises it when statused, and Protosynthesis / Quark Drive boost it when Speed is the highest stat. The boosted Speed shows on the Pokémon card (▲, hover to see why), in the line above the grid, and in every faster / slower badge.
+- New **Trick Room** toggle in the Field panel. The speed badges swap colors so green always means "moves first": under Trick Room the slower Pokémon goes first. The legend now reads moves first / depends / moves second.
 - New **Tailwind** toggles in the Field panel, one for the attackers' side and one for the defenders' side (Speed x2).
 - The All tab with all 10 defenders keeps each column at full width and scrolls sideways, so names and moves stay readable.
 - Dark mode fixes: the defender headers in the All tab, the ± stage button and pop-up, and the HP / % switch now follow dark mode instead of staying white.

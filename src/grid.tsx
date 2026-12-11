@@ -72,19 +72,22 @@ function DefenderHeader({d}: {d: MonSet}) {
 }
 
 function SpeedTag({a, d, field, exact}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean}) {
+  // Green = the attacker moves first. Under Trick Room the slower Pokémon moves first, so the colors swap.
+  const tr = !!field.trickRoom, flip = (c: string) => (!tr || c === 'tie' ? c : c === 'fast' ? 'slow' : 'fast');
+  const trNote = tr ? ' Trick Room: the slower Pokémon moves first.' : '';
   if (MODE === 'classic' || exact) {
     const sa = battleSpeed(a, field, 'atk'), sd = battleSpeed(d, field, 'def');
-    const cls = sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie';
-    return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
+    const cls = flip(sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie');
+    return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}.${trNote}`}>{sa}</span>;
   }
   const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
   const spe = finalSpeed(staged(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a.boosts?.spe), a, field, 'atk');
   const lo = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d.boosts?.spe), d, field, 'def'),
     hi = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d.boosts?.spe), d, field, 'def');
-  const cls = spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie';
+  const cls = flip(spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie');
   const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
   const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
-  return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.${note}`}>{spe}</span>;
+  return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.${note}${trNote}`}>{spe}</span>;
 }
 
 export function DefenderView({attackers, defenders, field, sel, setSel, extra, exact = false}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
@@ -201,7 +204,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
 
 export function Legend() {
   const [pct] = useGridPct();
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green outspeeds every spread, red is slower than every spread, yellow depends. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">moves first</i><i className="spe tie">depends</i><i className="spe slow">moves second</i></span>
   </div>;
 }

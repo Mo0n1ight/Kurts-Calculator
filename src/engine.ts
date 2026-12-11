@@ -158,6 +158,7 @@ export interface FieldState {
   reflect: boolean; lightScreen: boolean; auroraVeil: boolean; friendGuard: boolean;
   stealthRock: boolean; spikes: number;
   badges: number; // Gen 2-3 games: badges held by Team A (the player)
+  trickRoom?: boolean; // slower Pokémon move first (turn order only)
   tailwind?: boolean; tailwindDef?: boolean; // Tailwind on the attackers' / defenders' side (Speed x2)
 }
 export const defaultField = (): FieldState => ({
@@ -166,7 +167,7 @@ export const defaultField = (): FieldState => ({
   battery: false, powerSpot: false, steelySpirit: false, flowerGift: false, charge: false,
   swordRuin: false, beadsRuin: false, tabletsRuin: false, vesselRuin: false,
   reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0, badges: 0,
-  tailwind: false, tailwindDef: false,
+  tailwind: false, tailwindDef: false, trickRoom: false,
 });
 
 function toField(f: FieldState) {

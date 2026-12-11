@@ -133,7 +133,7 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
       {[['', 'None'], ['Electric', 'Electric'], ['Grassy', 'Grassy'], ['Psychic', 'Psychic'], ['Misty', 'Misty']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
     <div className="flabel">Field</div>
     <div className="togs"><Toggle on={f.gravity} set={v => u({gravity: v})}>Gravity</Toggle><Toggle on={f.magicRoom} set={v => u({magicRoom: v})}>Magic Rm</Toggle>
-      <Toggle on={f.wonderRoom} set={v => u({wonderRoom: v})}>Wonder Rm</Toggle></div>
+      <Toggle on={f.wonderRoom} set={v => u({wonderRoom: v})}>Wonder Rm</Toggle>{(gen.num || 9) >= 4 && <Toggle on={!!f.trickRoom} set={v => u({trickRoom: v})}>Trick Room</Toggle>}</div>
     {MODE === 'classic' && gen.num >= 9 && <div className="togs" title="A Ruin ability on another Pokémon in the battle (one on the attacker or defender already counts)">
       <Toggle on={!!f.swordRuin} set={v => u({swordRuin: v})}>Sword Ruin</Toggle><Toggle on={!!f.beadsRuin} set={v => u({beadsRuin: v})}>Beads Ruin</Toggle>
       <Toggle on={!!f.tabletsRuin} set={v => u({tabletsRuin: v})}>Tablets Ruin</Toggle><Toggle on={!!f.vesselRuin} set={v => u({vesselRuin: v})}>Vessel Ruin</Toggle></div>}
