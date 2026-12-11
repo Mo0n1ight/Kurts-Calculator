@@ -6,6 +6,8 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 - Stat stages now change the numbers you see. A boosted or lowered stat shows its in-battle value on the Pokémon card (green for up, red for down; hover for the value before the stage), in the defender's stat table and header above the matchup grid, and in the grid's column headers.
 - The speed comparison uses stages too, so a +1 Speed Pokémon shows its new Speed and what it now outspeeds.
+- Cleaner cards: weaknesses, resistances and immunities are one strip (W, R, I) that packs across the whole card, so long lists like Steel types' resistances no longer get cut off at any window size.
+- Stat stages moved behind a small ± button in the corner of each stat table. It turns green while any stage is set, and boosted numbers carry a ▲ or ▼.
 
 ## 0.23
 

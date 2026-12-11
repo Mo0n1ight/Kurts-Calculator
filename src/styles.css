@@ -493,3 +493,20 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .stats td.final.staged { font-weight: 700; text-decoration: underline dotted; cursor: help; }
 .stats td.final.staged.up { color: #2f8a4c; } .stats td.final.staged.down { color: #b0413e; }
 .dline .staged.up { color: #2f8a4c; font-weight: 700; } .dline .staged.down { color: #b0413e; font-weight: 700; }
+.card { position: relative; }
+.stats th .stgbtn { height: 13px; width: 16px; padding: 0; font-size: 10px; line-height: 1; border-radius: 3px; border: 1px solid var(--line); background: #fff; color: var(--mut); cursor: pointer; }
+.stats th .stgbtn.on { background: #2f8a4c; border-color: #2f8a4c; color: #fff; }
+.stats th .stgbtn.open { box-shadow: 0 0 0 2px var(--pink); }
+.stgpop { position: absolute; left: 4px; right: 4px; bottom: 4px; z-index: 6; background: #fff; border: 1px solid var(--pink); border-radius: 6px; box-shadow: 0 3px 10px rgba(0,0,0,.18); padding: 4px 5px; display: flex; gap: 5px; align-items: center; }
+.stgpop .stages { margin-top: 0; flex: 1; }
+.stgpop .sdone { height: 18px; padding: 0 6px; font-size: 10px; }
+.stats td.final.staged::after { content: attr(data-arrow); font-size: 7px; vertical-align: super; margin-left: 1px; }
+/* Room for two rows of type chips at the bottom of every card. */
+.cards .card { gap: 3px; }
+.card .stats td { height: 15px; }
+.wri > div { padding: 2px 3px 1px; }
+.card .wri { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; align-content: flex-start; background: var(--soft); border-radius: 4px; padding: 2px 3px; min-height: 0; }
+.card .wri .wl { font-size: 9.5px; font-weight: 700; padding: 0 1px 0 3px; width: auto; }
+.card .wri .wl:first-child { padding-left: 0; }
+.card .wri .wl.w { color: #b0413e; } .card .wri .wl.r { color: #2f8a4c; } .card .wri .wl.i { color: #5a5a7a; }
+.card .wri .wnone { font-size: 9px; color: var(--mut); }

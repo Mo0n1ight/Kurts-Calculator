@@ -105,12 +105,36 @@ function Stages({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
   </div>;
 }
 
+/** The ± button in a stat table's corner: opens the stages panel over the bottom of the card. */
+function StageBtn({set, open, setOpen}: {set: MonSet; open: boolean; setOpen: (o: boolean) => void}) {
+  const n = STAGE_STATS.filter(k => set.boosts?.[k]).length;
+  return <button className={'stgbtn' + (n ? ' on' : '') + (open ? ' open' : '')} title={n ? `${n} stat stage${n > 1 ? 's' : ''} set. Click to change.` : 'Stat stages (Swords Dance +2, Intimidate -1, ...)'}
+    onMouseDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); setOpen(!open); }}>±</button>;
+}
+function StagePop({set, onChange, setOpen}: {set: MonSet; onChange: (s: MonSet) => void; setOpen: (o: boolean) => void}) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const down = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (ref.current?.contains(t)) return;
+      if (t.closest?.('.stgbtn') && ref.current?.parentElement?.contains(t)) return; // its own ± button toggles it
+      setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', down, true); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('mousedown', down, true); document.removeEventListener('keydown', key); };
+  }, []);
+  return <div className="stgpop" ref={ref} onClick={e => e.stopPropagation()}>
+    <Stages set={set} onChange={onChange} /><button className="sdone" onClick={() => setOpen(false)}>Done</button></div>;
+}
+
 function WRI({set}: {set: MonSet}) {
   const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
+  // One flowing strip: the chips pack across the full width and wrap together, so no box runs out of room.
+  const group = (k: string, label: string, title: string, ts: string[]) => <React.Fragment key={k}>
+    <b className={'wl ' + k} title={title}>{label}</b>{ts.length ? ts.map(t => <TypeChip key={k + t} t={t} small abbr />) : <i className="wnone">–</i>}</React.Fragment>;
   return <div className="wri">
-    <div title="Weak to"><b>W</b>{w.weak.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
-    <div title="Resists"><b>R</b>{w.resist.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
-    <div title="Immune to"><b>I</b>{w.immune.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
+    {group('w', 'W', 'Weak to', w.weak)}{group('r', 'R', 'Resists', w.resist)}{w.immune.length > 0 && group('i', 'I', 'Immune to', w.immune)}
   </div>;
 }
 
@@ -130,7 +154,7 @@ function NatureSelect({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
     {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
   </select>;
 }
-function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => void}) {
+function ClassicStats({set, onChange, corner}: {set: MonSet; onChange: (s: MonSet) => void; corner?: React.ReactNode}) {
   const sp = getSpecies(set.species)!;
   const evs = set.evs || emptySP(), ivs = set.ivs || IV31();
   const total = STATS.reduce((t, k) => t + evs[k], 0);
@@ -148,7 +172,7 @@ function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
   const dv = (k: StatID) => Math.floor(ivs[k] / 2);
   const hpDV = ((dv('atk') % 2) << 3) | ((dv('def') % 2) << 2) | ((dv('spe') % 2) << 1) | (dv('spa') % 2);
   return <table className="stats astats cstats">
-    <thead><tr><th></th><th>Base</th><th className={total < MAX_EV_TOTAL ? 'left' : ''} title="EVs used">{total}</th><th title={gb ? 'DVs (0-15). HP DV comes from the others; SpA and SpD share one Special DV.' : 'IVs'}>{gb ? 'DV' : 'IV'}</th><th>Lv{levelOf(set)}</th></tr></thead>
+    <thead><tr><th>{corner}</th><th>Base</th><th className={total < MAX_EV_TOTAL ? 'left' : ''} title="EVs used">{total}</th><th title={gb ? 'DVs (0-15). HP DV comes from the others; SpA and SpD share one Special DV.' : 'IVs'}>{gb ? 'DV' : 'IV'}</th><th>Lv{levelOf(set)}</th></tr></thead>
     <tbody>{STATS.map(k => {
       const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
       return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
@@ -253,6 +277,7 @@ function MoveRow({move, learnable, onChange}: {move: string; learnable: string[]
 
 export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps}) {
   const sp = getSpecies(set.species);
+  const [stg, setStg] = useState(false);
   const info = usePokemon(set.species);
   const total = STATS.reduce((s, k) => s + set.sp[k], 0);
   const nat = NATURES.find(n => n.name === set.nature);
@@ -269,8 +294,8 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
     {sp && <>
       <AbilityItem set={set} onChange={onChange} burn nature={MODE === 'classic'} />
       <div className={'abody' + (MODE === 'classic' ? ' classic' : '')}>
-        {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} /> : <table className="stats astats">
-          <thead><tr><th></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
+        {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} /> : <table className="stats astats">
+          <thead><tr><th><StageBtn set={set} open={stg} setOpen={setStg} /></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
           <tbody>{STATS.map(k => {
             const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
             return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
@@ -284,7 +309,7 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
             onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
         </div>
       </div>
-      <Stages set={set} onChange={onChange} />
+      {stg && <StagePop set={set} onChange={onChange} setOpen={setStg} />}
       <WRI set={set} />
     </>}
   </div>;
@@ -294,12 +319,13 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
 export function StatCell({set, k, v, cls = ''}: {set: MonSet; k: StatID; v: number; cls?: string}) {
   const n = stageOf(set, k);
   if (!n) return <td className={'final ' + cls}>{v}</td>;
-  return <td className={`final ${cls} staged ${n > 0 ? 'up' : 'down'}`} title={`${v} before the ${n > 0 ? '+' : ''}${n} stage`}>{staged(v, n)}</td>;
+  return <td className={`final ${cls} staged ${n > 0 ? 'up' : 'down'}`} data-arrow={n > 0 ? '▲' : '▼'} title={`${v} before the ${n > 0 ? '+' : ''}${n} stage`}>{staged(v, n)}</td>;
 }
 
 // ---------------- Defender card ----------------
 export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; selected?: boolean; onSelect?: () => void}) {
   const sp = getSpecies(set.species);
+  const [stg, setStg] = useState(false);
   return <div className={'card def' + (sp ? '' : ' empty') + (selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
     onClick={e => { if (!(e.target as HTMLElement).closest('input,select,button')) onSelect?.(); }}>
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
@@ -308,19 +334,19 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
     {sp && MODE === 'classic' && <>
       <AbilityItem set={set} onChange={onChange} nature />
       <div className="abody classic dbody">
-        <ClassicStats set={set} onChange={onChange} />
+        <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} />
         <div className={'dmoves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Default level-up moveset (not listed for this trainer)' : 'Moves (edit them after flipping teams)'}>
           {set.moves.filter(Boolean).map((m, i) => { const mv = getMove(m); return <div key={i}>{mv && <TypeChip t={mv.type} small abbr />}<span>{m}</span></div>; })}
           {set.auto && <i>default moves</i>}
         </div>
       </div>
-      <Stages set={set} onChange={onChange} />
+      {stg && <StagePop set={set} onChange={onChange} setOpen={setStg} />}
       <WRI set={set} />
     </>}
     {sp && MODE === 'champions' && <>
       <AbilityItem set={set} onChange={onChange} />
       <table className="stats dstats">
-        <thead><tr><th></th><th>Base</th><th>0</th><th>0+</th><th>32</th><th>32+</th></tr></thead>
+        <thead><tr><th><StageBtn set={set} open={stg} setOpen={setStg} /></th><th>Base</th><th>0</th><th>0+</th><th>32</th><th>32+</th></tr></thead>
         <tbody>{STATS.map(k => <tr key={k} className={k === 'hp' || k === 'def' || k === 'spd' ? 'key' : ''}>
           <td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
           {k === 'hp'
@@ -328,7 +354,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
             : SPREADS.map(s => <StatCell key={s.label} set={set} k={k} v={statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')} />)}
         </tr>)}</tbody>
       </table>
-      <Stages set={set} onChange={onChange} />
+      {stg && <StagePop set={set} onChange={onChange} setOpen={setStg} />}
       <WRI set={set} />
     </>}
   </div>;
