@@ -110,6 +110,24 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
     all.sort((x, y) => y.r.avgPct - x.r.avgPct);
     return {rows: all, skipped};
   }, [attackers, cur?.d, field, bulks]);
+  // "All": every defender side by side, each with the attackers' moves ranked against it (exact sets only).
+  const canAll = MODE === 'classic' || exact;
+  const [allView, setAllView] = useState(false);
+  const showAll = canAll && allView && defs.length > 1;
+  const overview = useMemo(() => !showAll ? [] : defs.map(({d, i}) => {
+    const prof = defenderProfiles(d, true);
+    const list: {a: MonSet; move: string; h: Hit; r: MoveVsDef}[] = [];
+    for (const a of attackers) {
+      if (!getSpecies(a.species)) continue;
+      for (const m of a.moves) {
+        if (!m) continue;
+        const r = calcMoveVsDefender(a, d, m, field, prof);
+        if (r && !r.immune) list.push({a, move: m, h: r.hits[0], r});
+      }
+    }
+    list.sort((x, y) => y.h.maxPct + y.h.minPct - x.h.maxPct - x.h.minPct);
+    return {d, i, prof, list};
+  }), [showAll, attackers, defenders, field]);
   const itemNote = [...new Set(rows.map(x => x.r.itemNote).filter(Boolean))][0]
     ?.replace(/ counted$/, ' counted in KOs').replace(/: first hit only$/, ' counted on the first hit');
 
@@ -126,11 +144,29 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       if (e.key === 'ArrowRight') setSel(defs[(k0 + 1) % defs.length].i);
       if (e.key === 'ArrowLeft') setSel(defs[(k0 - 1 + defs.length) % defs.length].i);
     }}>
-      {defs.map(({d, i}) => <button key={i} role="tab" aria-selected={i === cur.i} className={i === cur.i ? 'on' : ''} onClick={() => setSel(i)} title={d.species}>
+      {canAll && defs.length > 1 && <button role="tab" aria-selected={showAll} className={'alltab' + (showAll ? ' on' : '')} onClick={() => setAllView(true)}
+        title="Every defender side by side, with the attackers' moves ranked against each one">All</button>}
+      {defs.map(({d, i}) => <button key={i} role="tab" aria-selected={!showAll && i === cur.i} className={!showAll && i === cur.i ? 'on' : ''} onClick={() => { setAllView(false); setSel(i); }} title={d.species}>
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
       <div className="unitsw" role="group" title="Show damage in the grid as HP or as % of the defender's HP">
         <button className={pct ? '' : 'on'} onClick={() => setPct(false)}>HP</button><button className={pct ? 'on' : ''} onClick={() => setPct(true)}>%</button></div>
     </div>
+    {showAll ? <>
+      <div className="dline"><b>All defenders</b><span className="muted">moves ranked by damage against each one · exact sets · first hit, no crit</span>{extra}</div>
+      <div className="gscroll"><div className="overview" style={{gridTemplateColumns: `repeat(${overview.length}, minmax(0, 1fr))`}}>
+        {overview.map(({d, i, prof, list}) => <div key={i} className="ovcol">
+          <button className="ovhead" onClick={() => { setAllView(false); setSel(i); }} title={`Open ${d.species}'s full grid`}>
+            <MiniSprite species={d.species} /><span className="ovname">{d.species}</span>
+            <span className="ovstats">{prof[0]?.hp} HP · {staged(prof[0]?.def, stageOf(d, 'def'))}/{staged(prof[0]?.spd, stageOf(d, 'spd'))} · Spe {battleSpeed(d, field)}</span></button>
+          {list.map(({a, move, h, r}, k) => { const mid = (h.minPct + h.maxPct) / 2; const n = h.ko?.n ?? 0;
+            return <div key={k} className="ovrow" style={{background: heat(mid), color: ink(mid)}} title={`${r.desc}\n${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%`}>
+              <span className="rk">{k + 1}</span><MiniSprite species={a.species} /><span className="mv">{move}</span>
+              <b>{n > 12 ? '12+' : n}{h.ko && h.ko.p < 1 && <sup>{h.ko.p < 0.01 ? '<1' : Math.min(99, Math.round(h.ko.p * 100))}%</sup>}</b>
+              <span className="dmg">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span></div>; })}
+          {!list.length && <div className="muted small">No damaging moves</div>}
+        </div>)}
+      </div></div>
+    </> : <>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
       {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span className={sc('def')}>Def {st('def', bulks[0]?.def)}{sn('def')}</span><span className={sc('spd')}>SpD {st('spd', bulks[0]?.spd)}{sn('spd')}</span><span className={sc('spe')}>Spe {battleSpeed(cur.d, field)}{sn('spe')}</span></>
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span className={sc('def')}>Def {rng('def')}{sn('def')}</span>
@@ -153,6 +189,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         </tr>;
       })}</tbody>
     </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
+    </>}
   </div>;
 }
 
