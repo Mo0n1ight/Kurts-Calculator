@@ -2,6 +2,10 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.29 (alpha, in testing)
+
+- Moves: picking a move from the drop-down list now takes effect right away on every move slot. Before, picking from the list without typing could leave slots 2-4 on the old move until you pressed Enter.
+
 ## 0.28
 
 - Unburden: a Pokémon with Unburden and no held item has its Speed doubled. Take the item off the card once it's used (a Grassy Seed, a Sitrus Berry) and the speed badges follow.

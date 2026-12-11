@@ -247,16 +247,20 @@ function MovePicker({value, onChange, options}: {value: string; onChange: (v: st
     const up = r.bottom / z + 300 > window.innerHeight / z;
     setPos({left: r.left / z, top: up ? r.top / z - 2 : r.bottom / z + 2, up});
   };
-  const pick = (n: string) => { setText(n); setOpen(false); onChange(n); ref.current?.blur(); };
+  // A pick from the list is the change: the blur that follows must not commit the old text over it (picking without
+  // typing left the old move in the box's text, and the card kept it).
+  const picked = React.useRef(false);
+  const pick = (n: string) => { picked.current = true; setText(n); setOpen(false); if (n !== value) onChange(n); ref.current?.blur(); };
   const commit = () => {
     setOpen(false);
-    if (!text.trim()) { onChange(''); return; }
+    if (picked.current) { picked.current = false; return; }
+    if (!text.trim()) { if (value) onChange(''); return; }
     const hit = MOVE_NAMES.find(v => v.toLowerCase() === q);
-    if (hit) onChange(hit); else setText(value);
+    if (hit && hit !== value) onChange(hit); else if (!hit) setText(value);
   };
   return <>
     <input ref={ref} className="move" value={text} placeholder="Move"
-      onFocus={e => { place(); setOpen(true); e.target.select(); }}
+      onFocus={e => { picked.current = false; place(); setOpen(true); e.target.select(); }}
       onChange={e => { setText(e.target.value); if (!open) { place(); setOpen(true); } }}
       onBlur={commit}
       onKeyDown={e => {
