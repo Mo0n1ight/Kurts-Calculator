@@ -86,7 +86,7 @@ jobs:
   mac:
     needs: build
     if: github.event_name != 'schedule' || needs.build.outputs.updated == 'true'
-    runs-on: macos-14
+    runs-on: macos-latest   # Apple Silicon
     steps:
       - name: Checkout
         run: |
