@@ -24,7 +24,16 @@ export const HEAT_GRADIENT = `linear-gradient(90deg,${STOPS.map(s => heat(s[0]))
 const plusNature = (k: StatID) => NATURES.find(n => n.plus === k && n.minus !== k)!.name;
 const r1 = (x: number) => Math.round(x);
 
-function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
+// Damage shown in the grid cells as HP numbers or % of the defender's HP. Saved, and shared with the legend.
+const PCT_KEY = 'kurt-grid-pct';
+export function useGridPct(): [boolean, (v: boolean) => void] {
+  const [pct, setPct] = useState(() => localStorage.getItem(PCT_KEY) === '1');
+  useEffect(() => { const f = () => setPct(localStorage.getItem(PCT_KEY) === '1'); window.addEventListener('kurt-grid-pct', f); return () => window.removeEventListener('kurt-grid-pct', f); }, []);
+  return [pct, v => { localStorage.setItem(PCT_KEY, v ? '1' : '0'); window.dispatchEvent(new Event('kurt-grid-pct')); }];
+}
+const pctText = (x: number) => (x >= 100 ? Math.round(x) : x.toFixed(1));
+
+function Cell({h, label, stat, pct}: {h: Hit; label: string; stat: string; pct?: boolean}) {
   const mid = (h.minPct + h.maxPct) / 2;
   const k = h.ko!;
   const n = k.n;
@@ -32,7 +41,7 @@ function Cell({h, label, stat}: {h: Hit; label: string; stat: string}) {
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
   return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
-    <span className="hp">{h.min}-{h.max}</span>
+    <span className="hp">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span>
   </td>;
 }
 
@@ -81,6 +90,7 @@ function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
 export function DefenderView({attackers, defenders, field, sel, setSel, extra}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
   sel: number; setSel: (i: number) => void; extra?: React.ReactNode}) {
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
+  const [pct, setPct] = useGridPct();
   const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
   const cur = defs[k0];
   const bulks = useMemo(() => (cur ? defenderProfiles(cur.d) : []), [MODE === 'classic' ? cur?.d : cur?.d.species]);
@@ -118,6 +128,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
     }}>
       {defs.map(({d, i}) => <button key={i} role="tab" aria-selected={i === cur.i} className={i === cur.i ? 'on' : ''} onClick={() => setSel(i)} title={d.species}>
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
+      <div className="unitsw" role="group" title="Show damage in the grid as HP or as % of the defender's HP">
+        <button className={pct ? '' : 'on'} onClick={() => setPct(false)}>HP</button><button className={pct ? 'on' : ''} onClick={() => setPct(true)}>%</button></div>
     </div>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
       {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span className={sc('def')}>Def {st('def', bulks[0]?.def)}{sn('def')}</span><span className={sc('spd')}>SpD {st('spd', bulks[0]?.spd)}{sn('spd')}</span><span className={sc('spe')}>Spe {battleSpeed(cur.d, field)}{sn('spe')}</span></>
@@ -137,7 +149,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
             <SpeedTag a={a} d={cur.d} field={field} /></td>
-          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} />)}
+          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} />)}
         </tr>;
       })}</tbody>
     </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}
@@ -145,7 +157,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
 }
 
 export function Legend() {
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: HP damage per hit. Hover a cell for the % of HP. Speed badge: green outspeeds every spread, red is slower than every spread, yellow depends. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · HP damage per hit · hover for % · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
+  const [pct] = useGridPct();
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green outspeeds every spread, red is slower than every spread, yellow depends. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
+    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">fast</i><i className="spe tie">depends</i><i className="spe slow">slow</i></span>
   </div>;
 }
