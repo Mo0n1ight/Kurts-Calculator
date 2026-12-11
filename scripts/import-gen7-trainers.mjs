@@ -13,6 +13,8 @@ if (!['sm', 'usum'].includes(game)) { console.error('usage: node scripts/import-
 const read = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const PACK = new URL(`../src/packs/${game}.json`, import.meta.url);
 const dump = read(`./data/${game}-trainers.json`), places = read('./data/usum-trainer-places.json');
+// Serebii's location pages: each trainer by name and team (scripts/read-serebii-alola.py).
+const serebii = read('./data/serebii-alola-trainers.json').filter(t => t.game === game || t.game === 'both');
 const id = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const ALOLA = new Set('rattata raticate raichu sandshrew sandslash vulpix ninetales diglett dugtrio meowth persian geodude graveler golem grimer muk exeggutor marowak'.split(' '));
 const SILVALLY = 'Normal Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Water Grass Electric Psychic Ice Dragon Dark Fairy'.split(' ');
@@ -65,7 +67,9 @@ for (const t of dump) {
   const ace = Math.max(...t.team.map(m => m.level));
   const here = game === 'usum' ? (usumAt.get(n) || []).filter(p => p.id === t.id) : (usumAt.get(n) || []).sort((a, b) => Math.abs(a.ace - ace) - Math.abs(b.ace - ace));
   // Ultra Sun/Moon's Kantonian Gym in Malie City isn't among Photonic Sun's places.
-  const loc = here[0]?.loc || (/^Kantonian Gym /.test(n) ? 'Malie City' : undefined);
+  const tk = t.team.map(m => `${sp(m.species)}@${m.level}`).sort().join(',');
+  const seen = serebii.filter(x => id(x.trainer) === id(n)), same = seen.filter(x => x.party.map(([s, l]) => `${sp(s)}@${l}`).sort().join(',') === tk);
+  const loc = (same[0] || (seen.length === 1 ? seen[0] : null))?.loc || here[0]?.loc || (/^Kantonian Gym /.test(n) ? 'Malie City' : undefined);
   if (!loc || SKIP.test(loc)) { unplaced++; continue; }
   pack.trainers.push({id: `t${t.id}`, name: n, battle: t.battle === 'Singles' ? 'Singles' : 'Doubles', ar: area(loc), reg: 1, mons: mons(t)});
   added++;
