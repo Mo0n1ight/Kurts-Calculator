@@ -88,6 +88,9 @@ import('../src/engine').then(E => {
   ok(E.battleSpeed(swamp, {...E.defaultField(), weather: 'Sun'}) === s0, 'Swift Swim does nothing in sun');
   ok(E.battleSpeed(swamp, {...E.defaultField(), tailwind: true}, 'atk') === s0 * 2 && E.battleSpeed(swamp, {...E.defaultField(), tailwind: true}, 'def') === s0, 'Tailwind is per side');
   ok(E.battleSpeed(swamp, {...E.defaultField(), weather: 'Rain', tailwindDef: true}, 'def') === s0 * 4, 'Swift Swim + Tailwind');
+  // Unburden: Speed x2 once the item is gone (no item on the card).
+  const hawlu = {...mk('Hawlucha', ''), ability: 'Unburden', item: 'Grassy Seed'};
+  ok(E.battleSpeed({...hawlu, item: ''}, E.defaultField()) === E.battleSpeed(hawlu, E.defaultField()) * 2, 'Unburden doubles Speed without an item');
   // Champions: an ally's Steely Spirit powers up Steel moves x1.5 (and only Steel moves).
   const gambit = {...mk('Kingambit', ''), moves: ['Iron Head', 'Sucker Punch', '', '']};
   ok(dmg(gambit, 'Iron Head', {steelySpirit: true}) >= 1.45 * dmg(gambit, 'Iron Head', {}), 'Steely Spirit ally (Champions)');

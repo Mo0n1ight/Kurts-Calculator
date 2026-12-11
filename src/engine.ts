@@ -389,6 +389,8 @@ export function fieldSpeedMod(set: MonSet, field: FieldState, side: 'atk' | 'def
   if ((ab === 'Swift Swim' && w === 'Rain') || (ab === 'Chlorophyll' && w === 'Sun') || (ab === 'Sand Rush' && w === 'Sand') ||
       (ab === 'Slush Rush' && w === 'Snow') || (ab === 'Surge Surfer' && t === 'Electric')) m *= 2;
   else if (ab === 'Quick Feet' && set.status) m *= 1.5;
+  // Unburden: once its item is gone (take it off the card), Speed doubles.
+  else if (ab === 'Unburden' && !set.item) m *= 2;
   else if ((ab === 'Protosynthesis' && (w === 'Sun' || set.item === 'Booster Energy')) || (ab === 'Quark Drive' && (t === 'Electric' || set.item === 'Booster Energy'))) {
     const st = (['atk', 'def', 'spa', 'spd', 'spe'] as StatID[]).map(k => staged(monStat(set, k), set.boosts?.[k]));
     if (st[4] > Math.max(...st.slice(0, 4))) m *= 1.5;

@@ -4,6 +4,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.28 (alpha, in testing)
 
+- Unburden: a Pokémon with Unburden and no held item has its Speed doubled. Take the item off the card once it's used (a Grassy Seed, a Sitrus Berry) and the speed badges follow.
 - Nuzlocke: Omega Ruby / Alpha Sapphire boss teams now use the game's real IVs (all 46 teams, from a dump of the game's trainer data), instead of assuming 31. For example, gym leaders have 20 and Steven has 30.
 - Nuzlocke: Omega Ruby / Alpha Sapphire now has its regular trainers, 370 of them, each placed on its route (Route 102's Youngster Calvin, the gym trainers, Team Magma / Aqua Grunts and so on), with the game's real IVs, abilities, held items and moves. Omega Ruby shows Team Magma's grunts and Alpha Sapphire Team Aqua's. Trainers you can only fight after a later badge show up as a "later visit" row where the game reaches them.
 - Nuzlocke: Sun / Moon and Ultra Sun / Ultra Moon now use the games' own trainer data, read from the games themselves: every boss and regular trainer has its real IVs, EVs, natures, abilities, held items and moves (Hala's Pokémon, for example, have 252 EVs in two stats). Regular trainers are on their routes, placed from Serebii's location pages: 283 in Sun / Moon, 358 in Ultra Sun / Ultra Moon.
