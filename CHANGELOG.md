@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.28 (alpha, in testing)
+## 0.28
 
 - Unburden: a Pokémon with Unburden and no held item has its Speed doubled. Take the item off the card once it's used (a Grassy Seed, a Sitrus Berry) and the speed badges follow.
 - Nuzlocke: Omega Ruby / Alpha Sapphire boss teams now use the game's real IVs (all 46 teams, from a dump of the game's trainer data), instead of assuming 31. For example, gym leaders have 20 and Steven has 30.
