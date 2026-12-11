@@ -186,7 +186,8 @@ export function trainerAreas(trainers: Trainer[], doc: [string, string[]][] | nu
       if (i != null) add(area, i);
     }
   }
-  trainers.forEach((t, i) => { if (!used.has(i)) { const a = nameArea(t.name); if (a) add(a, i); } });
+  // Then the area in the name, then Serebii's location pages (sar: scripts/apply-serebii.mjs) for the rest.
+  trainers.forEach((t, i) => { if (!used.has(i)) { const a = nameArea(t.name) || t.sar; if (a) add(a, i); } });
   return [...out];
 }
 /** Whether area id `a` starts with `b` as a whole name ("route204south" with "route204", but not "route204" with "route2"). */
@@ -249,12 +250,13 @@ const CHECKED: Record<string, string> = {
   ek: "Every battle is rebuilt from the Emerald Kaizo documentation (EK Mastersheet, and Rival Teams for all six player and starter choices), in battle order with its place. Dynamic Calc's data had split each team by level; abilities come from it and from EK Learnsets.",
   pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
-  xy: "IVs are the game's own for all 54 boss teams (a dump of Pokémon X's trainer data). Natures aren't in it, so they're neutral.",
+  xy: "IVs are the game's own for the 54 boss teams and 268 regular trainers (a dump of Pokémon X's trainer data); the regular trainers are placed on their routes from Serebii's location pages. Natures aren't in the dump, so they're neutral.",
   oras: "Boss teams and 370 regular trainers, with the game's own IVs, abilities, items and moves (a pk3DS dump of Omega Ruby/Alpha Sapphire's trainer data, violll/pokemonDataTools). Regular trainers are placed on their routes from Bulbapedia's ORAS trainer tables, and Team Magma / Aqua Grunts from Waypoint's ORAS data, each version showing its own team. Natures aren't in the dump, so they're neutral; Match Call rematches are left out.",
   swsh: "IVs and natures are the game's own for 85 teams (every gym leader, Hop, Bede, Marnie and Leon, and many route trainers), from the trainer data of Spiderc's SwSh routing calc. Trainers its route skips (the Isle of Armor and Crown Tundra, Hop's first battle, Bede at Galar Mine No. 2) are assumed to have 31 IVs and neutral natures.",
   usum: "Every team is the game's own: IVs, EVs, natures, abilities, items and moves, read from a RomFS dumped from the game. 358 regular trainers are placed on their routes from Serebii's Alola location pages, and by trainer number from Photonic Sun's trainer places (an Ultra Sun hack that keeps the game's trainers). Totem battles aren't trainers, so they keep the league data's teams; the post-game Rainbow Rocket grunts aren't placed.",
   sm: "Every team is the game's own: IVs, EVs, natures, abilities, items and moves, read from a RomFS dumped from the game. 283 regular trainers are placed on their routes from Serebii's Alola location pages, or else where the Ultra Sun/Moon trainer of the same name stands. Totem battles aren't trainers, so they keep the league data's teams.",
-  ...Object.fromEntries(['bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
+  bdsp: "Boss teams from the league data; 439 regular trainers from Serebii's location pages, each on its route, with their Pokémon, levels, moves and items. IVs aren't on Serebii, so they're assumed to be 31 and natures neutral.",
+  sv: "Boss teams from the league data; 297 regular trainers from Serebii's location pages, each on its route, with their Pokémon, levels, moves and items. IVs aren't on Serebii, so they're assumed to be 31 and natures neutral.",
 };
 // The hack's own documentation, where it's known.
 const HACK_DOCS: Record<string, SourceLink[]> = {
