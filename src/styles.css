@@ -18,7 +18,7 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .small { font-size: 11px; font-weight: 400; }
 
 .app { width: 1920px; height: 1030px; padding: 8px; display: grid; gap: 8px;
-  grid-template-columns: 968px 156px 772px; grid-template-rows: 56px 510px minmax(0, 1fr);
+  grid-template-columns: 968px 156px 772px; grid-template-rows: 56px 486px minmax(0, 1fr);
   grid-template-areas: "top top top" "atk field def" "bot bot bot"; }
 .bottom { grid-area: bot; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px; min-height: 0; }
 .top { grid-area: top; display: flex; align-items: center; gap: 10px; background: linear-gradient(180deg, var(--wood2), var(--wood)); color: #fff;
@@ -53,7 +53,7 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .seg button.on, .tog.on { background: var(--wood); color: #fff; border-color: var(--wood); }
 
 /* Team cards: 3 x 2 */
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 236px); gap: 6px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 224px); gap: 6px; }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; background: #fffafc; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .card.empty { background: var(--soft); }
 .card.sel { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink) inset; }
@@ -505,12 +505,3 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .cards .card { gap: 3px; }
 .card .stats td { height: 15px; }
 .wri > div { padding: 2px 3px 1px; }
-.card .wri { display: flex; flex-direction: column; gap: 2px; background: none; padding: 0; }
-.card .wri .wrow { display: flex; align-items: flex-start; gap: 4px; padding: 1px 3px; border-radius: 4px; min-height: 0; background: var(--soft); }
-.card .wri .wrow b { flex: none; width: 34px; font-size: 9px; font-weight: 700; line-height: 13px; color: var(--mut); }
-.card .wri .wrow span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px; }
-.card .wri .wrow.w { background: #fdeeee; } .card .wri .wrow.w b { color: #b0413e; }
-.card .wri .wrow.r { background: #ecf7ef; } .card .wri .wrow.r b { color: #2f8a4c; }
-.card .wri .wrow.i { background: #f0f0f5; } .card .wri .wrow.i b { color: #5a5a7a; }
-.card .wri .wnone { font-size: 9px; color: var(--mut); line-height: 13px; }
-.card .wri .wrow span > * { flex: none; }

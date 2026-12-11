@@ -128,14 +128,30 @@ function StagePop({set, onChange, setOpen}: {set: MonSet; onChange: (s: MonSet) 
     <Stages set={set} onChange={onChange} /><button className="sdone" onClick={() => setOpen(false)}>Done</button></div>;
 }
 
+
+
+/** Smallest box width (in card px) that fits a label plus these chips in `lines` rows, packing left to right. */
+function boxWidth(ts: string[], lines: number) {
+  const items = [10, ...ts.map(t => (t.includes(' ') ? 37 : 27))]; // label, then chips (×4 / ¼ chips are wider)
+  const fits = (w: number) => { let rows = 1, x = 0; for (const it of items) { if (x && x + 2 + it > w) { rows++; x = it; } else x += (x ? 2 : 0) + it; } return rows <= lines; };
+  let w = Math.max(...items);
+  while (!fits(w)) w += 2;
+  return w + 6;
+}
+/** Weak / Resist / Immune boxes. Widths are split so all three need as few rows as possible, so nothing spills off the card. */
 function WRI({set}: {set: MonSet}) {
   const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
-  // Three tinted rows, one per matchup, each with its own label, so it is clear where one list ends and the next begins.
-  const row = (k: string, label: string, title: string, ts: string[]) =>
-    <div className={'wrow ' + k} title={title}><b>{label}</b>
-      <span>{ts.length ? ts.map(t => <TypeChip key={t} t={t} small abbr />) : <i className="wnone">none</i>}</span></div>;
-  return <div className="wri">
-    {row('w', 'Weak', 'Weak to', w.weak)}{row('r', 'Resist', 'Resists', w.resist)}{row('i', 'Immune', 'Immune to', w.immune)}
+  const cols = useMemo(() => {
+    const lists = [w.weak, w.resist, w.immune];
+    for (let lines = 1; lines < 8; lines++) {
+      const ws = lists.map(l => boxWidth(l, lines));
+      if (ws.reduce((a, b) => a + b, 0) + 6 <= 232 || lines === 7) return ws.map(x => `minmax(0, ${x}fr)`).join(' ');
+    }
+  }, [w]);
+  return <div className="wri" style={{gridTemplateColumns: cols}}>
+    <div title="Weak to"><b>W</b>{w.weak.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
+    <div title="Resists"><b>R</b>{w.resist.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
+    <div title="Immune to"><b>I</b>{w.immune.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
   </div>;
 }
 
