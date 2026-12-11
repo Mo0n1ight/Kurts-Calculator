@@ -551,3 +551,10 @@ html.dark .ovhead { border-color: var(--line); }
 html.dark .stats th .stgbtn.on, html.dark .dtabs .unitsw button.on { background: var(--pink); color: #fff; }
 html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .gscroll.ovscroll { overflow-x: auto; }
+/* Clear mode: each card is covered by a mask; click to pick it for clearing. */
+.pickmask { position: absolute; inset: 0; z-index: 5; cursor: pointer; background: rgba(255, 255, 255, .35); border-radius: 8px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 6px; }
+.pickmask:hover { background: rgba(255, 220, 235, .45); }
+.pickmask span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--pink); background: #fff; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
+.pickmask.on { background: rgba(230, 80, 140, .18); box-shadow: 0 0 0 2px var(--pink) inset; }
+.pickmask.on span { background: var(--pink); }
+.clearbar { display: inline-flex; gap: 4px; }

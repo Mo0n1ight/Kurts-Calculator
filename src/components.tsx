@@ -50,7 +50,14 @@ function Sprite({species}: {species: string}) {
   return <div className="sprite">{src ? <img src={src} alt="" /> : <span>{species ? species[0] : '?'}</span>}</div>;
 }
 
-export interface DragProps { handle: React.HTMLAttributes<HTMLSpanElement> & {draggable: boolean}; card: React.HTMLAttributes<HTMLDivElement>; over: boolean; dragging: boolean }
+export interface DragProps { handle: React.HTMLAttributes<HTMLSpanElement> & {draggable: boolean}; card: React.HTMLAttributes<HTMLDivElement>; over: boolean; dragging: boolean;
+  /** Clear mode: the card is covered by a mask that picks it for clearing. */
+  picking?: boolean; picked?: boolean; onPick?: () => void }
+function PickMask({drag}: {drag?: DragProps}) {
+  if (!drag?.picking) return null;
+  return <div className={'pickmask' + (drag.picked ? ' on' : '')} title={drag.picked ? 'Picked to clear: click to unpick' : 'Click to pick this card to clear'}
+    onClick={e => { e.stopPropagation(); drag.onPick?.(); }}><span>{drag.picked ? '✓' : ''}</span></div>;
+}
 
 function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; children?: React.ReactNode}) {
   const sp = getSpecies(set.species);
@@ -310,6 +317,7 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
   };
   return <div className={'card atk' + (asDef ? ' def exactdef' : '') + (sp ? '' : ' empty') + (asDef?.selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
     onClick={asDef ? e => { if (!(e.target as HTMLElement).closest('input,select,button')) asDef.onSelect?.(); } : undefined}>
+    <PickMask drag={drag} />
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
       {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
       {sp && MODE === 'champions' && !asDef && <NatureSelect set={set} onChange={onChange} />}
@@ -368,6 +376,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect, exac
   const [stg, setStg] = useState(false);
   return <div className={'card def' + (sp ? '' : ' empty') + (selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
     onClick={e => { if (!(e.target as HTMLElement).closest('input,select,button')) onSelect?.(); }}>
+    <PickMask drag={drag} />
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
       {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
     </SpeciesHeader>

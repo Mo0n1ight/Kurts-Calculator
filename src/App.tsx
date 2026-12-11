@@ -194,12 +194,38 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
   const [page, setPageState] = useState<'calc' | 'box' | 'nuz'>(() => (sessionStorage.getItem('kurt-page') as 'box' | 'nuz') || 'calc');
   const setPage = (f: 'calc' | 'box' | 'nuz' | ((p: 'calc' | 'box' | 'nuz') => 'calc' | 'box' | 'nuz')) => setPageState(p => {
     const n = typeof f === 'function' ? f(p) : f; try { sessionStorage.setItem('kurt-page', n); } catch { /* ignore */ } return n; });
-  const moveMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
+  // Dropping a card on another swaps the two: dropping bench #7 on top-6 #2 sends #2 to #7.
+  const swapMon = (team: 'A' | 'B', from: number, to: number) => setS(p => {
     if (from === to) return p;
     const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]];
-    const [m] = t.splice(from, 1); t.splice(to, 0, m);
+    [t[from], t[to]] = [t[to], t[from]];
     return {...p, [k]: t};
   });
+  // Dropping on the Top 6 / Bench 4 tab itself: into that section's first empty slot, if it has one.
+  const dropOnTab = (team: 'A' | 'B', from: number, v: 'top' | 'bench') => {
+    const t = team === 'A' ? s.teamA : s.teamB;
+    const slots = v === 'top' ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9];
+    if (slots.includes(from)) return;
+    const to = slots.find(i => !t[i]?.species);
+    if (to !== undefined) swapMon(team, from, to);
+  };
+  // Clear mode: pick cards, then clear just those.
+  const [clearing, setClearing] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const endClear = () => { setClearing(false); setPicked(new Set()); };
+  const clearPicked = () => {
+    setS(p => {
+      const a = p.teamA.map((m, i) => (picked.has('A' + i) ? emptySet() : m)), b = p.teamB.map((m, i) => (picked.has('B' + i) ? emptySet() : m));
+      const empty = (t: MonSet[]) => t.every(m => !m.species);
+      return {...p, teamA: a, teamB: b, trainer: empty(b) ? undefined : p.trainer};
+    });
+    endClear();
+  };
+  useEffect(() => {
+    if (!clearing) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') endClear(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [clearing]);
   const dragProps = (team: 'A' | 'B', i: number): DragProps => ({
     handle: {
       draggable: true,
@@ -212,17 +238,19 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     },
     card: {
       onDragOver: e => { if (drag?.team === team) { e.preventDefault(); if (drag.over !== i) setDrag({...drag, over: i}); } },
-      onDrop: e => { e.preventDefault(); if (drag?.team === team) moveMon(team, drag.from, i); setDrag(null); },
+      onDrop: e => { e.preventDefault(); if (drag?.team === team) swapMon(team, drag.from, i); setDrag(null); },
     },
     over: drag?.team === team && drag.over === i && drag.from !== i,
     dragging: drag?.team === team && drag.from === i,
+    picking: clearing, picked: picked.has(team + i),
+    onPick: () => setPicked(p => { const n = new Set(p); if (!n.delete(team + i)) n.add(team + i); return n; }),
   });
   const range = (team: 'A' | 'B') => (view[team] === 'top' ? [0, 1, 2, 3, 4, 5] : [6, 7, 8, 9]);
   const BenchTabs = ({team}: {team: 'A' | 'B'}) => <div className="seg small benchtabs">
     {(['top', 'bench'] as const).map(v => <button key={v} className={view[team] === v ? 'on' : ''} onClick={() => setView(p => ({...p, [team]: v}))}
       onDragOver={e => { if (drag?.team === team) { e.preventDefault(); if (view[team] !== v) setView(p => ({...p, [team]: v})); } }}
-      onDrop={e => { e.preventDefault(); if (drag?.team === team) moveMon(team, drag.from, v === 'top' ? 5 : 9); setDrag(null); }}
-      title="Drag a card's number onto this to move it here">{v === 'top' ? 'Top 6' : 'Bench 4'}</button>)}
+      onDrop={e => { e.preventDefault(); if (drag?.team === team) dropOnTab(team, drag.from, v); setDrag(null); }}
+      title="Drag a card's number over this to open it, then drop it on a card to swap the two. Dropped here, it goes to the first empty slot.">{v === 'top' ? 'Top 6' : 'Bench 4'}</button>)}
   </div>;
   const setTeam = (isA: boolean, i: number, m: MonSet) => setS(p => {
     const k = isA ? 'teamA' : 'teamB'; const t = [...p[k]]; t[i] = m; return {...p, [k]: t};
@@ -275,7 +303,11 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
-      <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
+      {clearing ? <span className="clearbar">
+        <button className="primary" disabled={!picked.size} onClick={clearPicked}>Clear {picked.size || ''} picked</button>
+        <button onClick={() => { setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined})); endClear(); }}>Clear all</button>
+        <button onClick={endClear}>Cancel</button>
+      </span> : <button onClick={() => { setClearing(true); setPicked(new Set()); }} title="Pick the cards to clear">Clear</button>}
     </header>
     {paste && <ShowdownModal teamA={s.teamA} teamB={s.teamB} onClose={() => setPaste(false)}
       onPut={(team, sets) => { setS(p => { const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]]; sets.slice(0, 10).forEach((m, i) => { t[i] = m; }); for (let i = sets.length; i < 6; i++) t[i] = emptySet(); return {...p, [k]: t}; }); setPage('calc'); }} />}
