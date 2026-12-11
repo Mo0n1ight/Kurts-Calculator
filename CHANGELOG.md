@@ -2,6 +2,10 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.27 (alpha, in testing)
+
+- Dark mode fixes: the defender headers in the All tab, the ± stage button and pop-up, and the HP / % switch now follow dark mode instead of staying white.
+
 ## 0.26
 
 - New **HP / %** switch at the right end of the defender tabs above the matchup grid. It shows each cell's damage as HP numbers or as % of the defender's HP, and remembers your choice. Hovering a cell still shows both.

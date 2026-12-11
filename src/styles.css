@@ -545,3 +545,8 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .ovrow .ln .mv { flex: 0 1 auto; }
 .ovrow .ln .dmg, .ovrow .ln .ko { margin-left: auto; padding-left: 8px; }
 .ovrow .ln .dmg { font-size: 10px; letter-spacing: .2px; }
+/* Dark mode for the newer pieces: All tab headers, stage button and pop-up, HP / % switch. */
+html.dark .ovhead, html.dark .stats th .stgbtn, html.dark .stgpop, html.dark .dtabs .unitsw button { background: var(--card); color: var(--ink, inherit); }
+html.dark .ovhead { border-color: var(--line); }
+html.dark .stats th .stgbtn.on, html.dark .dtabs .unitsw button.on { background: var(--pink); color: #fff; }
+html.dark .stats th .stgbtn.on { background: #2f8a4c; }
