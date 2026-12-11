@@ -4,7 +4,7 @@ import {MAINLINE} from './nuzdata';
 import {PACKS, loadPack} from './packload';
 import {VERSION_GROUP, PackMon} from './packgen';
 import {defaultMoves, useSprite} from './pokeapi';
-import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
+import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps, FieldCtx} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
 import {fetchMeta, META_SNAPSHOT, META_FORMAT_LABEL, metaToSet} from './meta';
@@ -138,7 +138,8 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
       <Toggle on={!!f.swordRuin} set={v => u({swordRuin: v})}>Sword Ruin</Toggle><Toggle on={!!f.beadsRuin} set={v => u({beadsRuin: v})}>Beads Ruin</Toggle>
       <Toggle on={!!f.tabletsRuin} set={v => u({tabletsRuin: v})}>Tablets Ruin</Toggle><Toggle on={!!f.vesselRuin} set={v => u({vesselRuin: v})}>Vessel Ruin</Toggle></div>}
     <div className="flabel">Attacker</div>
-    <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Crit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle></div>
+    <div className="togs"><Toggle on={f.crit} set={v => u({crit: v})}>Crit</Toggle><Toggle on={f.helpingHand} set={v => u({helpingHand: v})}>Helping Hand</Toggle>
+      {(gen.num || 9) >= 4 && <Toggle on={!!f.tailwind} set={v => u({tailwind: v})}>Tailwind</Toggle>}</div>
     {(gen.num || 9) >= 9 && <>
     <label className="fsel" title="The attacker's teammates that have fainted: Last Respects gains 50 power for each, and Supreme Overlord boosts by 10% each (up to 5)">Fainted allies<select value={f.fainted || 0} onChange={e => u({fainted: +e.target.value})}>{[0, 1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
     <label className="fsel" title="Times the attacker has been hit: Rage Fist gains 50 power for each (up to 6)">Times hit<select value={f.rageHits || 0} onChange={e => u({rageHits: +e.target.value})}>{[0, 1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label></>}
@@ -150,7 +151,7 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
     <div className="flabel">Defender</div>
     <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Scr</Toggle>
       <Toggle on={f.auroraVeil} set={v => u({auroraVeil: v})}>Aurora Veil</Toggle><Toggle on={f.friendGuard} set={v => u({friendGuard: v})}>Friend Guard</Toggle>
-      <Toggle on={f.stealthRock} set={v => u({stealthRock: v})}>Stealth Rock</Toggle></div>
+      <Toggle on={f.stealthRock} set={v => u({stealthRock: v})}>Stealth Rock</Toggle>{(gen.num || 9) >= 4 && <Toggle on={!!f.tailwindDef} set={v => u({tailwindDef: v})}>Tailwind</Toggle>}</div>
     {badgeRules() && <label className="fsel" title="Badges held by Team A (your team). Gen 2-3 games boost your stats, and in Gen 2 your moves' types, as you earn them.">Badges (A)<select value={f.badges} onChange={e => u({badges: +e.target.value})}>
       {Array.from({length: badgeRules()!.max + 1}, (_, n) => <option key={n} value={n}>{n}</option>)}</select></label>}
     <label className="fsel">Spikes<select value={f.spikes} onChange={e => u({spikes: +e.target.value})}>{[0, 1, 2, 3].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
@@ -257,7 +258,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
 
   const atkTeam: 'A' | 'B' = atkIsA ? 'A' : 'B', defTeam: 'A' | 'B' = atkIsA ? 'B' : 'A';
   const pooled = pool === 'all' ? calcAtk : calcAtk.slice(0, 6);
-  return <div className="app">
+  return <FieldCtx.Provider value={s.field}><div className="app">
     <Datalists />
     <header className="top">
       <Brand />
@@ -310,7 +311,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     </section>
     </div>
     </>}
-  </div>;
+  </div></FieldCtx.Provider>;
 }
 
 /** Pokémon Showdown's team text in and out: paste a team into Team A or B, or copy one out for Showdown's Teambuilder. */

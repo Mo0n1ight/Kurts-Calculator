@@ -158,6 +158,7 @@ export interface FieldState {
   reflect: boolean; lightScreen: boolean; auroraVeil: boolean; friendGuard: boolean;
   stealthRock: boolean; spikes: number;
   badges: number; // Gen 2-3 games: badges held by Team A (the player)
+  tailwind?: boolean; tailwindDef?: boolean; // Tailwind on the attackers' / defenders' side (Speed x2)
 }
 export const defaultField = (): FieldState => ({
   gameType: 'Doubles', weather: '', terrain: '', gravity: false, magicRoom: false, wonderRoom: false,
@@ -165,6 +166,7 @@ export const defaultField = (): FieldState => ({
   battery: false, powerSpot: false, steelySpirit: false, flowerGift: false, charge: false,
   swordRuin: false, beadsRuin: false, tabletsRuin: false, vesselRuin: false,
   reflect: false, lightScreen: false, auroraVeil: false, friendGuard: false, stealthRock: false, spikes: 0, badges: 0,
+  tailwind: false, tailwindDef: false,
 });
 
 function toField(f: FieldState) {
@@ -378,11 +380,29 @@ export function itemSpeedMod(set: MonSet) {
   }
 }
 export const withItemSpeed = (spe: number, set: MonSet) => Math.floor(spe * itemSpeedMod(set));
-export function battleSpeed(set: MonSet, field: FieldState) {
+/** Speed from the field: weather / terrain abilities (Swift Swim, Chlorophyll, Sand Rush, Slush Rush, Surge Surfer),
+ *  Quick Feet, Protosynthesis / Quark Drive on Speed, and Tailwind on that side. As in Smogon's getFinalSpeed. */
+export function fieldSpeedMod(set: MonSet, field: FieldState, side: 'atk' | 'def' = 'atk') {
+  const w = field.weather, t = field.terrain, ab = set.ability || '';
+  let m = 1;
+  if ((ab === 'Swift Swim' && w === 'Rain') || (ab === 'Chlorophyll' && w === 'Sun') || (ab === 'Sand Rush' && w === 'Sand') ||
+      (ab === 'Slush Rush' && w === 'Snow') || (ab === 'Surge Surfer' && t === 'Electric')) m *= 2;
+  else if (ab === 'Quick Feet' && set.status) m *= 1.5;
+  else if ((ab === 'Protosynthesis' && (w === 'Sun' || set.item === 'Booster Energy')) || (ab === 'Quark Drive' && (t === 'Electric' || set.item === 'Booster Energy'))) {
+    const st = (['atk', 'def', 'spa', 'spd', 'spe'] as StatID[]).map(k => staged(monStat(set, k), set.boosts?.[k]));
+    if (st[4] > Math.max(...st.slice(0, 4))) m *= 1.5;
+  }
+  if (side === 'atk' ? field.tailwind : field.tailwindDef) m *= 2;
+  return m;
+}
+/** A Speed stat (after stages) with its item and the field applied. */
+export const finalSpeed = (spe: number, set: MonSet, field: FieldState, side: 'atk' | 'def' = 'atk') =>
+  Math.floor(spe * itemSpeedMod(set) * fieldSpeedMod(set, field, side));
+export function battleSpeed(set: MonSet, field: FieldState, side: 'atk' | 'def' = 'atk') {
   let spe: number;
   try { const p = makePokemon(set); applyStatBadges(p, set, field); spe = p.stats.spe; } catch { spe = monStat(set, 'spe'); }
   // Speed stage: x(2+n)/2 up, x2/(2+n) down (Gen 1-2 round to a table, close enough for turn order).
-  return withItemSpeed(staged(spe, set.boosts?.spe), set);
+  return finalSpeed(staged(spe, set.boosts?.spe), set, field, side);
 }
 
 const GSC_TYPE_ORDER = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug',

@@ -81,6 +81,13 @@ import('../src/engine').then(E => {
   const dropped = E.calcMoveVsDefender(chomp, {...lefties, boosts: {def: -1}}, 'Earthquake', E.defaultField(), E.bulkProfiles(lefties))!.hits[0].max;
   ok(dropped > 1.4 * plain, `-1 Def stage on the defender: ${plain} -> ${dropped}`);
   ok(E.battleSpeed({...mk('Garchomp', ''), boosts: {spe: 1}}, E.defaultField()) === Math.floor(E.battleSpeed(mk('Garchomp', ''), E.defaultField()) * 1.5), '+1 Speed stage');
+  // Speed from the field: Swift Swim in rain x2, Tailwind x2 on its own side only, both together x4.
+  const swamp = {...mk('Swampert-Mega', ''), ability: 'Swift Swim'};
+  const s0 = E.battleSpeed(swamp, E.defaultField());
+  ok(E.battleSpeed(swamp, {...E.defaultField(), weather: 'Rain'}) === s0 * 2, `Swift Swim in rain: ${s0}`);
+  ok(E.battleSpeed(swamp, {...E.defaultField(), weather: 'Sun'}) === s0, 'Swift Swim does nothing in sun');
+  ok(E.battleSpeed(swamp, {...E.defaultField(), tailwind: true}, 'atk') === s0 * 2 && E.battleSpeed(swamp, {...E.defaultField(), tailwind: true}, 'def') === s0, 'Tailwind is per side');
+  ok(E.battleSpeed(swamp, {...E.defaultField(), weather: 'Rain', tailwindDef: true}, 'def') === s0 * 4, 'Swift Swim + Tailwind');
   // Champions: an ally's Steely Spirit powers up Steel moves x1.5 (and only Steel moves).
   const gambit = {...mk('Kingambit', ''), moves: ['Iron Head', 'Sucker Punch', '', '']};
   ok(dmg(gambit, 'Iron Head', {steelySpirit: true}) >= 1.45 * dmg(gambit, 'Iron Head', {}), 'Steely Spirit ally (Champions)');

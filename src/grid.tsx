@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
+import {finalSpeed, MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip, StatCell} from './components';
 import {useSprite} from './pokeapi';
@@ -61,7 +61,7 @@ function DefenderHeader({d}: {d: MonSet}) {
       <thead><tr><th></th><th>Base</th>{SPREADS.map(sp => <th key={sp.label}>{sp.label}</th>)}</tr></thead>
       <tbody>{STATS.map(k => <tr key={k} className={['hp', 'def', 'spd', 'spe'].includes(k) ? 'key' : ''}><td>{STAT_LABEL[k]}</td><td className="muted">{s.baseStats[k]}</td>
         {SPREADS.map(sp => k === 'hp' ? <td key={sp.label} className="final">{sp.plus ? '' : statValue(s.baseStats.hp, 'hp', sp.sp, '')}</td>
-          : <StatCell key={sp.label} set={d} k={k} v={statValue(s.baseStats[k], k, sp.sp, sp.plus ? plusNature(k) : 'Hardy')} />)}</tr>)}</tbody>
+          : <StatCell key={sp.label} set={d} k={k} v={statValue(s.baseStats[k], k, sp.sp, sp.plus ? plusNature(k) : 'Hardy')} side="def" />)}</tr>)}</tbody>
     </table>
     <div className="wri v">
       <div><b>Weak</b>{w.weak.map(t => <TypeChip key={t} t={t} small />)}</div>
@@ -73,14 +73,14 @@ function DefenderHeader({d}: {d: MonSet}) {
 
 function SpeedTag({a, d, field, exact}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean}) {
   if (MODE === 'classic' || exact) {
-    const sa = battleSpeed(a, field), sd = battleSpeed(d, field);
+    const sa = battleSpeed(a, field, 'atk'), sd = battleSpeed(d, field, 'def');
     const cls = sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie';
     return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
   }
   const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
-  const spe = withItemSpeed(staged(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a.boosts?.spe), a);
-  const lo = withItemSpeed(staged(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d.boosts?.spe), d),
-    hi = withItemSpeed(staged(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d.boosts?.spe), d);
+  const spe = finalSpeed(staged(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a.boosts?.spe), a, field, 'atk');
+  const lo = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d.boosts?.spe), d, field, 'def'),
+    hi = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d.boosts?.spe), d, field, 'def');
   const cls = spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie';
   const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
   const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
@@ -139,7 +139,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   const st = (k: 'def' | 'spd' | 'spe', v: number) => staged(v, stageOf(cur.d, k));
   const sc = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? `staged ${n > 0 ? 'up' : 'down'}` : undefined; };
   const sn = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? ` (${n > 0 ? '+' : ''}${n})` : ''; };
-  const spe = [st('spe', withItemSpeed(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), cur.d)), st('spe', withItemSpeed(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), cur.d))];
+  const spe = [finalSpeed(st('spe', statValue(ds.baseStats.spe, 'spe', 0, 'Hardy')), cur.d, field, 'def'), finalSpeed(st('spe', statValue(ds.baseStats.spe, 'spe', 32, 'Timid')), cur.d, field, 'def')];
   const rng = (k: 'def' | 'spd') => { const v = bulks.map(b => st(k, b[k])); return `${Math.min(...v)}-${Math.max(...v)}`; };
   return <div className="dview">
     <div className="dtabs" role="tablist" onKeyDown={e => {
@@ -161,7 +161,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         {overview.map(({d, i, prof, list}) => <div key={i} className="ovcol">
           <button className="ovhead" onClick={() => { setAllView(false); setSel(i); }} title={`Open ${d.species}'s full grid`}>
             <MiniSprite species={d.species} /><span className="ovname">{d.species}</span>
-            <span className="ovstats">{prof[0]?.hp} HP · {staged(prof[0]?.def, stageOf(d, 'def'))}/{staged(prof[0]?.spd, stageOf(d, 'spd'))} · Spe {battleSpeed(d, field)}</span></button>
+            <span className="ovstats">{prof[0]?.hp} HP · {staged(prof[0]?.def, stageOf(d, 'def'))}/{staged(prof[0]?.spd, stageOf(d, 'spd'))} · Spe {battleSpeed(d, field, 'def')}</span></button>
           {list.map(({a, move, h, r}, k) => { const mid = (h.minPct + h.maxPct) / 2; const n = h.ko?.n ?? 0; const mv = getMove(move)!;
             return <div key={k} className="ovrow" style={{background: heat(mid), color: ink(mid)}} title={`${r.desc}\n${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%`}>
               <span className="rk">{k + 1}</span><MiniSprite species={a.species} />
@@ -174,7 +174,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       </div></div>
     </> : <>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
-      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span className={sc('def')}>Def {st('def', bulks[0]?.def)}{sn('def')}</span><span className={sc('spd')}>SpD {st('spd', bulks[0]?.spd)}{sn('spd')}</span><span className={sc('spe')}>Spe {battleSpeed(cur.d, field)}{sn('spe')}</span></>
+      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span className={sc('def')}>Def {st('def', bulks[0]?.def)}{sn('def')}</span><span className={sc('spd')}>SpD {st('spd', bulks[0]?.spd)}{sn('spd')}</span><span className={sc('spe')}>Spe {battleSpeed(cur.d, field, 'def')}{sn('spe')}</span></>
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span className={sc('def')}>Def {rng('def')}{sn('def')}</span>
       <span className={sc('spd')}>SpD {rng('spd')}{sn('spd')}</span><span className={sc('spe')}>Spe {spe[0]}-{spe[1]}{sn('spe')}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}

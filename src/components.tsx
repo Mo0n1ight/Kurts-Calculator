@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
-  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf,
+  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf, fieldSpeedMod, FieldState,
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
 } from './engine';
 import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
@@ -171,7 +171,7 @@ function NatureSelect({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
     {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
   </select>;
 }
-function ClassicStats({set, onChange, corner}: {set: MonSet; onChange: (s: MonSet) => void; corner?: React.ReactNode}) {
+function ClassicStats({set, onChange, corner, side = 'atk'}: {set: MonSet; onChange: (s: MonSet) => void; corner?: React.ReactNode; side?: 'atk' | 'def'}) {
   const sp = getSpecies(set.species)!;
   const evs = set.evs || emptySP(), ivs = set.ivs || IV31();
   const total = STATS.reduce((t, k) => t + evs[k], 0);
@@ -196,7 +196,7 @@ function ClassicStats({set, onChange, corner}: {set: MonSet; onChange: (s: MonSe
         <td><input type="number" min={0} max={MAX_EV_STAT} step={4} value={evs[k]} onChange={e => setEV(k, +e.target.value)} /></td>
         <td>{gb && k === 'hp' ? <span className="muted">{hpDV}</span>
           : <input className="iv" type="number" min={0} max={gb ? 15 : 31} value={gb ? dv(k) : ivs[k]} onChange={e => setIV(k, +e.target.value)} />}</td>
-        <StatCell set={set} k={k} v={monStat(set, k)} cls={cls} /></tr>;
+        <StatCell set={set} k={k} v={monStat(set, k)} cls={cls} side={side} /></tr>;
     })}</tbody>
   </table>;
 }
@@ -313,13 +313,13 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
     {sp && <>
       <AbilityItem set={set} onChange={onChange} burn={!asDef} nature={MODE === 'classic' || !!asDef} />
       <div className={'abody' + (MODE === 'classic' ? ' classic' : '') + (asDef ? ' dbody' : '')}>
-        {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} /> : <table className="stats astats">
+        {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} side={asDef ? 'def' : 'atk'} /> : <table className="stats astats">
           <thead><tr><th><StageBtn set={set} open={stg} setOpen={setStg} /></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
           <tbody>{STATS.map(k => {
             const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
             return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
               <td><input type="number" min={0} max={MAX_SP_STAT} value={set.sp[k]} onChange={e => setSP(k, +e.target.value)} /></td>
-              <StatCell set={set} k={k} v={statValue(sp.baseStats[k], k, set.sp[k], set.nature)} cls={cls} /></tr>;
+              <StatCell set={set} k={k} v={statValue(sp.baseStats[k], k, set.sp[k], set.nature)} cls={cls} side={asDef ? 'def' : 'atk'} /></tr>;
           })}
           </tbody>
         </table>}
@@ -336,11 +336,24 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
   </div>;
 }
 
-/** A final stat cell, showing the value after the set's stage on that stat (unboosted value in the tooltip). */
-export function StatCell({set, k, v, cls = ''}: {set: MonSet; k: StatID; v: number; cls?: string}) {
+/** The battle's field, so Speed cells can show weather / terrain abilities and Tailwind. */
+export const FieldCtx = React.createContext<FieldState | null>(null);
+
+/** A final stat cell, showing the value after the set's stage on that stat, and for Speed the field's effect too
+ *  (Swift Swim in rain, Tailwind, ...). The plain value is in the tooltip. */
+export function StatCell({set, k, v, cls = '', side = 'atk'}: {set: MonSet; k: StatID; v: number; cls?: string; side?: 'atk' | 'def'}) {
+  const field = React.useContext(FieldCtx);
   const n = stageOf(set, k);
-  if (!n) return <td className={'final ' + cls}>{v}</td>;
-  return <td className={`final ${cls} staged ${n > 0 ? 'up' : 'down'}`} data-arrow={n > 0 ? '▲' : '▼'} title={`${v} before the ${n > 0 ? '+' : ''}${n} stage`}>{staged(v, n)}</td>;
+  const m = k === 'spe' && field ? fieldSpeedMod(set, field, side) : 1;
+  const out = Math.floor(staged(v, n) * m);
+  if (out === v) return <td className={'final ' + cls}>{v}</td>;
+  const why = [n ? `${n > 0 ? '+' : ''}${n} stage` : '', m !== 1 ? `x${m} from the field (${speedWhy(set, field!, side)})` : ''].filter(Boolean).join(', ');
+  return <td className={`final ${cls} staged ${out > v ? 'up' : 'down'}`} data-arrow={out > v ? '▲' : '▼'} title={`${v} before: ${why}`}>{out}</td>;
+}
+function speedWhy(set: MonSet, f: FieldState, side: 'atk' | 'def') {
+  const tw = side === 'atk' ? f.tailwind : f.tailwindDef;
+  const ab = fieldSpeedMod({...set}, {...f, tailwind: false, tailwindDef: false}, side) !== 1 ? set.ability : '';
+  return [ab, tw ? 'Tailwind' : ''].filter(Boolean).join(' + ');
 }
 
 // ---------------- Defender card ----------------
@@ -357,7 +370,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect, exac
     {sp && MODE === 'classic' && <>
       <AbilityItem set={set} onChange={onChange} nature />
       <div className="abody classic dbody">
-        <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} />
+        <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} side="def" />
         <div className={'dmoves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Default level-up moveset (not listed for this trainer)' : 'Moves (edit them after flipping teams)'}>
           {set.moves.filter(Boolean).map((m, i) => { const mv = getMove(m); return <div key={i}>{mv && <TypeChip t={mv.type} small abbr />}<span>{m}</span></div>; })}
           {set.auto && <i>default moves</i>}
@@ -374,7 +387,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect, exac
           <td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
           {k === 'hp'
             ? <><td className="final">{statValue(sp.baseStats.hp, 'hp', 0, '')}</td><td></td><td className="final">{statValue(sp.baseStats.hp, 'hp', 32, '')}</td><td></td></>
-            : SPREADS.map(s => <StatCell key={s.label} set={set} k={k} v={statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')} />)}
+            : SPREADS.map(s => <StatCell key={s.label} set={set} k={k} v={statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')} side="def" />)}
         </tr>)}</tbody>
       </table>
       {stg && <StagePop set={set} onChange={onChange} setOpen={setStg} />}
