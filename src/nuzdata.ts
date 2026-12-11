@@ -244,6 +244,8 @@ const CHECKED: Record<string, string> = {
   ek: "Every battle is rebuilt from the Emerald Kaizo documentation (EK Mastersheet, and Rival Teams for all six player and starter choices), in battle order with its place. Dynamic Calc's data had split each team by level; abilities come from it and from EK Learnsets.",
   pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
+  xy: "IVs are the game's own for all 54 boss teams (a dump of Pokémon X's trainer data). Natures aren't in it, so they're neutral.",
+  ...Object.fromEntries(['oras', 'sm', 'usum', 'swsh', 'bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
 };
 // The hack's own documentation, where it's known.
 const HACK_DOCS: Record<string, SourceLink[]> = {

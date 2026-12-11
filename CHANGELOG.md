@@ -2,6 +2,13 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.23 (alpha, in testing)
+
+### Real IVs for X/Y
+- X/Y's bosses now have the game's own IVs, from a dump of Pokémon X's trainer data, instead of 31 in every stat. Gym Leaders, the Elite Four and Serena/Calem have 18, Diantha and AZ 25, Lysandre 22, and Shauna, Tierno and Trevor 15. Olympia's Meowstic is the exception, at 30.
+- The other Gen 6–9 games still assume 31 IVs and neutral natures, because their data doesn't include them. The Sources panel on the Nuzlocke page now says so for each of those games.
+- Gen 1–5 games were already using each game's own IVs (HeartGold/SoulSilver's Lance and Elite Four have 30, for example).
+
 ## 0.22
 
 ### One game picker, and blind runs

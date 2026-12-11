@@ -4,7 +4,7 @@
 // Sword/Shield also gets every other trainer from a dump of the game's trainer data (github.com/blargg/pokemon,
 // data/raw/sword_shield_trainers.txt), with the bosses' abilities and items filled in from the league data.
 //   npx tsx scripts/import-nr-leagues.ts <folder holding nuzlocke.data/ and pokemon/>
-// Not in the data: natures (left neutral) and IVs (set to 31, the hardest case).
+// Not in the data: natures (left neutral) and IVs (set to 31, the hardest case). X/Y's real IVs: run scripts/apply-x-ivs.mjs after.
 import fs from 'node:fs';
 import path from 'node:path';
 import {Generations} from '../vendor/smogon-calc/entry';
