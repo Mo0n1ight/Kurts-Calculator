@@ -88,3 +88,95 @@ export async function fetchMeta(n = 10): Promise<MetaResult | null> {
     return {format: META_FORMAT, updated, mons: mons as MetaMon[], live: true};
   } catch { return null; }
 }
+
+// ---- Builds popup: one Pokémon's builds, natures and stat point spreads, loaded when asked for ----
+export interface MetaBuild {item: string; ability: string; moves: string[]; usage: number; teams: string; win: number | null; record: string}
+export interface MetaBuilds {name: string; builds: MetaBuild[]; natures: {name: string; pct: number}[]; spreads: {sp: Partial<SP>; pct: number}[]}
+
+/** Every "### Build N" section of a Pokémon's AI page: item, ability, moves, share of teams and tournament win rate. */
+export function parseBuilds(md: string): MetaBuild[] {
+  const out: MetaBuild[] = [];
+  const re = /^###\s+Build \d+\b(.*)$/gm;
+  const heads = [...md.matchAll(re)];
+  heads.forEach((h, i) => {
+    const start = h.index! + h[0].length;
+    let end = i + 1 < heads.length ? heads[i + 1].index! : md.length;
+    const next = md.slice(start, end).search(/^##\s/m); if (next >= 0) end = start + next;
+    const sec = md.slice(start, end);
+    const block = sec.match(/```[^\n]*\n([\s\S]*?)```/)?.[1] || '';
+    const item = block.match(/@\s*(.+)/)?.[1].trim() || sec.match(/\*\*Item\*\*:\s*(.+)/)?.[1].trim() || '';
+    const ability = block.match(/^Ability:\s*(.+)$/m)?.[1].trim() || sec.match(/\*\*Ability\*\*:\s*(.+)/)?.[1].trim() || '';
+    let moves = [...block.matchAll(/^-\s*(.+)$/gm)].map(m => m[1].trim());
+    if (!moves.length) moves = (sec.match(/\*\*Moves\*\*:\s*(.+)/)?.[1] || '').split(',').map(s => s.trim()).filter(Boolean);
+    const pct = h[1].match(/\(([\d.]+)%\)/), teams = h[1].match(/\d+\s+of\s+\d+\s+teams/)?.[0] || '';
+    const win = sec.match(/Win Rate\*{0,2}:?\*{0,2}\s*([\d.]+)%(?:\s*\(([\d]+-[\d]+)\))?/i);
+    if (item || moves.length) out.push({item, ability, moves: moves.slice(0, 4), usage: pct ? +pct[1] : 0, teams,
+      win: win ? +win[1] : null, record: win?.[2] || ''});
+  });
+  return out;
+}
+
+const SP_WORD: Record<string, StatID> = {hp: 'hp', atk: 'atk', def: 'def', spa: 'spa', spd: 'spd', spe: 'spe'};
+const stripTags = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+/** The rows of one list on a Pokémon's web page (read as text): each row's words and its share. */
+function htmlRows(html: string, id: string): {text: string; pct: number}[] {
+  const at = html.indexOf(`id="${id}"`);
+  if (at < 0) return [];
+  // The list ends where its card does: stop at the next section heading.
+  let seg = html.slice(at, at + 60000); const h = seg.search(/<h[23][\s>]/); if (h > 0) seg = seg.slice(0, h);
+  const out: {text: string; pct: number}[] = [];
+  for (const r of seg.split(/<div class="pokedex-move-entry-new/).slice(1)) {
+    const t = stripTags('<' + r).replace(/^[^>]*>/, '').trim();
+    const m = t.match(/^(.*?)\s*([\d.]+)%$/);
+    if (m) out.push({text: m[1].trim(), pct: +m[2]});
+  }
+  return out;
+}
+export function parseNatures(html: string) {
+  return htmlRows(html, 'dex_natures_wrapper').filter(r => /^[A-Z][a-z]+$/.test(r.text)).map(r => ({name: r.text, pct: r.pct}));
+}
+export function parseSpreads(html: string) {
+  return htmlRows(html, 'dex_spreads_wrapper').map(r => {
+    const sp: Partial<SP> = {};
+    for (const part of r.text.split('/')) {
+      const m = part.trim().match(/^(\d+)\s+([A-Za-z]+)$/); const k = m && SP_WORD[m[2].toLowerCase()];
+      if (k) sp[k] = Math.min(32, +m![1]);
+    }
+    return {sp, pct: r.pct};
+  }).filter(r => Object.keys(r.sp).length);
+}
+
+/** The name Pikalytics files a Pokémon under: Megas under their base form. */
+export function pikaName(species: string) {
+  const s = getSpecies(species) as any;
+  if (!s) return species;
+  return /-Mega(-[XYZ])?$/.test(s.name) && s.baseSpecies ? s.baseSpecies : s.name;
+}
+
+const buildCache = new Map<string, Promise<MetaBuilds | null>>();
+/** One Pokémon's builds (AI page) with natures and spreads (web page), kept until the app closes. Null when it can't be loaded. */
+export function fetchBuilds(species: string): Promise<MetaBuilds | null> {
+  const get = window.kurtMeta?.fetch;
+  if (!get) return Promise.resolve(null);
+  const name = pikaName(species);
+  const hit = buildCache.get(name); if (hit) return hit;
+  const p = (async () => {
+    try {
+      const [md, html] = await Promise.all([get(BASE + META_FORMAT + '/' + encodeURIComponent(name)),
+        get('https://www.pikalytics.com/pokedex/' + META_FORMAT + '/' + encodeURIComponent(name)).catch(() => '')]);
+      const builds = parseBuilds(md);
+      let spreads = parseSpreads(html), natures = parseNatures(html);
+      // Without the web page, fall back to the AI page's single "Top on ladder" nature and spread.
+      if (!spreads.length || !natures.length) {
+        const top = parseMon(md, name);
+        if (top && !spreads.length && Object.keys(top.sp).length) spreads = [{sp: top.sp, pct: 0}];
+        if (top && !natures.length && top.nature !== 'Hardy') natures = [{name: top.nature, pct: 0}];
+      }
+      if (!builds.length && !spreads.length) return null;
+      return {name, builds, natures, spreads};
+    } catch { return null; }
+  })();
+  buildCache.set(name, p);
+  p.then(r => { if (!r) buildCache.delete(name); });
+  return p;
+}

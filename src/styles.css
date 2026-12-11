@@ -558,3 +558,19 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .pickmask.on { background: rgba(230, 80, 140, .18); box-shadow: 0 0 0 2px var(--pink) inset; }
 .pickmask.on span { background: var(--pink); }
 .clearbar { display: inline-flex; gap: 4px; }
+/* Builds popup (Pikalytics) */
+.sprite.builds { position: relative; padding: 0; border: 1px solid transparent; cursor: pointer; overflow: visible; height: 26px; }
+.sprite.builds:hover { border-color: var(--pink); background: #ffe3ef; }
+.sprite.builds i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 8px; line-height: 1; background: var(--pink); color: #fff; border-radius: 50%; width: 11px; height: 11px; display: grid; place-items: center; }
+.buildsbox { width: min(1040px, 94vw); max-height: 88vh; overflow: auto; }
+.buildsbox h2 .small { font-family: inherit; font-weight: 400; margin-left: 6px; }
+.bcols { display: grid; grid-template-columns: 1.6fr 1fr 1.1fr; gap: 14px; align-items: start; }
+.bcol { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bcol h3 { margin: 0 0 2px; font-size: 13px; }
+.brow { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 6px 8px; border-radius: 8px; height: auto; white-space: normal; }
+.brow.line { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; }
+.brow.on { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink) inset; background: #fff0f6; }
+.brow .btop { width: 100%; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.brow .bmoves { font-size: 12px; opacity: .85; }
+.brow .bstat { font-size: 11px; opacity: .75; margin-left: auto; white-space: nowrap; }
+.brow .bstat.win { margin-left: 0; font-weight: 700; opacity: .9; }

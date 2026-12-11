@@ -38,6 +38,51 @@ Level: 50
 - **Blizzard**: 98.847%
 `;
 
+// The Builds popup: a Pokémon page's build sections (AI markdown) and its nature and spread lists (web page HTML).
+const BUILDS = `## Most Common Tsareena Build
+**Top on ladder**: Adamant nature (56.8%), 2 HP / 32 Atk / 32 Spe SP spread (35.7%), from in-game ranked data captured 2026-12-11.
+
+### Build 1: 6 of 29 teams (20.7%)
+
+- **Item**: Choice Scarf
+- **Ability**: Queenly Majesty
+- **Moves**: Triple Axel, Power Whip, Zen Headbutt, Low Sweep
+- **Tournament Win Rate**: 55.9% (19-15)
+- **Paired With**: Rillaboom 50%
+
+\`\`\`
+Tsareena @ Choice Scarf
+Ability: Queenly Majesty
+Level: 50
+- Triple Axel
+- Power Whip
+- Zen Headbutt
+- Low Sweep
+\`\`\`
+
+### Build 2: 4 of 29 teams (13.8%)
+
+- **Item**: Wide Lens
+- **Ability**: Queenly Majesty
+- **Moves**: Triple Axel, Power Whip, Protect, Taunt
+- **Tournament Win Rate**: 47.1% (8-9)
+
+## Defensive Type Matchups
+`;
+const PAGE = `<h2>Best Natures</h2><div class="pokedex-category-wrapper pokedex-category-card">
+          <div id="dex_natures_wrapper">
+            <div class="pokedex-move-entry-new pokedex-ingame-row" style="--share: 56.800">
+              <div class="pokedex-inline-text-offset">Adamant</div>
+              <div class="pokedex-inline-right">56.8%</div>
+            </div>
+            <div class="pokedex-move-entry-new pokedex-ingame-row" style="--share: 35.300">
+              <div class="pokedex-inline-text-offset">Jolly</div>
+              <div class="pokedex-inline-right">35.3%</div>
+            </div>
+          </div></div>
+<h2>Stat Point Builds</h2><div class="pokedex-category-wrapper pokedex-category-card"> <div id="dex_spreads_wrapper" class="pokedex-sp-grid"> <div class="pokedex-move-entry-new pokedex-sp-row pokedex-ingame-row" style="--share: 35.700"> <div class="pokedex-sp-line"><span class="pokedex-sp-stat pokedex-sp-hp"><b>2</b> HP<span class="pokedex-sp-slash"> / </span></span><span class="pokedex-sp-stat pokedex-sp-atk"><b>32</b> Atk<span class="pokedex-sp-slash"> / </span></span><span class="pokedex-sp-stat pokedex-sp-spe"><b>32</b> Spe</span></div> <div class="pokedex-inline-right">35.7%</div> </div> <div class="pokedex-move-entry-new pokedex-sp-row pokedex-ingame-row" style="--share: 5.400"> <div class="pokedex-sp-line"><span class="pokedex-sp-stat pokedex-sp-atk"><b>32</b> Atk<span class="pokedex-sp-slash"> / </span></span><span class="pokedex-sp-stat pokedex-sp-spd"><b>2</b> SpD<span class="pokedex-sp-slash"> / </span></span><span class="pokedex-sp-stat pokedex-sp-spe"><b>32</b> Spe</span></div> <div class="pokedex-inline-right">5.4%</div> </div></div></div>
+<h2>Best Items</h2>`;
+
 import('../src/meta').then(async M => {
   const E = await import('../src/engine');
   let n = 0;
@@ -62,5 +107,15 @@ import('../src/meta').then(async M => {
     assert.ok(tot <= E.MAX_SP_TOTAL && Object.values(s.sp).every(x => x <= E.MAX_SP_STAT), 'SP ' + mon.name); n++;
   }
   assert.strictEqual(M.metaSpecies(M.META_SNAPSHOT.mons.find(x => x.name === 'Froslass')!), 'Froslass-Mega'); n++;
+  const bl = M.parseBuilds(BUILDS);
+  assert.strictEqual(bl.length, 2); n++;
+  assert.deepStrictEqual(bl[0], {item: 'Choice Scarf', ability: 'Queenly Majesty', moves: ['Triple Axel', 'Power Whip', 'Zen Headbutt', 'Low Sweep'], usage: 20.7, teams: '6 of 29 teams', win: 55.9, record: '19-15'}); n++;
+  assert.deepStrictEqual(bl[1].moves, ['Triple Axel', 'Power Whip', 'Protect', 'Taunt']); n++;
+  assert.strictEqual(bl[1].win, 47.1); n++;
+  assert.deepStrictEqual(M.parseNatures(PAGE), [{name: 'Adamant', pct: 56.8}, {name: 'Jolly', pct: 35.3}]); n++;
+  assert.deepStrictEqual(M.parseSpreads(PAGE), [{sp: {hp: 2, atk: 32, spe: 32}, pct: 35.7}, {sp: {atk: 32, spd: 2, spe: 32}, pct: 5.4}]); n++;
+  assert.deepStrictEqual(M.parseSpreads('<p>nothing</p>'), []); n++;
+  assert.strictEqual(M.pikaName('Froslass-Mega'), 'Froslass'); n++;
+  assert.strictEqual(M.pikaName('Tsareena'), 'Tsareena'); n++;
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

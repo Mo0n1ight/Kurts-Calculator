@@ -7,6 +7,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 - Moves: picking a move from the drop-down list now takes effect right away on every move slot. Before, picking from the list without typing could leave slots 2-4 on the old move until you pressed Enter.
 - Moving cards: dropping a card on another card now swaps the two. Drag bench #7 over the Top 6 tab, drop it on #2, and #2 goes to the bench in #7's place. Dropping on the Top 6 / Bench 4 tab itself puts the card in that section's first empty slot.
 - Clear: the Clear button now lets you pick cards. Click the cards to clear (on either team, top 6 or bench), then "Clear N picked". "Clear Team A" or "Clear Team B" empties one whole team, "Clear all" still empties everything, and Cancel or Esc backs out.
+- Pikalytics builds (Champions, desktop app): click a card's Pokémon picture (it has a small ▾) to see that Pokémon's Pikalytics builds. Each build shows its item, ability, moves, share of teams and tournament win rate. Next to the builds are the most used natures and stat point spreads from ranked battles. Pick one of each and press Fill card. This works on attacker cards, and on defender cards in Exact sets. The builds load when you open the popup and are kept until you close the app.
 
 ## 0.28
 

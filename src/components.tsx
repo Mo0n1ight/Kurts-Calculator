@@ -6,6 +6,7 @@ import {
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
 } from './engine';
 import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
+import {BuildsModal} from './builds';
 import accuracyData from './data/accuracy.json';
 
 export const TYPE_COLOR: Record<string, string> = {
@@ -45,8 +46,10 @@ function PickInput({value, onChange, list, valid, placeholder, className}: {
     onBlur={e => commit(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />;
 }
 
-function Sprite({species}: {species: string}) {
+function Sprite({species, onClick}: {species: string; onClick?: () => void}) {
   const src = useSprite(species);
+  if (onClick) return <button type="button" className="sprite builds" onClick={onClick} title={`Pikalytics builds for ${species}: item, ability, moves, nature and stat points`}>
+    {src ? <img src={src} alt="" /> : <span>{species[0]}</span>}<i>▾</i></button>;
   return <div className="sprite">{src ? <img src={src} alt="" /> : <span>{species ? species[0] : '?'}</span>}</div>;
 }
 
@@ -59,7 +62,7 @@ function PickMask({drag}: {drag?: DragProps}) {
     onClick={e => { e.stopPropagation(); drag.onPick?.(); }}><span>{drag.picked ? '✓' : ''}</span></div>;
 }
 
-function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; children?: React.ReactNode}) {
+function SpeciesHeader({set, onChange, idx, drag, children, onSprite}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; children?: React.ReactNode; onSprite?: () => void}) {
   const sp = getSpecies(set.species);
   const setSpecies = (name: string) => {
     if (name === set.species) return;
@@ -69,7 +72,7 @@ function SpeciesHeader({set, onChange, idx, drag, children}: {set: MonSet; onCha
   };
   return <div className="mhead">
     <span className="slot" title="Drag to reorder" {...(drag?.handle || {})}>{idx + 1}</span>
-    <Sprite species={set.species} />
+    <Sprite species={set.species} onClick={sp ? onSprite : undefined} />
     <PickInput className="species" value={set.species} onChange={setSpecies} list="dl-species" valid={SPECIES_NAMES} placeholder="Choose a Pokémon" />
     <div className="types">{sp?.types.map(t => <TypeChip key={t} t={t} small abbr />)}</div>
     {children}
@@ -307,6 +310,7 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
   asDef?: {selected?: boolean; onSelect?: () => void}}) {
   const sp = getSpecies(set.species);
   const [stg, setStg] = useState(false);
+  const [builds, setBuilds] = useState(false);
   const info = usePokemon(set.species);
   const total = STATS.reduce((s, k) => s + set.sp[k], 0);
   const nat = NATURES.find(n => n.name === set.nature);
@@ -318,10 +322,11 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
   return <div className={'card atk' + (asDef ? ' def exactdef' : '') + (sp ? '' : ' empty') + (asDef?.selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
     onClick={asDef ? e => { if (!(e.target as HTMLElement).closest('input,select,button')) asDef.onSelect?.(); } : undefined}>
     <PickMask drag={drag} />
-    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
+    <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag} onSprite={MODE === 'champions' ? () => setBuilds(true) : undefined}>
       {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
       {sp && MODE === 'champions' && !asDef && <NatureSelect set={set} onChange={onChange} />}
     </SpeciesHeader>
+    {builds && <BuildsModal set={set} onChange={onChange} onClose={() => setBuilds(false)} />}
     {sp && <>
       <AbilityItem set={set} onChange={onChange} burn={!asDef} nature={MODE === 'classic' || !!asDef} />
       <div className={'abody' + (MODE === 'classic' ? ' classic' : '') + (asDef ? ' dbody' : '')}>
