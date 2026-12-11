@@ -2,6 +2,11 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.28 (alpha, in testing)
+
+- Nuzlocke: Omega Ruby / Alpha Sapphire boss teams now use the game's real IVs (all 46 teams, from a dump of the game's trainer data), instead of assuming 31. For example, gym leaders have 20 and Steven has 30.
+- Nuzlocke: Sword / Shield trainers now use the game's real IVs and natures for 85 teams, including every gym leader, Hop, Bede, Marnie and Leon. Isle of Armor and Crown Tundra trainers still assume 31 IVs.
+
 ## 0.27
 
 - Speed follows the field. Swift Swim (rain), Chlorophyll (sun), Sand Rush (sand), Slush Rush (snow / hail) and Surge Surfer (Electric Terrain) double Speed, Quick Feet raises it when statused, and Protosynthesis / Quark Drive boost it when Speed is the highest stat. The boosted Speed shows on the Pokémon card (▲, hover to see why), in the line above the grid, and in every faster / slower badge.

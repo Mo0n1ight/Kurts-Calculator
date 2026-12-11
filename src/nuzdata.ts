@@ -245,7 +245,9 @@ const CHECKED: Record<string, string> = {
   pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
   xy: "IVs are the game's own for all 54 boss teams (a dump of Pokémon X's trainer data). Natures aren't in it, so they're neutral.",
-  ...Object.fromEntries(['oras', 'sm', 'usum', 'swsh', 'bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
+  oras: "IVs are the game's own for all 46 boss teams (a pk3DS dump of Omega Ruby/Alpha Sapphire's trainer data, violll/pokemonDataTools). Natures aren't in it, so they're neutral.",
+  swsh: "IVs and natures are the game's own for 85 teams (every gym leader, Hop, Bede, Marnie and Leon, and many route trainers), from the trainer data of Spiderc's SwSh routing calc. Trainers its route skips (the Isle of Armor and Crown Tundra, Hop's first battle, Bede at Galar Mine No. 2) are assumed to have 31 IVs and neutral natures.",
+  ...Object.fromEntries(['sm', 'usum', 'bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
 };
 // The hack's own documentation, where it's known.
 const HACK_DOCS: Record<string, SourceLink[]> = {
