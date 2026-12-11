@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.24 (alpha, in testing)
+## 0.24
 
 - Stat stages now change the numbers you see. A boosted or lowered stat shows its in-battle value on the Pokémon card (green for up, red for down; hover for the value before the stage), in the defender's stat table and header above the matchup grid, and in the grid's column headers.
 - The speed comparison uses stages too, so a +1 Speed Pokémon shows its new Speed and what it now outspeeds.
