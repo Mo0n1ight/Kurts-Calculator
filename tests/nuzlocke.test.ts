@@ -1,6 +1,6 @@
 // Nuzlocke helpers: evolution families, boss detection, area lists and save met locations.
 import {readFileSync, existsSync} from 'node:fs';
-import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea, starterPlan, fitsStarter, trainerLabel, MAINLINE, gameForList} from '../src/nuzdata';
+import {R, familyOf, isBoss, variantOf, PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, findArea, nameArea, starterPlan, fitsStarter, trainerLabel, MAINLINE, gameForList, otherVersion} from '../src/nuzdata';
 import INDEX from '../src/nuzroutes/index.json';
 import PACKS from '../src/packs/index.json';
 import {VERSION_GROUP} from '../src/packgen';
@@ -49,6 +49,16 @@ eq(where('rp', 'Lass Natalie'), 'Route 202', 'Renegade Platinum: Lass Natalie on
 eq(where('em', 'Youngster Calvin'), 'Route 102', 'Emerald: Youngster Calvin on Route 102 (from pokeemerald)');
 eq(where('inc', 'Calvin1'), 'Route 102', 'Inclement: Calvin1 matched by the game constant');
 eq(where('fr', 'Youngster Ben'), 'Route 3', 'FireRed: Youngster Ben on Route 3 (from pokefirered)');
+eq(where('oras', 'Youngster Calvin'), 'Route 102', 'ORAS: Youngster Calvin on Route 102 (Bulbapedia)');
+eq(where('oras', 'Triathlete Jacob'), 'Route 110', 'ORAS: Triathlete Jacob on Route 110');
+{
+  const p = pack('oras'), cal = p.trainers.find((t: {name: string}) => t.name === 'Youngster Calvin');
+  eq(cal.mons.map((m: {s: string; l: number; iv: number[]}) => `${m.s}${m.l}:${m.iv[0]}`).join(), 'Zigzagoon4:0', 'ORAS: Calvin has the game\'s IVs');
+  eq(p.trainers.filter((t: {reg?: number}) => t.reg).length >= 350, true, 'ORAS: regular trainers are in');
+  const g = (n: string) => ({id: 1, name: n, battle: 'Singles', mons: []});
+  eq(otherVersion(g('Team Aqua Grunt'), 'nr-or') && !otherVersion(g('Team Magma Grunt'), 'nr-or') && otherVersion(g('Team Magma Grunt'), 'nr-as'), true, 'ORAS: each version shows its own team\'s grunts');
+  eq(trainerLabel(g('Rival Rival 1 · Route 103')), 'Rival May / Brendan 1 · Route 103', 'ORAS: the rival is named');
+}
 eq(where('ckplus', 'Youngster Joey · Route 30'), 'Route 30', 'CK+: area from the name');
 eq(nameArea('Ace Trainer Allison - Chargestone Cave'), 'Chargestone Cave', 'area after a dash');
 eq(nameArea('Team Aqua Grunt #1 @ Slateport City'), 'Slateport City', 'area after an at sign');

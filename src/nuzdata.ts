@@ -96,10 +96,15 @@ export const fitsStarter = (plan: StarterPlan | null, i: number, pick: number) =
   const r = plan?.rival.get(i);
   return !r || pick < 0 || r.fam === (pick + (r.weak ? 2 : 1)) % 3;
 };
+// A version's lists leave out the other version's team (Omega Ruby has Team Magma's grunts, Alpha Sapphire Team Aqua's).
+const OTHER_TEAM: Record<string, RegExp> = {'nr-or': /\bTeam Aqua\b/, 'nr-as': /\bTeam Magma\b/};
+export const otherVersion = (t: Trainer, src: string) => !!OTHER_TEAM[src]?.test(t.name);
 export const tKey = (t: Trainer) => `${t.id}|${t.name}`;
 export const aceLevel = (t: Trainer) => Math.max(0, ...t.mons.map(m => m.l));
 export const trainerLabel = (t: Trainer) => {
-  const name = t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim();
+  const name = t.name.replace(/^Lvl -?\d+ /, '').replace(/_/g, ' ').trim()
+    // Omega Ruby / Alpha Sapphire's league data names the rival "Rival" and Steven an Elite Four member.
+    .replace(/^Rival Rival\b/, 'Rival May / Brendan').replace(/^Elite Four Steven · Pokémon Champion$/, 'Champion Steven · Pokémon League');
   // The place as the game's documentation names it, where that's known (Platinum Kaizo's Elite Four are in the Pokémon League).
   return t.pl ? name.replace(/ · .*?(?=\s*\(\(|$)/, ` · ${t.pl}`) : name;
 };
@@ -245,7 +250,7 @@ const CHECKED: Record<string, string> = {
   pk: "All 482 battles match the official Platinum Kaizo Docs sheet (its split tabs), Pokémon, levels, natures, abilities, items and moves, and so do all 505 species' stats, types and abilities (Personal tab). Battles are placed and ordered by the split tabs; areas and their wild Pokémon (grass, surfing, fishing) follow the Encounters tab.",
   bb: "264 of 273 regular teams match Drayano's Blaze Black/Volt White trainer document.",
   xy: "IVs are the game's own for all 54 boss teams (a dump of Pokémon X's trainer data). Natures aren't in it, so they're neutral.",
-  oras: "IVs are the game's own for all 46 boss teams (a pk3DS dump of Omega Ruby/Alpha Sapphire's trainer data, violll/pokemonDataTools). Natures aren't in it, so they're neutral.",
+  oras: "Boss teams and 370 regular trainers, with the game's own IVs, abilities, items and moves (a pk3DS dump of Omega Ruby/Alpha Sapphire's trainer data, violll/pokemonDataTools). Regular trainers are placed on their routes from Bulbapedia's ORAS trainer tables, and Team Magma / Aqua Grunts from Waypoint's ORAS data, each version showing its own team. Natures aren't in the dump, so they're neutral; Match Call rematches are left out.",
   swsh: "IVs and natures are the game's own for 85 teams (every gym leader, Hop, Bede, Marnie and Leon, and many route trainers), from the trainer data of Spiderc's SwSh routing calc. Trainers its route skips (the Isle of Armor and Crown Tundra, Hop's first battle, Bede at Galar Mine No. 2) are assumed to have 31 IVs and neutral natures.",
   ...Object.fromEntries(['sm', 'usum', 'bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
 };

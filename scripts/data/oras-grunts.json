@@ -1,0 +1,544 @@
+[
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Petalburg Woods",
+  "party": [
+   [
+    "Poochyena",
+    9
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Rusturf Tunnel",
+  "party": [
+   [
+    "Poochyena",
+    13
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Oceanic Museum 2F",
+  "party": [
+   [
+    "Numel",
+    16
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Meteor Falls",
+  "party": [
+   [
+    "Koffing",
+    23
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Mt. Chimney",
+  "party": [
+   [
+    "Poochyena",
+    22
+   ],
+   [
+    "Koffing",
+    22
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Southern Island",
+  "party": [
+   [
+    "Koffing",
+    29
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Weather Institute 1F",
+  "party": [
+   [
+    "Koffing",
+    30
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Weather Institute 2F",
+  "party": [
+   [
+    "Numel",
+    28
+   ],
+   [
+    "Mightyena",
+    28
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Koffing",
+    36
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Numel",
+    33
+   ],
+   [
+    "Mightyena",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Mightyena",
+    34
+   ],
+   [
+    "Golbat",
+    34
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Slateport Harbor",
+  "party": [
+   [
+    "Mightyena",
+    36
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Slateport Harbor",
+  "party": [
+   [
+    "Numel",
+    34
+   ],
+   [
+    "Golbat",
+    34
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout 1F",
+  "party": [
+   [
+    "Koffing",
+    35
+   ],
+   [
+    "Numel",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout 1F",
+  "party": [
+   [
+    "Numel",
+    35
+   ],
+   [
+    "Koffing",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout B1F",
+  "party": [
+   [
+    "Mightyena",
+    37
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout B1F",
+  "party": [
+   [
+    "Koffing",
+    35
+   ],
+   [
+    "Numel",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout B1F",
+  "party": [
+   [
+    "Numel",
+    35
+   ],
+   [
+    "Koffing",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Team Magma Hideout submarine approach",
+  "party": [
+   [
+    "Numel",
+    37
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Seafloor Cavern",
+  "party": [
+   [
+    "Mightyena",
+    38
+   ],
+   [
+    "Weezing",
+    40
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Mightyena",
+    48
+   ],
+   [
+    "Golbat",
+    50
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Weezing",
+    51
+   ]
+  ]
+ },
+ {
+  "version": "OR",
+  "trainer": "Team Magma Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Golbat",
+    49
+   ],
+   [
+    "Camerupt",
+    49
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Petalburg Woods",
+  "party": [
+   [
+    "Poochyena",
+    9
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Rusturf Tunnel",
+  "party": [
+   [
+    "Poochyena",
+    13
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Oceanic Museum 2F",
+  "party": [
+   [
+    "Carvanha",
+    16
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Meteor Falls",
+  "party": [
+   [
+    "Grimer",
+    23
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Mt. Chimney",
+  "party": [
+   [
+    "Poochyena",
+    22
+   ],
+   [
+    "Grimer",
+    22
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Southern Island",
+  "party": [
+   [
+    "Grimer",
+    29
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Weather Institute 1F",
+  "party": [
+   [
+    "Grimer",
+    30
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Weather Institute 2F",
+  "party": [
+   [
+    "Carvanha",
+    28
+   ],
+   [
+    "Mightyena",
+    28
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Grimer",
+    36
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Carvanha",
+    33
+   ],
+   [
+    "Mightyena",
+    35
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Mt. Pyre (summit)",
+  "party": [
+   [
+    "Mightyena",
+    34
+   ],
+   [
+    "Golbat",
+    34
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Slateport Harbor",
+  "party": [
+   [
+    "Mightyena",
+    36
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Slateport Harbor",
+  "party": [
+   [
+    "Carvanha",
+    34
+   ],
+   [
+    "Golbat",
+    34
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Team Aqua Hideout 1F",
+  "party": [
+   [
+    "Golbat",
+    37
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Team Aqua Hideout B1F",
+  "party": [
+   [
+    "Mightyena",
+    37
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Seafloor Cavern",
+  "party": [
+   [
+    "Mightyena",
+    38
+   ],
+   [
+    "Muk",
+    40
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Mightyena",
+    48
+   ],
+   [
+    "Golbat",
+    50
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Muk",
+    51
+   ]
+  ]
+ },
+ {
+  "version": "AS",
+  "trainer": "Team Aqua Grunt",
+  "location": "Devon Corporation",
+  "party": [
+   [
+    "Golbat",
+    49
+   ],
+   [
+    "Sharpedo",
+    49
+   ]
+  ]
+ }
+]

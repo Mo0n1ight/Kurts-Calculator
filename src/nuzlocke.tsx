@@ -8,7 +8,7 @@ import {defaultMoves} from './pokeapi';
 import type {PackMon, Trainer} from './packgen';
 import {VERSION_GROUP} from './packgen';
 import SRC_JSON from './nuzroutes/index.json';
-import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel, MAINLINE, gameForList, baseName} from './nuzdata';
+import {PACK_SRC, VG_SRC, TRAINER_DOC, trainerAreas, areaId, findArea, within, R, words, familyOf, isBoss, variantOf, starterPlan, fitsStarter, sourcesFor, tKey, aceLevel, trainerLabel, MAINLINE, gameForList, baseName, otherVersion} from './nuzdata';
 import {PACKS} from './packload';
 import {BoxSprite, saveMonToSet} from './boxpage';
 import type {SaveFile, SaveMon} from './saves';
@@ -325,7 +325,7 @@ export function NuzlockePage({game, onLoadTrainer, current, onSwitchGame}: {game
     if (d) srcLoaders[`./nuzroutes/trainers-${d}.json`]?.().then((m: any) => live && setDoc(m.default || m));
     return () => { live = false; };
   }, []);
-  const placed = useMemo(() => trainerAreas(trainers, doc), [trainers, doc]);
+  const placed = useMemo(() => trainerAreas(trainers, doc).map(([a, list]) => [a, list.filter(i => !otherVersion(trainers[i], src))] as [string, number[]]), [trainers, doc, src]);
   const {areas, srcBosses, lateOf} = useMemo(() => {
     const out: (AreaT | SrcBoss)[] = []; const seen = new Set<string>();
     if (!(srcRows || []).some(r => 'a' in r && tid(r.a) === 'starter')) { out.push({key: areaKey('Starter'), name: 'Starter', lv: 0, mons: []}); seen.add(areaKey('Starter')); }
