@@ -2,6 +2,14 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.30 (alpha, in testing)
+
+- Exact sets (Champions): defender cards are now laid out like attacker cards, with the nature up top and editable moves showing power and accuracy. With Exact sets on, both teams get the attacker card width, and the whole page is drawn about 10% smaller to make room.
+- No more cut-off text on the cards: Pokémon names, abilities, items and move names now fit. A long name gets a slightly smaller font, and defender move names in the older games wrap onto two lines. The nature box can still cut off its +Atk/-SpA part.
+- The damage list's Pokémon and move columns are wider, and the trainer search box uses the spare room in the header.
+- Field panel: when it holds more than fits (Scarlet/Violet has the most toggles), it now scrolls. Before, its bottom options, Reset field included, were hidden under the damage list.
+- Older games: attacker cards give move names more room (a slightly narrower stats table).
+
 ## 0.29
 
 - Mac: there's now a download for Macs with Apple Silicon (M1 and later), KurtsCalculator-darwin-arm64.zip. On a Mac, the update button links to the new download instead of installing it.

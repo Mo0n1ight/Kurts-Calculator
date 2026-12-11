@@ -20,6 +20,9 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .app { width: 1920px; height: 1030px; padding: 8px; display: grid; gap: 8px;
   grid-template-columns: 968px 156px 772px; grid-template-rows: 56px 486px minmax(0, 1fr);
   grid-template-areas: "top top top" "atk field def" "bot bot bot"; }
+/* Exact sets: defender cards are laid out like attacker cards, so both teams get the same width. */
+/* The canvas grows by 10% instead, so both teams keep the attacker width. */
+.app.exact { width: 2112px; height: 1133px; grid-template-columns: 968px 156px 968px; }
 .bottom { grid-area: bot; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px; min-height: 0; }
 .top { grid-area: top; display: flex; align-items: center; gap: 10px; background: linear-gradient(180deg, var(--wood2), var(--wood)); color: #fff;
   padding: 0 14px; border-radius: 10px; border-bottom: 4px solid #4f1739; }
@@ -42,7 +45,8 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .panel h2 { margin: 0 0 5px; font-size: 15px; font-family: Georgia, serif; display: flex; align-items: center; gap: 8px; height: 22px; }
 .tag { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; font: 600 11px "Segoe UI", sans-serif; color: var(--mut); }
 .team.atk { grid-area: atk; }
-.field { grid-area: field; }
+.field { grid-area: field; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.field > * { flex: none; }
 .team.def { grid-area: def; }
 .benchtabs { margin-left: auto; }
 .seg { display: flex; }
@@ -73,6 +77,9 @@ input:focus, select:focus, button:focus-visible { outline: 2px solid var(--pink)
 .arow { display: flex; gap: 3px; align-items: center; flex: none; }
 .arow select, .arow input { flex: 1; }
 .arow .nature { flex: 1.15; }
+/* Ability and item take the width their names need; the nature box gives way (its +Atk-SpA can be cut). */
+.arow select:not(.nature), .arow input:not([type=checkbox]) { flex: 1 1 auto; field-sizing: content; min-width: 44px; }
+.arow:has(.nature) .nature { flex: 1 1 0; min-width: 54px; }
 .arow .chk { display: flex; align-items: center; gap: 1px; font-size: 10px; flex: none; }
 .arow .chk input { height: auto; margin: 0; }
 .abody { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 5px; align-items: start; }
@@ -134,15 +141,15 @@ table.grid { border-collapse: separate; border-spacing: 2px 1px; font-variant-nu
 .grid th { font-weight: 600; }
 .grid th.corner { text-align: left; font-size: 11px; }
 .grid th.sp { font-size: 11px; line-height: 1.05; }
-.grid th.corner { width: 350px; }
+.grid th.corner { width: 380px; }
 .c .hp { opacity: .7; margin-left: 6px; font-size: 9.5px; }
 .grid th.sp div { font-size: 9px; color: var(--mut); font-weight: 500; }
 .grid td.lab { white-space: nowrap; height: 16.5px; padding: 0 4px 0 0; font-size: 11px; }
 .grid td.lab > * { vertical-align: middle; margin-right: 4px; }
 .grid .msprite { width: 16px; height: 16px; } .grid .msprite img { width: 22px; height: 22px; }
 .rank { display: inline-block; width: 16px; text-align: right; color: var(--mut); font-size: 10px; }
-.who { display: inline-block; width: 92px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-.mvn { display: inline-block; width: 104px; overflow: hidden; text-overflow: ellipsis; }
+.who { display: inline-block; width: 112px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.mvn { display: inline-block; width: 114px; overflow: hidden; text-overflow: ellipsis; }
 .spe { display: inline-block; min-width: 26px; text-align: center; font-size: 9px; font-weight: 700; border-radius: 8px; padding: 0 4px; }
 .spe.fast { background: #d6f0d2; color: #2c7a22; } .spe.slow { background: #f9d6d0; color: #a3291b; } .spe.tie { background: #fbe27a; color: #6b5200; }
 .c { border-radius: 4px; text-align: center; cursor: default; padding: 0 3px; font-size: 10px; white-space: nowrap; }
@@ -176,23 +183,29 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 
 /* Classic games (ROM hacks / older gens) */
 .loading { display: grid; place-items: center; height: 100vh; font: 600 18px Georgia, serif; color: var(--mut); }
-.trainer { display: flex; align-items: center; gap: 4px; color: #f5dce8; }
-.trainer input { width: 330px; height: 28px; background: #fffafc; font-size: 12px; }
+.trainer { display: flex; align-items: center; gap: 4px; color: #f5dce8; flex: 10 1 auto; min-width: 0; }
+.trainer input { flex: 1; min-width: 330px; width: auto; height: 28px; background: #fffafc; font-size: 12px; }
 .trainer button { padding: 0 8px; }
 .lvl { display: flex; align-items: center; gap: 2px; font-size: 10px; color: var(--mut); flex: none; }
 .lvl input { width: 32px; height: 20px; padding: 0 2px; font-size: 11px; text-align: center; }
-.abody.classic { grid-template-columns: 152px minmax(0, 1fr); }
+.abody.classic { grid-template-columns: 138px minmax(0, 1fr); }
+.abody.classic .stats input[type=number] { padding-left: 1px; padding-right: 1px; }
+/* Classic attacker moves: a narrower type chip and gaps, so move names get the room. */
+.abody.classic .moverow { grid-template-columns: minmax(0, 1fr) 24px 19px 19px; gap: 2px; }
 .cstats input { width: 30px; }
 .cstats input.iv { width: 22px; }
 .dbody .dmoves { display: grid; gap: 3px; font-size: 10.5px; align-content: start; padding-top: 14px; min-width: 0; }
-.dmoves > div { display: flex; gap: 3px; align-items: center; white-space: nowrap; overflow: hidden; }
-.dmoves > div span { overflow: hidden; text-overflow: ellipsis; }
+.dmoves > div { display: flex; gap: 3px; align-items: center; }
+.dmoves > div span { min-width: 0; white-space: normal; line-height: 1.1; }
+.dmoves > div .ty { flex: none; }
 .dmoves i { color: var(--mut); font-size: 9.5px; }
 .moves.auto .move { font-style: italic; }
 .card.def .mhead .nature { width: 78px; }
 table.grid.exact td.c { min-width: 120px; }
 .trainer input { color: #222; }
-.mhead input.species { min-width: 0; flex: 1; }
+.mhead input.species { min-width: 60px; flex: 1 0 auto; field-sizing: content; }
+/* The name gets the room it needs; the nature box gives way (its +Atk-SpA can be cut). */
+.mhead select.nature { flex: 1 1 100px !important; min-width: 66px; width: auto !important; }
 table.grid.exact { width: auto; }
 table.grid.exact td.c { width: 300px; }
 table.grid.exact th.sp { width: 300px; }
@@ -516,8 +529,6 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .panel h2 .metabtn + .defmode { margin-left: 0; }
 .panel h2 .defmode + .benchtabs { margin-left: 0; }
 .panel h2 .metanote { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.card.exactdef .mhead select.nature { width: 74px; }
-.card.exactdef .dmoves { padding-top: 16px; }
 .panel h2 .defmode button { flex: none; }
 /* "All" defenders overview: one ranked column per defender. */
 .dtabs .alltab { padding: 1px 10px; font-weight: 700; }

@@ -324,12 +324,12 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
     <PickMask drag={drag} />
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag} onSprite={MODE === 'champions' ? () => setBuilds(true) : undefined}>
       {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
-      {sp && MODE === 'champions' && !asDef && <NatureSelect set={set} onChange={onChange} />}
+      {sp && MODE === 'champions' && <NatureSelect set={set} onChange={onChange} />}
     </SpeciesHeader>
     {builds && <BuildsModal set={set} onChange={onChange} onClose={() => setBuilds(false)} />}
     {sp && <>
-      <AbilityItem set={set} onChange={onChange} burn={!asDef} nature={MODE === 'classic' || !!asDef} />
-      <div className={'abody' + (MODE === 'classic' ? ' classic' : '') + (asDef ? ' dbody' : '')}>
+      <AbilityItem set={set} onChange={onChange} burn={!asDef} nature={MODE === 'classic'} />
+      <div className={'abody' + (MODE === 'classic' ? ' classic' : '')}>
         {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} side={asDef ? 'def' : 'atk'} /> : <table className="stats astats">
           <thead><tr><th><StageBtn set={set} open={stg} setOpen={setStg} /></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
           <tbody>{STATS.map(k => {
@@ -340,9 +340,7 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
           })}
           </tbody>
         </table>}
-        {asDef ? <div className="dmoves" title="Moves (edit them after flipping teams)">
-          {set.moves.filter(Boolean).map((m, i) => { const mv = getMove(m); return <div key={i}>{mv && <TypeChip t={mv.type} small abbr />}<span>{m}</span></div>; })}
-        </div> : <div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
+        {<div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
           {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={MODE === 'champions' && info?.moves?.length ? info.moves : null}
             onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
         </div>}

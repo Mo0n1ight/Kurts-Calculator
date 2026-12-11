@@ -286,7 +286,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
 
   const atkTeam: 'A' | 'B' = atkIsA ? 'A' : 'B', defTeam: 'A' | 'B' = atkIsA ? 'B' : 'A';
   const pooled = pool === 'all' ? calcAtk : calcAtk.slice(0, 6);
-  return <FieldCtx.Provider value={s.field}><div className="app">
+  return <FieldCtx.Provider value={s.field}><div className={'app' + (exactDef && !classic && page === 'calc' ? ' exact' : '')}>
     <Datalists />
     <header className="top">
       <Brand />
