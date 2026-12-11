@@ -113,8 +113,10 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   // "All": every defender side by side, each with the attackers' moves ranked against it (exact sets only).
   const canAll = MODE === 'classic' || exact;
   const [allView, setAllView] = useState(false);
+  const [allTen, setAllTen] = useState(() => localStorage.getItem('kurt-all-ten') === '1');
+  const setTen = (v: boolean) => { localStorage.setItem('kurt-all-ten', v ? '1' : '0'); setAllTen(v); };
   const showAll = canAll && allView && defs.length > 1;
-  const overview = useMemo(() => !showAll ? [] : defs.map(({d, i}) => {
+  const overview = useMemo(() => !showAll ? [] : defs.filter(x => allTen || x.i < 6).map(({d, i}) => {
     const prof = defenderProfiles(d, true);
     const list: {a: MonSet; move: string; h: Hit; r: MoveVsDef}[] = [];
     for (const a of attackers) {
@@ -127,7 +129,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
     }
     list.sort((x, y) => y.h.maxPct + y.h.minPct - x.h.maxPct - x.h.minPct);
     return {d, i, prof, list};
-  }), [showAll, attackers, defenders, field]);
+  }), [showAll, allTen, attackers, defenders, field]);
   const itemNote = [...new Set(rows.map(x => x.r.itemNote).filter(Boolean))][0]
     ?.replace(/ counted$/, ' counted in KOs').replace(/: first hit only$/, ' counted on the first hit');
 
@@ -152,17 +154,21 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         <button className={pct ? '' : 'on'} onClick={() => setPct(false)}>HP</button><button className={pct ? 'on' : ''} onClick={() => setPct(true)}>%</button></div>
     </div>
     {showAll ? <>
-      <div className="dline"><b>All defenders</b><span className="muted">moves ranked by damage against each one · exact sets · first hit, no crit</span>{extra}</div>
+      <div className="dline"><b>All defenders</b><div className="seg small defpool" title="Defenders shown: the top 6, or the bench too">
+        <button className={allTen ? '' : 'on'} onClick={() => setTen(false)}>Top 6 defenders</button><button className={allTen ? 'on' : ''} onClick={() => setTen(true)}>All 10</button></div>
+        <span className="muted">moves ranked by damage against each one · first hit, no crit</span>{extra}</div>
       <div className="gscroll"><div className="overview" style={{gridTemplateColumns: `repeat(${overview.length}, minmax(0, 1fr))`}}>
         {overview.map(({d, i, prof, list}) => <div key={i} className="ovcol">
           <button className="ovhead" onClick={() => { setAllView(false); setSel(i); }} title={`Open ${d.species}'s full grid`}>
             <MiniSprite species={d.species} /><span className="ovname">{d.species}</span>
             <span className="ovstats">{prof[0]?.hp} HP · {staged(prof[0]?.def, stageOf(d, 'def'))}/{staged(prof[0]?.spd, stageOf(d, 'spd'))} · Spe {battleSpeed(d, field)}</span></button>
-          {list.map(({a, move, h, r}, k) => { const mid = (h.minPct + h.maxPct) / 2; const n = h.ko?.n ?? 0;
+          {list.map(({a, move, h, r}, k) => { const mid = (h.minPct + h.maxPct) / 2; const n = h.ko?.n ?? 0; const mv = getMove(move)!;
             return <div key={k} className="ovrow" style={{background: heat(mid), color: ink(mid)}} title={`${r.desc}\n${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%`}>
-              <span className="rk">{k + 1}</span><MiniSprite species={a.species} /><span className="mv">{move}</span>
-              <b>{n > 12 ? '12+' : n}{h.ko && h.ko.p < 1 && <sup>{h.ko.p < 0.01 ? '<1' : Math.min(99, Math.round(h.ko.p * 100))}%</sup>}</b>
-              <span className="dmg">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span></div>; })}
+              <span className="rk">{k + 1}</span><MiniSprite species={a.species} />
+              <span className="ln"><span className="nm">{a.species}</span><SpeedTag a={a} d={d} field={field} exact />
+                <span className="dmg">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span></span>
+              <span className="ln"><TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span><span className="mv">{move}</span>
+                <span className="ko"><b>{n > 12 ? '12+' : n}</b>{h.ko && h.ko.p < 1 && <sup>{h.ko.p < 0.01 ? '<1' : Math.min(99, Math.round(h.ko.p * 100))}%</sup>}</span></span></div>; })}
           {!list.length && <div className="muted small">No damaging moves</div>}
         </div>)}
       </div></div>
