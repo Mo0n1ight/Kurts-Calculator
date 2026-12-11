@@ -2,6 +2,10 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.25 (alpha, in testing)
+
+- New **Meta Top 10** button (Champions). It fills the defending team with the 10 most used Pokémon in VGC 2026 Reg M-D on Pikalytics, each with its most common build: item, ability, moves, and the ladder's top nature and SP spread. A Mega Stone loads the Mega form. The desktop app pulls the current list from Pikalytics each time you press it. If it can't reach Pikalytics, it uses the copy saved with this version (2026-12-11) and says so above the Defenders.
+
 ## 0.24
 
 - Stat stages now change the numbers you see. A boosted or lowered stat shows its in-battle value on the Pokémon card (green for up, red for down; hover for the value before the stage), in the defender's stat table and header above the matchup grid, and in the grid's column headers.

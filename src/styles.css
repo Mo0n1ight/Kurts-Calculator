@@ -505,3 +505,4 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .cards .card { gap: 3px; }
 .card .stats td { height: 15px; }
 .wri > div { padding: 2px 3px 1px; }
+.metanote { font-size: 11px; color: var(--pink); font-weight: 600; cursor: help; }

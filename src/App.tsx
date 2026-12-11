@@ -7,6 +7,7 @@ import {defaultMoves, useSprite} from './pokeapi';
 import {AttackerCard, DefenderCard, Datalists, TypeSummary, DragProps} from './components';
 import {DefenderView, Legend} from './grid';
 import {SAMPLE_A, SAMPLE_B} from './samples';
+import {fetchMeta, META_SNAPSHOT, META_FORMAT_LABEL, metaToSet} from './meta';
 import {BallStrip} from './balls';
 import {BoxPage} from './boxpage';
 import {NuzlockePage, deadPids} from './nuzlocke';
@@ -226,6 +227,19 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     const k = isA ? 'teamA' : 'teamB'; const t = [...p[k]]; t[i] = m; return {...p, [k]: t};
   });
   const atkIsA = s.attackingA;
+  const [metaBusy, setMetaBusy] = useState(false);
+  const [metaNote, setMetaNote] = useState<{text: string; title: string} | null>(null);
+  const loadMeta = async () => {
+    setMetaBusy(true);
+    const live = await fetchMeta();
+    const r = live || META_SNAPSHOT;
+    const sets = r.mons.map(metaToSet);
+    setS(p => ({...p, [p.attackingA ? 'teamB' : 'teamA']: sets}));
+    setMetaNote({text: `Pikalytics meta · ${r.updated}${live ? '' : ' (saved copy)'}`,
+      title: `${META_FORMAT_LABEL} top 10 by usage, most common build each:\n` + r.mons.map((m, i) => `${i + 1}. ${m.name} ${m.usage.toFixed(1)}%`).join('\n') +
+        (live ? '' : '\nPikalytics could not be reached, so this is the copy saved with this version.')});
+    setMetaBusy(false);
+  };
 
   const exportTeams = () => {
     const blob = new Blob([JSON.stringify({format: game, teamA: s.teamA, teamB: s.teamB, field: s.field}, null, 2)], {type: 'application/json'});
@@ -257,6 +271,8 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
+      {!classic && <button disabled={metaBusy} title={`Fill the defending team with the 10 most used Pokémon in ${META_FORMAT_LABEL} on Pikalytics, each with its most common build`}
+        onClick={loadMeta}>{metaBusy ? 'Loading…' : 'Meta Top 10'}</button>}
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
@@ -271,7 +287,7 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     </section>
     <FieldPanel f={s.field} set={f => setS(p => ({...p, field: f}))} />
     <section className="panel team def">
-      <h2>Defenders <span className="tag">Team {defTeam}</span><span className="muted small">Click a card to see its matchups</span><BenchTabs team={defTeam} /></h2>
+      <h2>Defenders <span className="tag">Team {defTeam}</span>{metaNote && !classic ? <span className="metanote" title={metaNote.title}>{metaNote.text}</span> : <span className="muted small">Click a card to see its matchups</span>}<BenchTabs team={defTeam} /></h2>
       <div className="cards">{range(defTeam).map(i => <DefenderCard key={defTeam + i} idx={i} set={defenders[i]} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(defTeam, i)}
         selected={i === selDef} onSelect={() => setSelDef(i)} />)}</div>
     </section>
