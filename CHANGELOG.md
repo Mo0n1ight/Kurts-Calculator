@@ -6,6 +6,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 - Nuzlocke: Omega Ruby / Alpha Sapphire boss teams now use the game's real IVs (all 46 teams, from a dump of the game's trainer data), instead of assuming 31. For example, gym leaders have 20 and Steven has 30.
 - Nuzlocke: Omega Ruby / Alpha Sapphire now has its regular trainers, 370 of them, each placed on its route (Route 102's Youngster Calvin, the gym trainers, Team Magma / Aqua Grunts and so on), with the game's real IVs, abilities, held items and moves. Omega Ruby shows Team Magma's grunts and Alpha Sapphire Team Aqua's. Trainers you can only fight after a later badge show up as a "later visit" row where the game reaches them.
+- Nuzlocke: Ultra Sun / Ultra Moon now has 125 regular trainers along the main route, each on its route, with their real natures, abilities, held items and moves. IVs are still assumed to be 31.
 - Nuzlocke: the ORAS rival now reads "May / Brendan" instead of "Rival Rival", and Steven is listed as Champion.
 - Nuzlocke: Sword / Shield trainers now use the game's real IVs and natures for 85 teams, including every gym leader, Hop, Bede, Marnie and Leon. Isle of Armor and Crown Tundra trainers still assume 31 IVs.
 

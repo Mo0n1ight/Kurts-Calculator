@@ -59,6 +59,11 @@ eq(where('oras', 'Triathlete Jacob'), 'Route 110', 'ORAS: Triathlete Jacob on Ro
   eq(otherVersion(g('Team Aqua Grunt'), 'nr-or') && !otherVersion(g('Team Magma Grunt'), 'nr-or') && otherVersion(g('Team Magma Grunt'), 'nr-as'), true, 'ORAS: each version shows its own team\'s grunts');
   eq(trainerLabel(g('Rival Rival 1 · Route 103')), 'Rival May / Brendan 1 · Route 103', 'ORAS: the rival is named');
 }
+{
+  const p = pack('usum'), reg = p.trainers.filter((t: {reg?: number}) => t.reg);
+  eq(reg.length >= 120, true, 'USUM: regular trainers are in');
+  eq(reg.every((t: {mons: {s: string}[]}) => t.mons.every(m => p.species[m.s])), true, 'USUM: every regular trainer\'s Pokémon is a known species');
+}
 eq(where('ckplus', 'Youngster Joey · Route 30'), 'Route 30', 'CK+: area from the name');
 eq(nameArea('Ace Trainer Allison - Chargestone Cave'), 'Chargestone Cave', 'area after a dash');
 eq(nameArea('Team Aqua Grunt #1 @ Slateport City'), 'Slateport City', 'area after an at sign');

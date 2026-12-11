@@ -1,0 +1,4056 @@
+[
+ {
+  "trainer": "Youngster Joey",
+  "location": "Trainers' School",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Grimer",
+    "l": 7,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Mia",
+  "location": "Trainers' School",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Metapod",
+    "l": 7,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Youth Athlete Hiromi",
+  "location": "Trainers' School",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Bonsly",
+    "l": 7,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Joseph",
+  "location": "Trainers' School",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ekans",
+    "l": 8,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Teacher Emily",
+  "location": "Trainers' School",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Litten",
+    "l": 10,
+    "a": "Blaze",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Scratch",
+     "Ember"
+    ]
+   },
+   {
+    "s": "Litten",
+    "l": 10,
+    "a": "Blaze",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Scratch",
+     "Ember"
+    ]
+   },
+   {
+    "s": "Popplio",
+    "l": 10,
+    "a": "Torrent",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Pound",
+     "Water Gun"
+    ]
+   },
+   {
+    "s": "Rowlet",
+    "l": 10,
+    "a": "Overgrow",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Tackle",
+     "Leafage"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Hau'oli City shopping district",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Zubat",
+    "l": 9,
+    "a": "Inner Focus",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Absorb",
+     "Supersonic",
+     "Astonish"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Big Wave Beach",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Drowzee",
+    "l": 9,
+    "a": "Insomnia",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Pound"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Verdant Cavern",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Drowzee",
+    "l": 11,
+    "a": "Insomnia",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Pound"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Bellhop Jody",
+  "location": "Route 4",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Fomantis",
+    "l": 14,
+    "a": "Leaf Guard",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Fury Cutter",
+     "Leafage",
+     "Razor Leaf",
+     "Growth"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Collector Bryan",
+  "location": "Route 4",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Munchlax",
+    "l": 14,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Tackle",
+     "Defense Curl",
+     "Amnesia",
+     "Lick"
+    ]
+   },
+   {
+    "s": "Bagon",
+    "l": 14,
+    "a": "Rock Head",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Ember",
+     "Leer",
+     "Bite",
+     "Dragon Breath"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Scotty",
+  "location": "Route 4",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Rattata",
+    "l": 14,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Quick Attack",
+     "Focus Energy",
+     "Bite",
+     "Pursuit"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Perdita",
+  "location": "Route 4",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Meowth",
+    "l": 14,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Growl",
+     "Bite",
+     "Fake Out",
+     "Fury Swipes"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Cook Ernie",
+  "location": "Route 4",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Cutiefly",
+    "l": 14,
+    "a": "Honey Gather",
+    "n": "Serious",
+    "it": "Leftovers",
+    "m": [
+     "Fairy Wind",
+     "Stun Spore",
+     "Struggle Bug",
+     "Silver Wind"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Madame Elizabeth",
+  "location": "Paniola Ranch",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Carbink",
+    "l": 15,
+    "a": "Clear Body",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Harden",
+     "Rock Throw",
+     "Sharpen",
+     "Smack Down"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Pokémon Breeder Wesley",
+  "location": "Paniola Ranch",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Tauros",
+    "l": 15,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Rage",
+     "Horn Attack",
+     "Scary Face",
+     "Pursuit"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Pokémon Breeder Glenn",
+  "location": "Paniola Ranch",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Mudbray",
+    "l": 15,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Mud Sport",
+     "Rototiller",
+     "Bulldoze",
+     "Double Kick"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Micah",
+  "location": "Paniola Ranch",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lillipup",
+    "l": 15,
+    "a": "Vital Spirit",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Bite",
+     "Baby-Doll Eyes",
+     "Helping Hand",
+     "Take Down"
+    ]
+   },
+   {
+    "s": "Magnemite",
+    "l": 16,
+    "a": "Sturdy",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Thunder Shock",
+     "Thunder Wave",
+     "Magnet Bomb",
+     "Light Screen"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Gentleman Gerald",
+  "location": "Paniola Ranch",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Sableye",
+    "l": 15,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Night Shade",
+     "Astonish",
+     "Fury Swipes",
+     "Detect"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Isa",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Cottonee",
+    "l": 15,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Growth",
+     "Leech Seed",
+     "Stun Spore",
+     "Mega Drain"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Nico",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Petilil",
+    "l": 15,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Growth",
+     "Leech Seed",
+     "Sleep Powder",
+     "Mega Drain"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Pokémon Breeder Yuka",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Morelull",
+    "l": 16,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Astonish",
+     "Flash",
+     "Moonlight",
+     "Mega Drain"
+    ]
+   },
+   {
+    "s": "Ledyba",
+    "l": 16,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Light Screen",
+     "Reflect",
+     "Safeguard",
+     "Mach Punch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Justin",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Rufflet",
+    "l": 17,
+    "a": "Keen Eye",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Leer",
+     "Fury Attack",
+     "Wing Attack",
+     "Hone Claws"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Lauren",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Vullaby",
+    "l": 17,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Leer",
+     "Fury Attack",
+     "Pluck",
+     "Nasty Plot"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Pokémon Breeder Cory",
+  "location": "Route 5",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Paras",
+    "l": 16,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Scratch",
+     "Stun Spore",
+     "Poison Powder",
+     "Absorb"
+    ]
+   },
+   {
+    "s": "Spinarak",
+    "l": 16,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Absorb",
+     "Infestation",
+     "Scary Face",
+     "Night Shade"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Route 6",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Drowzee",
+    "l": 17,
+    "a": "Insomnia",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Disable",
+     "Confusion",
+     "Headbutt",
+     "Poison Gas"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Dakota",
+  "location": "Route 7",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Basculin (Blue Striped)",
+    "l": 18,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Aqua Jet",
+     "Chip Away",
+     "Take Down",
+     "Crunch"
+    ]
+   },
+   {
+    "s": "Psyduck",
+    "l": 18,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Water Gun",
+     "Confusion",
+     "Fury Swipes",
+     "Water Pulse"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Casey",
+  "location": "Route 7",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Surskit",
+    "l": 18,
+    "a": "Swift Swim",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Quick Attack",
+     "Sweet Scent",
+     "Water Sport",
+     "Bubble Beam"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Vanessa",
+  "location": "Route 7",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Shellder",
+    "l": 18,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Withdraw",
+     "Supersonic",
+     "Icicle Spear",
+     "Protect"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Tiare",
+  "location": "Route 7",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alomomola",
+    "l": 19,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Aqua Ring",
+     "Aqua Jet",
+     "Double Slap",
+     "Heal Pulse"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Backpacker Kiana",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Eevee",
+    "l": 20,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Quick Attack",
+     "Bite",
+     "Swift",
+     "Refresh"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Mikey",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Phantump",
+    "l": 20,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Astonish",
+     "Growth",
+     "Ingrain",
+     "Feint Attack"
+    ]
+   },
+   {
+    "s": "Trumbeak",
+    "l": 21,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Rock Smash",
+     "Supersonic",
+     "Pluck",
+     "Roost"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Nicki",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Stufful",
+    "l": 21,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Bide",
+     "Baby-Doll Eyes",
+     "Brutal Swing",
+     "Flail"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Scientist Tyrone",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Amaura",
+    "l": 20,
+    "a": "Refrigerate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Rock Throw",
+     "Take Down",
+     "Aurora Beam"
+    ]
+   },
+   {
+    "s": "Omanyte",
+    "l": 20,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Rollout",
+     "Bite",
+     "Water Gun"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Kaleb",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Kangaskhan",
+    "l": 19,
+    "a": "Scrappy",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Fake Out",
+     "Reversal",
+     "Facade",
+     "Fling"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Golfer Maile",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Natu",
+    "l": 20,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Teleport",
+     "Lucky Chant",
+     "Stored Power",
+     "Ominous Wind"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Golfer Alan",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Hoothoot",
+    "l": 20,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Confusion",
+     "Echoed Voice",
+     "Zen Headbutt",
+     "Psycho Shift"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Guy",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Machop",
+    "l": 21,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Karate Chop",
+     "Leer"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Samuel",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Machop",
+    "l": 19,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Karate Chop",
+     "Foresight"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Eileen",
+  "location": "Route 8",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Fletchinder",
+    "l": 23,
+    "a": "Gale Wings",
+    "n": "Timid",
+    "it": "",
+    "m": [
+     "Ember",
+     "Peck",
+     "Quick Attack"
+    ]
+   },
+   {
+    "s": "Fearow",
+    "l": 23,
+    "a": "Keen Eye",
+    "n": "Jolly",
+    "it": "Flyinium Z",
+    "m": [
+     "Aerial Ace",
+     "Pursuit",
+     "Fury Attack"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Fomantis",
+  "location": "Lush Jungle",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Fomantis",
+    "l": 17,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Comfey",
+  "location": "Lush Jungle",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Comfey",
+    "l": 20,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Sudowoodo",
+  "location": "Lush Jungle",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Sudowoodo",
+    "l": 24,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": []
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Diglett's Tunnel",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ekans",
+    "l": 23,
+    "a": "Shed Skin",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Glare",
+     "Acid",
+     "Bite"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Diglett's Tunnel",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Salandit",
+    "l": 23,
+    "a": "Corrosion",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Ember",
+     "Dragon Rage"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Memorial Hill",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Raticate",
+    "l": 24,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Pursuit",
+     "Hyper Fang",
+     "Assurance",
+     "Crunch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Route 10, bus stop",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Houndour",
+    "l": 29,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Bite",
+     "Odor Sleuth",
+     "Beat Up",
+     "Fire Fang"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Youth Athlete Alyssa",
+  "location": "Route 11",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lilligant",
+    "l": 28,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Mega Drain",
+     "Synthesis",
+     "Teeter Dance",
+     "Quiver Dance"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Youth Athlete Sho",
+  "location": "Route 11",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Whimsicott",
+    "l": 28,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Mega Drain",
+     "Cotton Spore",
+     "Gust",
+     "Tailwind"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Hayden",
+  "location": "Route 11",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Dedenne",
+    "l": 28,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Parabolic Charge",
+     "Nuzzle",
+     "Thunder Wave",
+     "Volt Switch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Alvaro",
+  "location": "Route 11",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Bewear",
+    "l": 30,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Brutal Swing",
+     "Flail",
+     "Payback",
+     "Take Down"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Clayton",
+  "location": "Route 11",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Hariyama",
+    "l": 30,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Knock Off",
+     "Vital Throw",
+     "Belly Drum",
+     "Smelling Salts"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Punk Guy Lane",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Krokorok",
+    "l": 32,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Embargo",
+     "Swagger",
+     "Crunch",
+     "Dig"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Punk Girl Yoko",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Pancham",
+    "l": 32,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Comet Punch",
+     "Slash",
+     "Circle Throw",
+     "Vital Throw"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Matthew",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Cranidos",
+    "l": 33,
+    "a": "Mold Breaker",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Assurance",
+     "Chip Away",
+     "Rock Tomb"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Scientist Jayson",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Porygon",
+    "l": 32,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Agility",
+     "Recover",
+     "Magnet Rise",
+     "Signal Beam"
+    ]
+   },
+   {
+    "s": "Magneton",
+    "l": 32,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Spark",
+     "Mirror Shot",
+     "Metal Sound",
+     "Electro Ball"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Sara",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Starmie",
+    "l": 32,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Water Gun",
+     "Rapid Spin",
+     "Recover",
+     "Swift"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Surfer Robert",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Remoraid",
+    "l": 32,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Bubble Beam",
+     "Focus Energy",
+     "Water Pulse",
+     "Signal Beam"
+    ]
+   },
+   {
+    "s": "Sandygast",
+    "l": 32,
+    "a": "Water Compaction",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Mega Drain",
+     "Bulldoze",
+     "Hypnosis",
+     "Iron Defense"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Rising Star Leilani",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Tirtouga",
+    "l": 33,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Smack Down",
+     "Crunch",
+     "Aqua Jet"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Collector Andrew",
+  "location": "Route 12",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Larvesta",
+    "l": 35,
+    "a": "Flame Body",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Flame Charge",
+     "Bug Bite"
+    ]
+   },
+   {
+    "s": "Pinsir",
+    "l": 35,
+    "a": "Hyper Cutter",
+    "n": "Adamant",
+    "it": "Buginium Z",
+    "m": [
+     "X-Scissor",
+     "Brick Break",
+     "Swords Dance"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Preschooler Hunter",
+  "location": "Aether House, Route 15",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Elekid",
+    "l": 32,
+    "a": "Static",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Thunder Wave",
+     "Electro Ball",
+     "Light Screen",
+     "Thunder Punch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Outside Aether House, Route 15",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Drowzee",
+    "l": 33,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Meditate",
+     "Psybeam",
+     "Wake-Up Slap",
+     "Psych Up"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Brone",
+  "location": "Route 14",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Whiscash",
+    "l": 36,
+    "a": "Anticipation",
+    "n": "Sassy",
+    "it": "",
+    "m": [
+     "Scald",
+     "Earth Power"
+    ]
+   },
+   {
+    "s": "Honchkrow",
+    "l": 36,
+    "a": "Super Luck",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Night Slash",
+     "Aerial Ace",
+     "Steel Wing"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Fisherman Hisato",
+  "location": "Route 14",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Feebas",
+    "l": 34,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Splash",
+     "Tackle",
+     "Flail"
+    ]
+   },
+   {
+    "s": "Gyarados",
+    "l": 34,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Twister",
+     "Ice Fang",
+     "Aqua Tail",
+     "Scary Face"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Keoni",
+  "location": "Route 14",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Pyukumuku",
+    "l": 34,
+    "a": "Innards Out",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Purify",
+     "Curse",
+     "Gastro Acid",
+     "Pain Split"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Collector Kawika",
+  "location": "Route 14",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Larvitar",
+    "l": 34,
+    "a": "Guts",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Rock Slide",
+     "Scary Face",
+     "Thrash",
+     "Dark Pulse"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Route 17, Po Town gate",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Pawniard",
+    "l": 36,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Scary Face",
+     "Metal Claw",
+     "Slash",
+     "Assurance"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Route 17, Po Town gate",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Scraggy",
+    "l": 36,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Brick Break",
+     "Chip Away",
+     "High Jump Kick",
+     "Scary Face"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Po Town, main street",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Spinarak",
+    "l": 36,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Sucker Punch",
+     "Spider Web",
+     "Agility",
+     "Pin Missile"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Po Town, main street",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Trubbish",
+    "l": 36,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Take Down",
+     "Sludge Bomb",
+     "Clear Smog",
+     "Toxic"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Dugtrio",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Sucker Punch",
+     "Mud Bomb",
+     "Earth Power",
+     "Dig"
+    ]
+   },
+   {
+    "s": "Toucannon",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Fury Attack",
+     "Screech",
+     "Drill Peck",
+     "Bullet Seed"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Kecleon",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Slash",
+     "Camouflage",
+     "Shadow Claw",
+     "Screech"
+    ]
+   },
+   {
+    "s": "Stoutland",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Work Up",
+     "Crunch",
+     "Roar",
+     "Retaliate"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Arbok",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Swallow",
+     "Spit Up",
+     "Acid Spray",
+     "Mud Bomb"
+    ]
+   },
+   {
+    "s": "Lurantis",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Leaf Blade",
+     "Synthesis",
+     "Slash",
+     "Sweet Scent"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Parasect",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Fury Cutter",
+     "Spore",
+     "Slash",
+     "Growth"
+    ]
+   },
+   {
+    "s": "Drifblim",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Hex",
+     "Swallow",
+     "Spit Up",
+     "Shadow Ball"
+    ]
+   },
+   {
+    "s": "Sudowoodo",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Block",
+     "Rock Slide",
+     "Counter",
+     "Sucker Punch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Primeape",
+    "l": 40,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Assurance",
+     "Punishment",
+     "Thrash",
+     "Close Combat"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Arcanine",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Roar",
+     "Odor Sleuth",
+     "Fire Fang",
+     "Extreme Speed"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, B2F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Muk",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Knock Off",
+     "Crunch",
+     "Screech",
+     "Gunk Shot"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, Secret Lab B",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Huntail",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Dive",
+     "Baton Pass",
+     "Crunch",
+     "Aqua Tail"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, Secret Lab B",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Gorebyss",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Dive",
+     "Baton Pass",
+     "Psychic",
+     "Aqua Tail"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, 1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lileep",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Giga Drain",
+     "Gastro Acid",
+     "Amnesia",
+     "Energy Ball"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, 1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Anorith",
+    "l": 41,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Bug Bite",
+     "Brine",
+     "Slash",
+     "Crush Claw"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, 1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Electabuzz",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Light Screen",
+     "Thunder Punch",
+     "Discharge",
+     "Screech"
+    ]
+   },
+   {
+    "s": "Manectric",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Bite",
+     "Discharge",
+     "Roar",
+     "Wild Charge"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, 1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Magmar",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Confuse Ray",
+     "Fire Punch",
+     "Lava Plume",
+     "Sunny Day"
+    ]
+   },
+   {
+    "s": "Houndoom",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Beat Up",
+     "Fire Fang",
+     "Feint Attack",
+     "Embargo"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Aether Foundation Employee",
+  "location": "Aether Paradise, 1F",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ledian",
+    "l": 42,
+    "a": "Swarm",
+    "n": "",
+    "it": "",
+    "m": [
+     "Light Screen",
+     "Reflect",
+     "Air Slash",
+     "Bug Buzz"
+    ]
+   },
+   {
+    "s": "Pupitar",
+    "l": 42,
+    "a": "Shed Skin",
+    "n": "",
+    "it": "",
+    "m": [
+     "Snarl"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Aether Paradise, mansion approach",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Golbat",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Poison Fang",
+     "Mean Look",
+     "Leech Life",
+     "Haze"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Aether Paradise, mansion approach",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Raticate",
+    "l": 42,
+    "a": "",
+    "n": "",
+    "it": "",
+    "m": [
+     "Crunch",
+     "Sucker Punch",
+     "Super Fang",
+     "Double-Edge"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Elwood",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Tropius",
+    "l": 45,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Solar Beam"
+    ]
+   },
+   {
+    "s": "Lilligant",
+    "l": 46,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Solar Beam"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Douglas",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Mienfoo",
+    "l": 45,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Swords Dance",
+     "High Jump Kick",
+     "U-turn",
+     "Helping Hand"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Dancer Cara",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Mienfoo",
+    "l": 44,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Swords Dance",
+     "High Jump Kick",
+     "U-turn",
+     "Helping Hand"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Lindsey",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Garbodor",
+    "l": 45,
+    "a": "Weak Armor",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Toxic",
+     "Gunk Shot",
+     "Protect",
+     "Body Slam"
+    ]
+   },
+   {
+    "s": "Toxapex",
+    "l": 46,
+    "a": "Merciless",
+    "n": "Serious",
+    "it": "Poisonium Z",
+    "m": [
+     "Poison Jab",
+     "Liquidation",
+     "Pin Missile"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Kekoa",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Granbull",
+    "l": 45,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Play Rough",
+     "Ice Fang",
+     "Fire Fang",
+     "Thunder Fang"
+    ]
+   },
+   {
+    "s": "Sharpedo",
+    "l": 45,
+    "a": "Rough Skin",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Aqua Jet",
+     "Night Slash",
+     "Liquidation"
+    ]
+   },
+   {
+    "s": "Ampharos",
+    "l": 46,
+    "a": "Static",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Discharge",
+     "Power Gem",
+     "Dragon Pulse"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Cook Fil",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Exeggcute",
+    "l": 44,
+    "a": "Chlorophyll",
+    "n": "Serious",
+    "it": "Leftovers",
+    "m": [
+     "Confusion",
+     "Worry Seed",
+     "Natural Gift",
+     "Solar Beam"
+    ]
+   },
+   {
+    "s": "Ribombee",
+    "l": 44,
+    "a": "Honey Gather",
+    "n": "Serious",
+    "it": "Leftovers",
+    "m": [
+     "Sweet Scent",
+     "Bug Buzz",
+     "Dazzling Gleam",
+     "Aromatherapy"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Dancer Julia",
+  "location": "Poni Wilds",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Oricorio",
+    "l": 46,
+    "a": "Dancer",
+    "n": "Serious",
+    "it": "Focus Sash",
+    "m": [
+     "Air Slash",
+     "Revelation Dance",
+     "Teeter Dance"
+    ]
+   },
+   {
+    "s": "Oricorio",
+    "l": 46,
+    "a": "Dancer",
+    "n": "Serious",
+    "it": "Focus Sash",
+    "m": [
+     "Air Slash",
+     "Revelation Dance",
+     "Teeter Dance"
+    ]
+   },
+   {
+    "s": "Oricorio",
+    "l": 46,
+    "a": "Dancer",
+    "n": "Serious",
+    "it": "Focus Sash",
+    "m": [
+     "Air Slash",
+     "Revelation Dance",
+     "Teeter Dance"
+    ]
+   },
+   {
+    "s": "Oricorio (Sensu)",
+    "l": 46,
+    "a": "Dancer",
+    "n": "Serious",
+    "it": "Focus Sash",
+    "m": [
+     "Air Slash",
+     "Revelation Dance",
+     "Teeter Dance"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Jamie",
+  "location": "Poni Breaker Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Sandshrew",
+    "l": 44,
+    "a": "Sand Veil",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Dig",
+     "Gyro Ball",
+     "Swords Dance",
+     "Sandstorm"
+    ]
+   },
+   {
+    "s": "Persian",
+    "l": 44,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Taunt",
+     "Power Gem",
+     "Slash",
+     "Nasty Plot"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Derek",
+  "location": "Poni Breaker Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Dragalge",
+    "l": 44,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Toxic",
+     "Aqua Tail",
+     "Sludge Bomb",
+     "Hydro Pump"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Kylie",
+  "location": "Poni Breaker Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lumineon",
+    "l": 48,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Surf"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Swimmer Ashlyn",
+  "location": "Poni Breaker Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lanturn",
+    "l": 49,
+    "a": "Water Absorb",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Waterfall"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Team Skull Grunt",
+  "location": "Ancient Poni Path",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ekans",
+    "l": 45,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Gastro Acid",
+     "Belch",
+     "Haze",
+     "Coil"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Harry",
+  "location": "Vast Poni Canyon",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Beheeyem",
+    "l": 47,
+    "a": "Synchronize",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Signal Beam",
+     "Shock Wave"
+    ]
+   },
+   {
+    "s": "Banette",
+    "l": 47,
+    "a": "Insomnia",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Sucker Punch",
+     "Phantom Force"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Hiroshi",
+  "location": "Vast Poni Canyon",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Graveler",
+    "l": 47,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Stealth Rock",
+     "Rock Blast",
+     "Discharge",
+     "Explosion"
+    ]
+   },
+   {
+    "s": "Lapras",
+    "l": 48,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Ice Beam",
+     "Brine",
+     "Safeguard",
+     "Hydro Pump"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Heather",
+  "location": "Vast Poni Canyon",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Talonflame",
+    "l": 48,
+    "a": "Flame Body",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Quick Attack",
+     "Will-O-Wisp",
+     "Flame Charge",
+     "Aerial Ace"
+    ]
+   },
+   {
+    "s": "Wailord",
+    "l": 48,
+    "a": "Oblivious",
+    "n": "Lax",
+    "it": "",
+    "m": [
+     "Heavy Slam",
+     "Bounce",
+     "Liquidation"
+    ]
+   },
+   {
+    "s": "Glaceon",
+    "l": 48,
+    "a": "Snow Cloak",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Frost Breath",
+     "Mirror Coat",
+     "Quick Attack",
+     "Ice Shard"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Eric",
+  "location": "Vast Poni Canyon",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Noctowl",
+    "l": 48,
+    "a": "Insomnia",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Reflect",
+     "Tailwind",
+     "Magic Coat",
+     "Air Slash"
+    ]
+   },
+   {
+    "s": "Gengar",
+    "l": 48,
+    "a": "Cursed Body",
+    "n": "Timid",
+    "it": "",
+    "m": [
+     "Dark Pulse",
+     "Shadow Ball"
+    ]
+   },
+   {
+    "s": "Slowking",
+    "l": 48,
+    "a": "Own Tempo",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Scald"
+    ]
+   },
+   {
+    "s": "Flygon",
+    "l": 48,
+    "a": "Levitate",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Dragon Rush",
+     "Earthquake"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Mina",
+  "location": "Seafolk Village",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Mawile",
+    "l": 51,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Iron Head",
+     "Play Rough",
+     "Sucker Punch"
+    ]
+   },
+   {
+    "s": "Granbull",
+    "l": 51,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Stone Edge",
+     "Play Rough",
+     "Earthquake"
+    ]
+   },
+   {
+    "s": "Ribombee",
+    "l": 51,
+    "a": "Shield Dust",
+    "n": "Serious",
+    "it": "Fairium Z",
+    "m": [
+     "Pollen Puff",
+     "Dazzling Gleam",
+     "Psychic"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Ilima",
+  "location": "Hau'oli Cemetery",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Gumshoos",
+    "l": 51,
+    "a": "Stakeout",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Crunch",
+     "Hyper Fang",
+     "Super Fang"
+    ]
+   },
+   {
+    "s": "Smeargle",
+    "l": 51,
+    "a": "Technician",
+    "n": "Hasty",
+    "it": "",
+    "m": [
+     "Extreme Speed",
+     "Flamethrower",
+     "Surf",
+     "Energy Ball"
+    ]
+   },
+   {
+    "s": "Komala",
+    "l": 51,
+    "a": "Comatose",
+    "n": "Careful",
+    "it": "Normalium Z",
+    "m": [
+     "Sucker Punch",
+     "Wood Hammer",
+     "Slam"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Mallow",
+  "location": "Lush Jungle",
+  "doubles": false,
+  "versions": [
+   "US"
+  ],
+  "team": [
+   {
+    "s": "Trevenant",
+    "l": 51,
+    "a": "Natural Cure",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Horn Leech",
+     "Shadow Claw",
+     "Leech Seed"
+    ]
+   },
+   {
+    "s": "Shiinotic",
+    "l": 51,
+    "a": "Effect Spore",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Moonblast",
+     "Giga Drain",
+     "Spore"
+    ]
+   },
+   {
+    "s": "Tsareena",
+    "l": 51,
+    "a": "Leaf Guard",
+    "n": "Serious",
+    "it": "Grassium Z",
+    "m": [
+     "Trop Kick",
+     "Low Sweep",
+     "U-turn"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Kiawe",
+  "location": "Wela Volcano Park",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Arcanine",
+    "l": 51,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Crunch",
+     "Flare Blitz",
+     "Extreme Speed"
+    ]
+   },
+   {
+    "s": "Talonflame",
+    "l": 51,
+    "a": "Flame Body",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Quick Attack",
+     "Flame Charge",
+     "Brave Bird"
+    ]
+   },
+   {
+    "s": "Alolan Marowak",
+    "l": 51,
+    "a": "Cursed Body",
+    "n": "Serious",
+    "it": "Firium Z",
+    "m": [
+     "Flame Wheel",
+     "Shadow Bone",
+     "Bonemerang"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Sophocles",
+  "location": "Hokulani Observatory",
+  "doubles": false,
+  "versions": [
+   "US"
+  ],
+  "team": [
+   {
+    "s": "Togedemaru",
+    "l": 51,
+    "a": "Iron Barbs",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Fell Stinger",
+     "Zing Zap",
+     "Spiky Shield"
+    ]
+   },
+   {
+    "s": "Magnezone",
+    "l": 51,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Flash Cannon",
+     "Discharge",
+     "Tri Attack"
+    ]
+   },
+   {
+    "s": "Alolan Golem",
+    "l": 51,
+    "a": "Sturdy",
+    "n": "Serious",
+    "it": "Electrium Z",
+    "m": [
+     "Stone Edge",
+     "Steamroller",
+     "Thunder Punch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Seth",
+  "location": "Mount Lanakila, left icy cave",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Scyther",
+    "l": 51,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "X-Scissor",
+     "Night Slash",
+     "Double Hit",
+     "Air Slash"
+    ]
+   },
+   {
+    "s": "Malamar",
+    "l": 52,
+    "a": "Contrary",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psycho Cut",
+     "Slash",
+     "Night Slash",
+     "Superpower"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Jada",
+  "location": "Mount Lanakila, right icy cave",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Vanilluxe",
+    "l": 52,
+    "a": "Ice Body",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Acid Armor",
+     "Ice Beam",
+     "Hail",
+     "Mirror Coat"
+    ]
+   },
+   {
+    "s": "Mismagius",
+    "l": 53,
+    "a": "Levitate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Growl",
+     "Psywave",
+     "Spite",
+     "Astonish"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Roy",
+  "location": "Poni Grove",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Mienshao",
+    "l": 56,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "U-turn",
+     "Wide Guard",
+     "Bounce",
+     "High Jump Kick"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Jackson",
+  "location": "Poni Grove",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Huntail",
+    "l": 56,
+    "a": "Swift Swim",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Crunch",
+     "Aqua Tail",
+     "Coil",
+     "Hydro Pump"
+    ]
+   },
+   {
+    "s": "Alolan Marowak",
+    "l": 56,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Fling",
+     "Stomping Tantrum",
+     "Endeavor",
+     "Flare Blitz"
+    ]
+   },
+   {
+    "s": "Braviary",
+    "l": 57,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Air Slash",
+     "Crush Claw",
+     "Sky Drop",
+     "Whirlwind"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Pokémon Trainer Dexio",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Espeon",
+    "l": 60,
+    "a": "Synchronize",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Shadow Ball",
+     "Dazzling Gleam",
+     "Power Swap"
+    ]
+   },
+   {
+    "s": "Alolan Raichu",
+    "l": 60,
+    "a": "Surge Surfer",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Thunderbolt",
+     "Light Screen",
+     "Reflect"
+    ]
+   },
+   {
+    "s": "Slowking",
+    "l": 60,
+    "a": "Own Tempo",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Power Gem",
+     "Ice Beam",
+     "Flamethrower"
+    ]
+   },
+   {
+    "s": "Metagross",
+    "l": 60,
+    "a": "Clear Body",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Meteor Mash",
+     "Zen Headbutt",
+     "Bullet Punch",
+     "Brick Break"
+    ]
+   },
+   {
+    "s": "Alakazam",
+    "l": 60,
+    "a": "Synchronize",
+    "n": "Serious",
+    "it": "Alakazite",
+    "m": [
+     "Psychic",
+     "Psyshock",
+     "Focus Blast",
+     "Energy Ball"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Leon",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Skarmory",
+    "l": 59,
+    "a": "Sturdy",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Slash",
+     "Night Slash",
+     "Sky Drop"
+    ]
+   },
+   {
+    "s": "Araquanid",
+    "l": 59,
+    "a": "Water Bubble",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Liquidation",
+     "Lunge",
+     "Crunch"
+    ]
+   },
+   {
+    "s": "Electivire",
+    "l": 59,
+    "a": "Motor Drive",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Fire Punch",
+     "Thunder Punch",
+     "Brick Break"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Angela",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Gorebyss",
+    "l": 58,
+    "a": "Swift Swim",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psychic",
+     "Aqua Tail",
+     "Coil",
+     "Hydro Pump"
+    ]
+   },
+   {
+    "s": "Lurantis",
+    "l": 59,
+    "a": "Leaf Guard",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Slash",
+     "Sweet Scent",
+     "Solar Blade",
+     "Sunny Day"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Hiker Ryan",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Aerodactyl",
+    "l": 57,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Crunch",
+     "Take Down",
+     "Sky Drop",
+     "Iron Head"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Police Officer Sheriff",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Stoutland",
+    "l": 58,
+    "a": "Intimidate",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Roar",
+     "Retaliate",
+     "Reversal",
+     "Last Resort"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Ace Trainer Cole",
+  "location": "Poni Plains",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Druddigon",
+    "l": 58,
+    "a": "Rough Skin",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Dragon Claw",
+     "Night Slash",
+     "Slash"
+    ]
+   },
+   {
+    "s": "Dragalge",
+    "l": 58,
+    "a": "Poison Point",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Dragon Pulse",
+     "Hydro Pump",
+     "Sludge Bomb"
+    ]
+   },
+   {
+    "s": "Kommo-o",
+    "l": 59,
+    "a": "Soundproof",
+    "n": "Modest",
+    "it": "Dragonium Z",
+    "m": [
+     "Dragon Claw",
+     "Close Combat",
+     "Dragon Dance"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Steve",
+  "location": "Poni Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Exeggutor",
+    "l": 59,
+    "a": "Chlorophyll",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psyshock",
+     "Egg Bomb",
+     "Wood Hammer",
+     "Leaf Storm"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Punk Girl Reika",
+  "location": "Poni Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Exeggutor",
+    "l": 59,
+    "a": "Frisk",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Psyshock",
+     "Egg Bomb",
+     "Wood Hammer",
+     "Leaf Storm"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Youth Athlete Anton",
+  "location": "Poni Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Alolan Sandslash",
+    "l": 58,
+    "a": "Snow Cloak",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Slash",
+     "Defense Curl",
+     "Ice Ball",
+     "Metal Claw"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Devin",
+  "location": "Poni Coast",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Geodude",
+    "l": 59,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Earthquake",
+     "Explosion",
+     "Double-Edge",
+     "Stone Edge"
+    ]
+   },
+   {
+    "s": "Graveler",
+    "l": 59,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Earthquake",
+     "Explosion",
+     "Double-Edge",
+     "Stone Edge"
+    ]
+   },
+   {
+    "s": "Golem",
+    "l": 59,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Earthquake",
+     "Explosion",
+     "Double-Edge",
+     "Stone Edge"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Sightseer Noriko",
+  "location": "Poni Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ninetales",
+    "l": 59,
+    "a": "Flash Fire",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Flamethrower",
+     "Quick Attack",
+     "Confuse Ray",
+     "Safeguard"
+    ]
+   },
+   {
+    "s": "Sandslash",
+    "l": 59,
+    "a": "Sand Veil",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Gyro Ball",
+     "Swords Dance",
+     "Sandstorm",
+     "Earthquake"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Firefighter Aiden",
+  "location": "Poni Coast",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Octillery",
+    "l": 60,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Ice Beam",
+     "Bullet Seed",
+     "Hydro Pump",
+     "Hyper Beam"
+    ]
+   },
+   {
+    "s": "Clawitzer",
+    "l": 60,
+    "a": "Mega Launcher",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Water Pulse",
+     "Smack Down",
+     "Aqua Jet",
+     "Muddy Water"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Scientist Kyle",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ditto",
+    "l": 61,
+    "a": "Imposter",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Transform"
+    ]
+   },
+   {
+    "s": "Porygon-Z",
+    "l": 61,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Discharge",
+     "Lock-On",
+     "Tri Attack",
+     "Magic Coat"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Sheri",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Jellicent",
+    "l": 63,
+    "a": "Cursed Body",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Water Spout",
+     "Shadow Ball",
+     "Surf"
+    ]
+   },
+   {
+    "s": "Pyroar",
+    "l": 63,
+    "a": "Rivalry",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Hyper Voice",
+     "Fire Blast"
+    ]
+   },
+   {
+    "s": "Froslass",
+    "l": 63,
+    "a": "Snow Cloak",
+    "n": "Timid",
+    "it": "",
+    "m": [
+     "Shadow Ball",
+     "Blizzard",
+     "Ice Shard"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Backpacker Yuho",
+  "location": "Poni Gauntlet",
+  "doubles": true,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Ambipom",
+    "l": 61,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Double Hit",
+     "Fling",
+     "Nasty Plot",
+     "Last Resort"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Punk Guy Troy",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Honchkrow",
+    "l": 61,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Swagger",
+     "Nasty Plot",
+     "Foul Play",
+     "Night Slash"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Punk Girl Marie",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lycanroc (Midnight)",
+    "l": 61,
+    "a": "",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Scary Face",
+     "Crunch",
+     "Rock Climb",
+     "Stone Edge"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Tsunekazu",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Houndoom",
+    "l": 63,
+    "a": "Flash Fire",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Flamethrower",
+     "Dark Pulse",
+     "Shadow Ball",
+     "Sludge Bomb"
+    ]
+   },
+   {
+    "s": "Magmortar",
+    "l": 63,
+    "a": "Flame Body",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Thunder Punch",
+     "Fire Punch",
+     "Brick Break"
+    ]
+   },
+   {
+    "s": "Volcarona",
+    "l": 63,
+    "a": "Flame Body",
+    "n": "Modest",
+    "it": "",
+    "m": [
+     "Bug Buzz",
+     "Heat Wave",
+     "Hurricane"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Veteran Nobuko",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Comfey",
+    "l": 63,
+    "a": "Flower Veil",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Floral Healing",
+     "Light Screen",
+     "Sunny Day",
+     "Draining Kiss"
+    ]
+   },
+   {
+    "s": "Whimsicott",
+    "l": 63,
+    "a": "Chlorophyll",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Helping Hand",
+     "Sunny Day",
+     "Solar Beam",
+     "Dazzling Gleam"
+    ]
+   },
+   {
+    "s": "Lilligant",
+    "l": 63,
+    "a": "Chlorophyll",
+    "n": "Calm",
+    "it": "",
+    "m": [
+     "Sunny Day",
+     "Helping Hand",
+     "After You",
+     "Solar Beam"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Black Belt Tracy",
+  "location": "Poni Gauntlet",
+  "doubles": false,
+  "versions": [
+   "US",
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Hawlucha",
+    "l": 62,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "High Jump Kick",
+     "Sky Attack",
+     "Sky Drop",
+     "Swords Dance"
+    ]
+   },
+   {
+    "s": "Machamp",
+    "l": 62,
+    "a": "",
+    "n": "Adamant",
+    "it": "",
+    "m": [
+     "Bulk Up",
+     "Cross Chop",
+     "Scary Face",
+     "Dynamic Punch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Captain Lana",
+  "location": "Lush Jungle",
+  "doubles": false,
+  "versions": [
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Lanturn",
+    "l": 51,
+    "a": "Volt Absorb",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Discharge",
+     "Hydro Pump",
+     "Thunder Wave"
+    ]
+   },
+   {
+    "s": "Cloyster",
+    "l": 51,
+    "a": "Skill Link",
+    "n": "Serious",
+    "it": "",
+    "m": [
+     "Spike Cannon",
+     "Icicle Crash",
+     "Spikes"
+    ]
+   },
+   {
+    "s": "Araquanid",
+    "l": 51,
+    "a": "Water Bubble",
+    "n": "Serious",
+    "it": "Waterium Z",
+    "m": [
+     "Liquidation",
+     "Leech Life",
+     "Crunch"
+    ]
+   }
+  ]
+ },
+ {
+  "trainer": "Island Kahuna Nanu",
+  "location": "Aether House (Route 15)",
+  "doubles": false,
+  "versions": [
+   "UM"
+  ],
+  "team": [
+   {
+    "s": "Sableye",
+    "l": 52,
+    "a": "Keen Eye",
+    "n": "Impish",
+    "it": "",
+    "m": [
+     "Power Gem",
+     "Dark Pulse",
+     "Shadow Ball"
+    ]
+   },
+   {
+    "s": "Absol",
+    "l": 52,
+    "a": "Super Luck",
+    "n": "Jolly",
+    "it": "",
+    "m": [
+     "Night Slash",
+     "Psycho Cut",
+     "Sucker Punch"
+    ]
+   },
+   {
+    "s": "Alolan Persian",
+    "l": 53,
+    "a": "Fur Coat",
+    "n": "Timid",
+    "it": "Darkinium Z",
+    "m": [
+     "Power Gem",
+     "Fake Out",
+     "Dark Pulse"
+    ]
+   }
+  ]
+ }
+]
