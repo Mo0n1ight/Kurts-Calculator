@@ -10,6 +10,7 @@
     "package": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --app-version=%npm_package_version% --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
     "test": "tsx tests/sanity.test.ts && tsx tests/formulas.test.ts && tsx tests/saves.test.ts && tsx tests/nuzlocke.test.ts && tsx tests/meta.test.ts",
     "package:ci": "npm run build && electron-packager . KurtsCalculator --platform=win32 --arch=x64 --out=release --overwrite --prune=false --icon=build/icon.ico --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
+    "package:mac": "npm run build && electron-packager . KurtsCalculator --platform=darwin --arch=arm64 --out=release --overwrite --prune=false --icon=build/icon.icns --app-bundle-id=io.github.mo0n1ight.kurtscalculator --ignore=\"^/(src|release|node_modules|public|scripts|tests|build|vendor|\\.github|index\\.html|vite\\.config\\.ts|tsconfig\\.json|README\\.md)\"",
     "update-engine": "node scripts/update-engine.mjs"
   },
   "keywords": [],

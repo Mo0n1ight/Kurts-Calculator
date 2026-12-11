@@ -14,8 +14,10 @@ async function check() {
   const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {headers: {'User-Agent': 'KurtsCalculator', Accept: 'application/vnd.github+json'}});
   if (!r.ok) return {current: app.getVersion(), available: false, reason: `GitHub answered ${r.status}`};
   const rel = await r.json();
-  const zip = (rel.assets || []).find(a => /win32-x64\.zip$/i.test(a.name));
-  return {current: app.getVersion(), latest: rel.tag_name, notes: rel.body || '', page: rel.html_url,
+  // Windows installs the update itself; the Mac build points to the release page (the new app is dragged into Applications).
+  const mac = process.platform === 'darwin';
+  const zip = (rel.assets || []).find(a => (mac ? /darwin-arm64\.zip$/i : /win32-x64\.zip$/i).test(a.name));
+  return {current: app.getVersion(), latest: rel.tag_name, notes: rel.body || '', page: rel.html_url, manual: mac,
     available: !!zip && newer(parse(rel.tag_name), parse(app.getVersion())), url: zip && zip.browser_download_url, packaged: app.isPackaged};
 }
 

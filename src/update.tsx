@@ -28,14 +28,16 @@ export function UpdateButton() {
       <pre>{(info.notes || '').slice(0, 3000)}</pre>
       {state === 'error' && <div className="bwarn">{err}</div>}
       <div className="upbtns">
+        {info.manual ? <a className="upbtn primary" href={info.url} target="_blank" rel="noreferrer">Download v{latest} for Mac</a> :
         <button className="primary" disabled={state === 'working' || !info.packaged} onClick={async () => {
           setState('working');
           try { await window.kurtUpdate!.install(info.url!); } catch (e: any) { setErr(String(e?.message || e)); setState('error'); }
-        }}>{state === 'working' ? step || 'Downloading…' : 'Update and restart'}</button>
+        }}>{state === 'working' ? step || 'Downloading…' : 'Update and restart'}</button>}
         <button onClick={() => setState('idle')}>Later</button>
       </div>
-      {!info.packaged && <div className="muted small">Updates install only in the packaged app.</div>}
-      {info.page && <div className="muted small">If the app doesn't reopen within a minute, start it again, or download v{latest} from <a href={info.page} target="_blank" rel="noreferrer">its GitHub release</a>.</div>}
+      {info.manual && <div className="muted small">Unzip it and drag Kurt's Calculator into Applications, replacing the old copy.</div>}
+      {!info.packaged && !info.manual && <div className="muted small">Updates install only in the packaged app.</div>}
+      {info.page && !info.manual && <div className="muted small">If the app doesn't reopen within a minute, start it again, or download v{latest} from <a href={info.page} target="_blank" rel="noreferrer">its GitHub release</a>.</div>}
     </div>}
   </div>;
 }

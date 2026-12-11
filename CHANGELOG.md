@@ -4,6 +4,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.29
 
+- Mac: there's now a download for Macs with Apple Silicon (M1 and later), KurtsCalculator-darwin-arm64.zip. On a Mac, the update button links to the new download instead of installing it.
 - Moves: picking a move from the drop-down list now takes effect right away on every move slot. Before, picking from the list without typing could leave slots 2-4 on the old move until you pressed Enter.
 - Moving cards: dropping a card on another card now swaps the two. Drag bench #7 over the Top 6 tab, drop it on #2, and #2 goes to the bench in #7's place. Dropping on the Top 6 / Bench 4 tab itself puts the card in that section's first empty slot.
 - Clear: the Clear button now lets you pick cards. Click the cards to clear (on either team, top 6 or bench), then "Clear N picked". "Clear Team A" or "Clear Team B" empties one whole team, "Clear all" still empties everything, and Cancel or Esc backs out.
