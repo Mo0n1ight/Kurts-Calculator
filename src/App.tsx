@@ -11,6 +11,7 @@ import {BallStrip} from './balls';
 import {BoxPage} from './boxpage';
 import {NuzlockePage, deadPids} from './nuzlocke';
 import {UpdateButton, VERSION} from './update';
+import {parseShowdown, toShowdown} from './showdown';
 
 // Light (Espeon) or dark (Umbreon) look, kept between launches.
 const THEME_KEY = 'kurt-theme';
@@ -149,6 +150,7 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
 function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void}) {
   const [s, setS] = useState<State>(initial(game));
   const fileRef = useRef<HTMLInputElement>(null);
+  const [paste, setPaste] = useState(false);
   useEffect(() => { try { localStorage.setItem(storeKey(game), JSON.stringify(s)); } catch { /* ignore */ } }, [s]);
   const classic = MODE === 'classic';
   const loadTrainer = (i: number) => {
@@ -241,12 +243,15 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
       <UpdateButton />
       <button className={'boxbtn' + (page === 'box' ? ' on' : '')} onClick={() => setPage(p => (p === 'box' ? 'calc' : 'box'))}>{page === 'box' ? '← Back to calc' : 'Pokémon Box'}</button>
       <button className={'boxbtn' + (page === 'nuz' ? ' on' : '')} onClick={() => setPage(p => (p === 'nuz' ? 'calc' : 'nuz'))}>{page === 'nuz' ? '← Back to calc' : 'Nuzlocke'}</button>
+      <button onClick={() => setPaste(true)} title="Paste a team from Pokémon Showdown, or copy one out">Showdown</button>
       <button onClick={exportTeams}>Save teams</button>
       <button onClick={() => fileRef.current?.click()}>Load teams</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) importTeams(f); e.target.value = ''; }} />
       {!classic && <button onClick={() => setS(p => ({...p, teamA: SAMPLE_A(), teamB: SAMPLE_B(), attackingA: true}))}>Sample teams</button>}
       <button onClick={() => setS(p => ({...p, teamA: blankTeam(), teamB: blankTeam(), attackingA: true, trainer: undefined}))}>Clear</button>
     </header>
+    {paste && <ShowdownModal teamA={s.teamA} teamB={s.teamB} onClose={() => setPaste(false)}
+      onPut={(team, sets) => { setS(p => { const k = team === 'A' ? 'teamA' : 'teamB'; const t = [...p[k]]; sets.slice(0, 10).forEach((m, i) => { t[i] = m; }); for (let i = sets.length; i < 6; i++) t[i] = emptySet(); return {...p, [k]: t}; }); setPage('calc'); }} />}
     {page === 'box' ? <BoxPage teamA={s.teamA} setTeamA={t => setS(p => ({...p, teamA: t}))} gameLabel={PACK ? PACK.title : MODE === 'classic' ? `Gen ${gen.num}` : 'Champions'} dead={deadPids(game)} />
     : page === 'nuz' ? <NuzlockePage game={game} current={s.trainer} onLoadTrainer={i => { loadTrainer(i); setPage('calc'); }} onSwitchGame={setGameId} /> : <>
 
@@ -274,5 +279,35 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     </section>
     </div>
     </>}
+  </div>;
+}
+
+/** Pokémon Showdown's team text in and out: paste a team into Team A or B, or copy one out for Showdown's Teambuilder. */
+function ShowdownModal({teamA, teamB, onPut, onClose}: {teamA: MonSet[]; teamB: MonSet[]; onPut: (team: 'A' | 'B', sets: MonSet[]) => void; onClose: () => void}) {
+  const [text, setText] = useState('');
+  const [note, setNote] = useState('');
+  const parsed = useMemo(() => (text.trim() ? parseShowdown(text) : null), [text]);
+  const put = (team: 'A' | 'B') => { if (!parsed?.sets.length) return; onPut(team, parsed.sets); onClose(); };
+  const copy = async (team: MonSet[], label: string) => {
+    const t = toShowdown(team.slice(0, 6)); setText(t);
+    try { await navigator.clipboard.writeText(t); setNote(`${label} copied. Paste it into Showdown's Teambuilder (Import from text).`); } catch { setNote(`${label} is in the box: select it and copy.`); }
+  };
+  return <div className="tmodal" onClick={onClose}>
+    <div className="sdbox" onClick={e => e.stopPropagation()}>
+      <h2>Showdown team</h2>
+      <p className="muted small">Paste a team from Pokémon Showdown (Teambuilder, then Import/Export). {MODE === 'champions' ? 'In Champions, its EVs are read as stat points.' : 'EVs, IVs and levels come along.'}</p>
+      <textarea autoFocus value={text} placeholder={'Garchomp @ Life Orb\nAbility: Rough Skin\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Earthquake\n- Dragon Claw'} onChange={e => { setText(e.target.value); setNote(''); }} />
+      {parsed && <div className="small">{parsed.sets.length} Pokémon: {parsed.sets.map(x => x.species).join(', ')}
+        {parsed.problems.length > 0 && <ul className="sdwarn">{parsed.problems.map(x => <li key={x}>{x}</li>)}</ul>}</div>}
+      {note && <div className="small">{note}</div>}
+      <div className="tbtns">
+        <button className="primary" disabled={!parsed?.sets.length} onClick={() => put('A')}>Put in Team A</button>
+        <button className="primary" disabled={!parsed?.sets.length} onClick={() => put('B')}>Put in Team B</button>
+        <span className="spacer" />
+        <button onClick={() => copy(teamA, 'Team A')}>Copy Team A</button>
+        <button onClick={() => copy(teamB, 'Team B')}>Copy Team B</button>
+        <button onClick={onClose}>Close</button>
+      </div>
+    </div>
   </div>;
 }

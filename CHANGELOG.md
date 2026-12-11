@@ -4,6 +4,10 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.23 (alpha, in testing)
 
+### Paste teams from Pokémon Showdown
+- New Showdown button at the top. Paste a team copied from Showdown's Teambuilder (Import/Export) and put it in Team A or Team B. In Champions mode, the EVs are read as stat points. In other games, EVs, IVs and levels come along. Names the game doesn't know are listed, so nothing is dropped silently.
+- The same box copies Team A or Team B out as Showdown text, ready to import there.
+
 ### Real IVs for X/Y
 - X/Y's bosses now have the game's own IVs, from a dump of Pokémon X's trainer data, instead of 31 in every stat. Gym Leaders, the Elite Four and Serena/Calem have 18, Diantha and AZ 25, Lysandre 22, and Shauna, Tierno and Trevor 15. Olympia's Meowstic is the exception, at 30.
 - The other Gen 6–9 games still assume 31 IVs and neutral natures, because their data doesn't include them. The Sources panel on the Nuzlocke page now says so for each of those games.

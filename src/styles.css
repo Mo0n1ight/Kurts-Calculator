@@ -474,3 +474,10 @@ html.dark .moverow .pw.physical { color: #f2a283; } html.dark .moverow .pw.speci
 html.dark .trainer input { color: var(--ink); }
 html.dark .nnote, html.dark .tmitem, html.dark .away b { color: #8fd0de; }
 html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { color: #f0806f; }
+
+/* Showdown paste box */
+.sdbox { width: min(640px, 92vw); background: var(--card, #fff); border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.sdbox h2 { margin: 0; font-family: Georgia, serif; }
+.sdbox p { margin: 0; }
+.sdbox textarea { height: 300px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+.sdwarn { margin: 4px 0 0; padding-left: 18px; color: #b0413e; }
