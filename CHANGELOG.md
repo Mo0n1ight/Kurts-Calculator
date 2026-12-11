@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.23 (alpha, in testing)
+## 0.23
 
 ### Paste teams from Pokémon Showdown
 - New Showdown button at the top. Paste a team copied from Showdown's Teambuilder (Import/Export) and put it in Team A or Team B. In Champions mode, the EVs are read as stat points. In other games, EVs, IVs and levels come along. Names the game doesn't know are listed, so nothing is dropped silently.
