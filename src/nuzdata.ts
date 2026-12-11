@@ -252,8 +252,9 @@ const CHECKED: Record<string, string> = {
   xy: "IVs are the game's own for all 54 boss teams (a dump of Pokémon X's trainer data). Natures aren't in it, so they're neutral.",
   oras: "Boss teams and 370 regular trainers, with the game's own IVs, abilities, items and moves (a pk3DS dump of Omega Ruby/Alpha Sapphire's trainer data, violll/pokemonDataTools). Regular trainers are placed on their routes from Bulbapedia's ORAS trainer tables, and Team Magma / Aqua Grunts from Waypoint's ORAS data, each version showing its own team. Natures aren't in the dump, so they're neutral; Match Call rematches are left out.",
   swsh: "IVs and natures are the game's own for 85 teams (every gym leader, Hop, Bede, Marnie and Leon, and many route trainers), from the trainer data of Spiderc's SwSh routing calc. Trainers its route skips (the Isle of Armor and Crown Tundra, Hop's first battle, Bede at Galar Mine No. 2) are assumed to have 31 IVs and neutral natures.",
-  usum: "Boss teams, plus 125 regular trainers along the main route with their routes, natures, abilities, held items and moves (Waypoint's Ultra Sun/Moon data, from Scotts-Thoughts/pokemon-data). IVs aren't in either source, so they're assumed to be 31.",
-  ...Object.fromEntries(['sm', 'bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
+  usum: "Every team is the game's own: IVs, EVs, natures, abilities, items and moves, read from a RomFS dumped from the game. 346 regular trainers are placed on their routes by trainer number (from Photonic Sun's trainer places, an Ultra Sun hack that keeps the game's trainers). Totem battles aren't trainers, so they keep the league data's teams.",
+  sm: "Every team is the game's own: IVs, EVs, natures, abilities, items and moves, read from a RomFS dumped from the game. 266 regular trainers are placed where the Ultra Sun/Moon trainer of the same name stands; about a dozen Sun/Moon-only trainers aren't placed. Totem battles aren't trainers, so they keep the league data's teams.",
+  ...Object.fromEntries(['bdsp', 'sv'].map(id => [id, 'IVs are assumed to be 31 and natures neutral: the data has teams, levels and moves but not those.'])),
 };
 // The hack's own documentation, where it's known.
 const HACK_DOCS: Record<string, SourceLink[]> = {

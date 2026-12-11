@@ -61,7 +61,9 @@ eq(where('oras', 'Triathlete Jacob'), 'Route 110', 'ORAS: Triathlete Jacob on Ro
 }
 {
   const p = pack('usum'), reg = p.trainers.filter((t: {reg?: number}) => t.reg);
-  eq(reg.length >= 120, true, 'USUM: regular trainers are in');
+  eq(reg.length >= 300, true, 'USUM: regular trainers are in');
+  const hala = p.trainers.find((t: {name: string}) => /Kahuna Hala · Iki Town/.test(t.name));
+  eq(hala.mons.map((m: {ev: number[]}) => m.ev.join('/')).join(' '), '252/0/0/0/0/252 252/0/0/0/252/0 252/0/252/0/0/0', 'USUM: Hala has the game\'s EVs');
   eq(reg.every((t: {mons: {s: string}[]}) => t.mons.every(m => p.species[m.s])), true, 'USUM: every regular trainer\'s Pokémon is a known species');
 }
 eq(where('ckplus', 'Youngster Joey · Route 30'), 'Route 30', 'CK+: area from the name');
