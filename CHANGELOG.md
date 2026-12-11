@@ -5,6 +5,8 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 ## 0.26 (alpha, in testing)
 
 - New **HP / %** switch at the right end of the defender tabs above the matchup grid. It shows each cell's damage as HP numbers or as % of the defender's HP, and remembers your choice. Hovering a cell still shows both.
+- New **Spread ranges / Exact sets** switch in the Defenders header (Champions). Exact sets gives each defender card the same editable nature, ability, item and SP table as an attacker, and the grid calculates against that exact set (Damage and Crit columns) instead of the 8 spread columns. Pairs well with Meta Top 10, which loads real spreads.
+- **Steely Spirit** (an ally's x1.5 to Steel moves) now works in Champions and shows in the Field panel there.
 
 ## 0.25
 

@@ -322,7 +322,8 @@ export function exactProfiles(defSet: MonSet): Bulk[] {
   const b = {hpSP: 0, sp: 0, plus: false, hp: monStat(defSet, 'hp'), def: monStat(defSet, 'def'), spd: monStat(defSet, 'spd'), exact: true};
   return [{...b, label: 'Damage'}, {...b, label: 'Crit', crit: true}];
 }
-export const defenderProfiles = (d: MonSet) => (MODE === 'classic' ? exactProfiles(d) : bulkProfiles(d));
+/** Classic games, or Champions with "Exact sets" on: the defender's own set. Otherwise the 8 spread columns. */
+export const defenderProfiles = (d: MonSet, exact = false) => (MODE === 'classic' || exact ? exactProfiles(d) : bulkProfiles(d));
 /** The 8 HP x Def/SpD investment combos for a defender, ordered frail to bulky. */
 export function bulkProfiles(defSet: MonSet): Bulk[] {
   const s = getSpecies(defSet.species);

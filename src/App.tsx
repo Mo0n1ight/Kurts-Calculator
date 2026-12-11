@@ -146,7 +146,7 @@ function FieldPanel({f, set}: {f: FieldState; set: (f: FieldState) => void}) {
       <Toggle on={!!f.charge} set={v => u({charge: v})}>Charge</Toggle>
       {MODE === 'classic' && gen.num >= 4 && <Toggle on={!!f.flowerGift} set={v => u({flowerGift: v})}>Flower Gift</Toggle>}
       {MODE === 'classic' && gen.num >= 7 && <Toggle on={!!f.battery} set={v => u({battery: v})}>Battery</Toggle>}
-      {MODE === 'classic' && gen.num >= 8 && <><Toggle on={!!f.powerSpot} set={v => u({powerSpot: v})}>Power Spot</Toggle><Toggle on={!!f.steelySpirit} set={v => u({steelySpirit: v})}>Steely Spirit</Toggle></>}</div>
+      {MODE === 'classic' && gen.num >= 8 && <Toggle on={!!f.powerSpot} set={v => u({powerSpot: v})}>Power Spot</Toggle>}{(MODE === 'champions' || gen.num >= 8) && <Toggle on={!!f.steelySpirit} set={v => u({steelySpirit: v})}>Steely Spirit</Toggle>}</div>
     <div className="flabel">Defender</div>
     <div className="togs"><Toggle on={f.reflect} set={v => u({reflect: v})}>Reflect</Toggle><Toggle on={f.lightScreen} set={v => u({lightScreen: v})}>Light Scr</Toggle>
       <Toggle on={f.auroraVeil} set={v => u({auroraVeil: v})}>Aurora Veil</Toggle><Toggle on={f.friendGuard} set={v => u({friendGuard: v})}>Friend Guard</Toggle>
@@ -227,6 +227,8 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     const k = isA ? 'teamA' : 'teamB'; const t = [...p[k]]; t[i] = m; return {...p, [k]: t};
   });
   const atkIsA = s.attackingA;
+  const [exactDef, setExactDefRaw] = useState(() => localStorage.getItem('kurt-def-exact') === '1');
+  const setExactDef = (v: boolean) => { localStorage.setItem('kurt-def-exact', v ? '1' : '0'); setExactDefRaw(v); };
   const [metaBusy, setMetaBusy] = useState(false);
   const [metaNote, setMetaNote] = useState<{text: string; title: string} | null>(null);
   const loadMeta = async () => {
@@ -287,14 +289,17 @@ function Calc({game, setGameId}: {game: string; setGameId: (g: string) => void})
     <section className="panel team def">
       <h2>Defenders <span className="tag">Team {defTeam}</span>{metaNote && !classic ? <span className="metanote" title={metaNote.title}>{metaNote.text}</span> : <span className="muted small">Click a card to see its matchups</span>}
         {!classic && <button className="metabtn" disabled={metaBusy} title={`Fill the defenders with the 10 most used Pokémon in ${META_FORMAT_LABEL} on Pikalytics, each with its most common build`}
-          onClick={loadMeta}>{metaBusy ? 'Loading…' : 'Meta Top 10'}</button>}<BenchTabs team={defTeam} /></h2>
+          onClick={loadMeta}>{metaBusy ? 'Loading…' : 'Meta Top 10'}</button>}
+        {!classic && <div className="seg small defmode" title="Spread ranges: damage against 8 common HP / Def / SpD investments. Exact sets: each defender's own nature and SPs, edited like an attacker.">
+          <button className={exactDef ? '' : 'on'} onClick={() => setExactDef(false)}>Spread ranges</button><button className={exactDef ? 'on' : ''} onClick={() => setExactDef(true)}>Exact sets</button></div>}
+        <BenchTabs team={defTeam} /></h2>
       <div className="cards">{range(defTeam).map(i => <DefenderCard key={defTeam + i} idx={i} set={defenders[i]} onChange={v => setTeam(!atkIsA, i, v)} drag={dragProps(defTeam, i)}
-        selected={i === selDef} onSelect={() => setSelDef(i)} />)}</div>
+        selected={i === selDef} onSelect={() => setSelDef(i)} exact={exactDef} />)}</div>
     </section>
 
     <div className="bottom">
     <section className="panel matchups">
-      <DefenderView attackers={pooled} defenders={calcDef} field={s.field} sel={selDef} setSel={setSelDef}
+      <DefenderView attackers={pooled} defenders={calcDef} field={s.field} sel={selDef} setSel={setSelDef} exact={exactDef && !classic}
         extra={<div className="pool"><span className="muted">Moves from</span><div className="seg small">
           <button className={pool === 'all' ? 'on' : ''} onClick={() => setPool('all')}>All 10</button>
           <button className={pool === 'top' ? 'on' : ''} onClick={() => setPool('top')}>Top 6</button></div><Legend /></div>} />

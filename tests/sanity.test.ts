@@ -81,6 +81,14 @@ import('../src/engine').then(E => {
   const dropped = E.calcMoveVsDefender(chomp, {...lefties, boosts: {def: -1}}, 'Earthquake', E.defaultField(), E.bulkProfiles(lefties))!.hits[0].max;
   ok(dropped > 1.4 * plain, `-1 Def stage on the defender: ${plain} -> ${dropped}`);
   ok(E.battleSpeed({...mk('Garchomp', ''), boosts: {spe: 1}}, E.defaultField()) === Math.floor(E.battleSpeed(mk('Garchomp', ''), E.defaultField()) * 1.5), '+1 Speed stage');
+  // Champions: an ally's Steely Spirit powers up Steel moves x1.5 (and only Steel moves).
+  const gambit = {...mk('Kingambit', ''), moves: ['Iron Head', 'Sucker Punch', '', '']};
+  ok(dmg(gambit, 'Iron Head', {steelySpirit: true}) >= 1.45 * dmg(gambit, 'Iron Head', {}), 'Steely Spirit ally (Champions)');
+  ok(dmg(gambit, 'Sucker Punch', {steelySpirit: true}) === dmg(gambit, 'Sucker Punch', {}), 'Steely Spirit leaves non-Steel moves alone');
+  // Exact sets: the defender's own SPs count (32 HP / 32 Def takes less than the bare set).
+  const tank = {...lefties, sp: {...E.emptySP(), hp: 32, def: 32}, nature: 'Bold'};
+  const ex = (d: any) => E.calcMoveVsDefender(chomp, d, 'Earthquake', E.defaultField(), E.defenderProfiles(d, true))!.hits[0].max;
+  ok(E.defenderProfiles(tank, true).length === 2 && ex(tank) < ex(lefties), 'Exact sets use the defender\'s own SPs and nature');
   E.setGame(9);
   ok(dmg(chomp, 'Earthquake', {swordRuin: true}) > dmg(chomp, 'Earthquake', {}), 'Sword of Ruin on the field (Gen 9)');
   ok(dmg(chomp, 'Earthquake', {powerSpot: true}) > dmg(chomp, 'Earthquake', {}), 'Power Spot (Gen 9)');

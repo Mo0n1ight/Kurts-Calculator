@@ -981,6 +981,12 @@ export function calculateAtModsChampions(
     desc.attackerItem = attacker.item;
   }
 
+  // Kurt's Calculator: an ally's Steely Spirit (x1.5 Steel moves), as in gen789.ts. Steely Spirit is legal in Champions.
+  if (field.attackerSide.isSteelySpirit && move.hasType('Steel')) {
+    atMods.push(6144);
+    desc.isSteelySpiritAttacker = true;
+  }
+
   return atMods;
 }
 

@@ -71,8 +71,8 @@ function DefenderHeader({d}: {d: MonSet}) {
   </div>;
 }
 
-function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
-  if (MODE === 'classic') {
+function SpeedTag({a, d, field, exact}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean}) {
+  if (MODE === 'classic' || exact) {
     const sa = battleSpeed(a, field), sd = battleSpeed(d, field);
     const cls = sa > sd ? 'fast' : sa < sd ? 'slow' : 'tie';
     return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
@@ -87,13 +87,13 @@ function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
   return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.${note}`}>{spe}</span>;
 }
 
-export function DefenderView({attackers, defenders, field, sel, setSel, extra}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
-  sel: number; setSel: (i: number) => void; extra?: React.ReactNode}) {
+export function DefenderView({attackers, defenders, field, sel, setSel, extra, exact = false}: {attackers: MonSet[]; defenders: MonSet[]; field: FieldState;
+  sel: number; setSel: (i: number) => void; extra?: React.ReactNode; exact?: boolean}) {
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
   const [pct, setPct] = useGridPct();
   const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
   const cur = defs[k0];
-  const bulks = useMemo(() => (cur ? defenderProfiles(cur.d) : []), [MODE === 'classic' ? cur?.d : cur?.d.species]);
+  const bulks = useMemo(() => (cur ? defenderProfiles(cur.d, exact) : []), [MODE === 'classic' || exact ? cur?.d : cur?.d.species, exact]);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
     const all: {a: MonSet; move: string; r: MoveVsDef}[] = [];
@@ -115,7 +115,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
   const ds = getSpecies(cur.d.species)!;
-  const classic = MODE === 'classic';
+  const classic = MODE === 'classic' || exact; // one exact set (classic games, or Champions "Exact sets")
   const st = (k: 'def' | 'spd' | 'spe', v: number) => staged(v, stageOf(cur.d, k));
   const sc = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? `staged ${n > 0 ? 'up' : 'down'}` : undefined; };
   const sn = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? ` (${n > 0 ? '+' : ''}${n})` : ''; };
@@ -148,7 +148,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
           <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
-            <SpeedTag a={a} d={cur.d} field={field} /></td>
+            <SpeedTag a={a} d={cur.d} field={field} exact={exact} /></td>
           {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} />)}
         </tr>;
       })}</tbody>

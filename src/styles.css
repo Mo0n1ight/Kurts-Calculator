@@ -511,3 +511,11 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .dtabs .unitsw { margin-left: auto; display: flex; flex: none; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .dtabs .unitsw button { border: 0; border-radius: 0; padding: 1px 9px; font-size: 11px; font-weight: 700; max-width: none; background: #fff; }
 .dtabs .unitsw button.on { background: var(--pink); color: #fff; }
+.panel h2 .defmode { font-family: system-ui, sans-serif; font-weight: 600; flex: none; }
+.panel h2 .defmode button { font-size: 11px; height: 21px; padding: 0 8px; }
+.panel h2 .metabtn + .defmode { margin-left: 0; }
+.panel h2 .defmode + .benchtabs { margin-left: 0; }
+.panel h2 .metanote { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.card.exactdef .mhead select.nature { width: 74px; }
+.card.exactdef .dmoves { padding-top: 16px; }
+.panel h2 .defmode button { flex: none; }

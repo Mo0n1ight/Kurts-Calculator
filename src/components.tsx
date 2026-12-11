@@ -292,7 +292,8 @@ function MoveRow({move, learnable, onChange}: {move: string; learnable: string[]
   </div>;
 }
 
-export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps}) {
+export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps;
+  asDef?: {selected?: boolean; onSelect?: () => void}}) {
   const sp = getSpecies(set.species);
   const [stg, setStg] = useState(false);
   const info = usePokemon(set.species);
@@ -303,14 +304,15 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
     const val = Math.max(0, Math.min(MAX_SP_STAT, MAX_SP_TOTAL - others, Math.round(v) || 0));
     onChange({...set, sp: {...set.sp, [k]: val}});
   };
-  return <div className={'card atk' + (sp ? '' : ' empty') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}>
+  return <div className={'card atk' + (asDef ? ' def exactdef' : '') + (sp ? '' : ' empty') + (asDef?.selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
+    onClick={asDef ? e => { if (!(e.target as HTMLElement).closest('input,select,button')) asDef.onSelect?.(); } : undefined}>
     <SpeciesHeader set={set} onChange={onChange} idx={idx} drag={drag}>
       {sp && MODE === 'classic' && <LevelInput set={set} onChange={onChange} />}
-      {sp && MODE === 'champions' && <NatureSelect set={set} onChange={onChange} />}
+      {sp && MODE === 'champions' && !asDef && <NatureSelect set={set} onChange={onChange} />}
     </SpeciesHeader>
     {sp && <>
-      <AbilityItem set={set} onChange={onChange} burn nature={MODE === 'classic'} />
-      <div className={'abody' + (MODE === 'classic' ? ' classic' : '')}>
+      <AbilityItem set={set} onChange={onChange} burn={!asDef} nature={MODE === 'classic' || !!asDef} />
+      <div className={'abody' + (MODE === 'classic' ? ' classic' : '') + (asDef ? ' dbody' : '')}>
         {MODE === 'classic' ? <ClassicStats set={set} onChange={onChange} corner={<StageBtn set={set} open={stg} setOpen={setStg} />} /> : <table className="stats astats">
           <thead><tr><th><StageBtn set={set} open={stg} setOpen={setStg} /></th><th>Base</th><th className={total > MAX_SP_TOTAL ? 'bad' : total < MAX_SP_TOTAL ? 'left' : ''} title="Stat Points used">{total}/{MAX_SP_TOTAL}</th><th>Lv50</th></tr></thead>
           <tbody>{STATS.map(k => {
@@ -321,10 +323,12 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
           })}
           </tbody>
         </table>}
-        <div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
+        {asDef ? <div className="dmoves" title="Moves (edit them after flipping teams)">
+          {set.moves.filter(Boolean).map((m, i) => { const mv = getMove(m); return <div key={i}>{mv && <TypeChip t={mv.type} small abbr />}<span>{m}</span></div>; })}
+        </div> : <div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
           {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={MODE === 'champions' && info?.moves?.length ? info.moves : null}
             onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
-        </div>
+        </div>}
       </div>
       {stg && <StagePop set={set} onChange={onChange} setOpen={setStg} />}
       <WRI set={set} />
@@ -340,7 +344,9 @@ export function StatCell({set, k, v, cls = ''}: {set: MonSet; k: StatID; v: numb
 }
 
 // ---------------- Defender card ----------------
-export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; selected?: boolean; onSelect?: () => void}) {
+export function DefenderCard({set, onChange, idx, drag, selected, onSelect, exact}: {set: MonSet; onChange: (s: MonSet) => void; idx: number; drag?: DragProps; selected?: boolean; onSelect?: () => void; exact?: boolean}) {
+  // Champions "Exact sets": the same layout as an attacker card (nature, SPs, moves), and the grid uses this set.
+  if (exact && MODE === 'champions') return <AttackerCard set={set} onChange={onChange} idx={idx} drag={drag} asDef={{selected, onSelect}} />;
   const sp = getSpecies(set.species);
   const [stg, setStg] = useState(false);
   return <div className={'card def' + (sp ? '' : ' empty') + (selected ? ' sel' : '') + (drag?.over ? ' over' : '') + (drag?.dragging ? ' dragging' : '')} {...(drag?.card || {})}
