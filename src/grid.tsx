@@ -7,19 +7,36 @@ import {useSprite} from './pokeapi';
 
 export const TOP_N = 20;
 
-// Smooth heat scale on % of HP (0 → 160+).
-const STOPS: [number, number[]][] = [[0, [236, 243, 231]], [20, [205, 232, 140]], [34, [250, 226, 90]], [50, [250, 165, 60]],
-  [75, [236, 85, 60]], [100, [190, 30, 45]], [160, [110, 25, 135]]];
-export function heat(f: number) {
-  if (f <= 0) return `rgb(${STOPS[0][1]})`;
-  for (let i = 1; i < STOPS.length; i++) if (f <= STOPS[i][0]) {
-    const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i], t = (f - a) / (b - a);
-    return `rgb(${ca.map((v, k) => Math.round(v + (cb[k] - v) * t))})`;
-  }
-  return `rgb(${STOPS[STOPS.length - 1][1]})`;
+// Cell colors by KO class, strongest to weakest, each with a gentle gradient inside its class (by the chance of
+// the KO, or by % of HP for guaranteed ones), so the grid reads as one spectrum:
+// black = OHKO even through +2 Def/SpD, deep purple = through +1, purple = guaranteed OHKO, red = chance to OHKO,
+// orange = guaranteed 2HKO, yellow = chance to 2HKO, green = guaranteed 3HKO, pale green = chance to 3HKO, white = 4HKO or worse.
+type RGB = [number, number, number];
+export const KO_CLASSES: {key: string; label: string; from: RGB; to: RGB; dark?: boolean}[] = [
+  {key: 'b2', label: 'OHKO even through +2 Def/SpD', from: [52, 40, 62], to: [16, 12, 20], dark: true},
+  {key: 'b1', label: 'OHKO even through +1 Def/SpD', from: [84, 30, 120], to: [64, 18, 98], dark: true},
+  {key: 'o', label: 'Guaranteed OHKO', from: [150, 72, 196], to: [122, 44, 176], dark: true},
+  {key: 'oc', label: 'Chance to OHKO', from: [236, 104, 92], to: [200, 36, 44], dark: true},
+  {key: 't', label: 'Guaranteed 2HKO', from: [252, 178, 96], to: [244, 124, 48]},
+  {key: 'tc', label: 'Chance to 2HKO', from: [255, 236, 150], to: [250, 212, 60]},
+  {key: 'h', label: 'Guaranteed 3HKO', from: [168, 220, 130], to: [104, 190, 84]},
+  {key: 'hc', label: 'Chance to 3HKO', from: [236, 247, 226], to: [200, 234, 176]},
+  {key: 'w', label: '4HKO or worse', from: [255, 255, 255], to: [246, 246, 242]},
+];
+const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * Math.max(0, Math.min(1, t))))})`;
+/** The KO class of a hit, and how far along inside it (0..1). */
+export function koClass(h: Hit): {i: number; t: number} {
+  const k = h.ko, mid = (h.minPct + h.maxPct) / 2;
+  if (!k || k.n > 3) return {i: 8, t: mid / 33};
+  const sure = k.p >= 1;
+  if (k.n <= 1) return sure ? {i: h.boostKO === 2 ? 0 : h.boostKO === 1 ? 1 : 2, t: (h.minPct - 100) / 100} : {i: 3, t: k.p};
+  if (k.n === 2) return sure ? {i: 4, t: (h.minPct - 50) / 50} : {i: 5, t: k.p};
+  return sure ? {i: 6, t: (h.minPct - 33.4) / 16.6} : {i: 7, t: k.p};
 }
-const ink = (f: number) => (f >= 88 ? '#fff' : '#111');
-export const HEAT_GRADIENT = `linear-gradient(90deg,${STOPS.map(s => heat(s[0])).join(',')})`;
+export function koColor(h: Hit) {
+  const {i, t} = koClass(h), c = KO_CLASSES[i];
+  return {background: mix(c.from, c.to, t), color: c.dark ? '#fff' : '#111'};
+}
 
 const plusNature = (k: StatID) => NATURES.find(n => n.plus === k && n.minus !== k)!.name;
 const r1 = (x: number) => Math.round(x);
@@ -34,12 +51,11 @@ export function useGridPct(): [boolean, (v: boolean) => void] {
 const pctText = (x: number) => (x >= 100 ? Math.round(x) : x.toFixed(1));
 
 function Cell({h, label, stat, pct}: {h: Hit; label: string; stat: string; pct?: boolean}) {
-  const mid = (h.minPct + h.maxPct) / 2;
   const k = h.ko!;
   const n = k.n;
   const tip = `${label} (${h.hp} HP, ${h.statValue} ${stat})\nDamage ${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%` +
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
-  return <td className="c" style={{background: heat(mid), color: ink(mid)}} title={tip}>
+  return <td className="c" style={koColor(h)} title={tip + (h.boostKO ? `\nStill a guaranteed OHKO through +${h.boostKO} ${stat}` : '')}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
     <span className="hp">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span>
   </td>;
@@ -165,8 +181,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
           <button className="ovhead" onClick={() => { setAllView(false); setSel(i); }} title={`Open ${d.species}'s full grid`}>
             <MiniSprite species={d.species} /><span className="ovname">{d.species}</span>
             <span className="ovstats">{prof[0]?.hp} HP · {staged(prof[0]?.def, stageOf(d, 'def'))}/{staged(prof[0]?.spd, stageOf(d, 'spd'))} · Spe {battleSpeed(d, field, 'def')}</span></button>
-          {list.map(({a, move, h, r}, k) => { const mid = (h.minPct + h.maxPct) / 2; const n = h.ko?.n ?? 0; const mv = getMove(move)!;
-            return <div key={k} className="ovrow" style={{background: heat(mid), color: ink(mid)}} title={`${r.desc}\n${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%`}>
+          {list.map(({a, move, h, r}, k) => { const n = h.ko?.n ?? 0; const mv = getMove(move)!;
+            return <div key={k} className="ovrow" style={koColor(h)} title={`${r.desc}\n${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%`}>
               <span className="rk">{k + 1}</span><MiniSprite species={a.species} />
               <span className="ln"><span className="nm">{a.species}</span><SpeedTag a={a} d={d} field={field} exact />
                 <span className="dmg">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span></span>
@@ -202,9 +218,10 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   </div>;
 }
 
+const KO_SHORT: Record<string, string> = {b2: '+2', b1: '+1', o: '1', oc: '1?', t: '2', tc: '2?', h: '3', hc: '3?', w: '4+'};
 export function Legend() {
   const [pct] = useGridPct();
   return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
-    <span className="grad" style={{background: HEAT_GRADIENT}} /><span className="muted">color = % of HP · <b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">moves first</i><i className="spe tie">depends</i><i className="spe slow">moves second</i></span>
+    <span className="koscale">{KO_CLASSES.map(c => <i key={c.key} title={c.label} style={{background: mix(c.from, c.to, .5), color: c.dark ? '#fff' : '#111'}}>{KO_SHORT[c.key]}</i>)}</span><span className="muted"><b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">moves first</i><i className="spe tie">depends</i><i className="spe slow">moves second</i></span>
   </div>;
 }

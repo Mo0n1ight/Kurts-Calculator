@@ -588,3 +588,6 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .brow .bmoves { font-size: 12px; opacity: .85; }
 .brow .bstat { font-size: 11px; opacity: .75; margin-left: auto; white-space: nowrap; }
 .brow .bstat.win { margin-left: 0; font-weight: 700; opacity: .9; }
+/* Legend: the KO class swatches, strongest to weakest. */
+.koscale { display: inline-flex; gap: 1px; margin-right: 6px; vertical-align: middle; }
+.koscale i { font-style: normal; font-size: 9px; font-weight: 700; min-width: 17px; height: 14px; line-height: 14px; text-align: center; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); cursor: help; }

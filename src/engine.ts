@@ -342,7 +342,9 @@ export function bulkProfiles(defSet: MonSet): Bulk[] {
   return out.sort((a, b) => score(a) - score(b) || a.hpSP - b.hpSP);
 }
 
-export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number }
+export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number;
+  /** For a guaranteed OHKO: still guaranteed through +1 (1) or +2 (2) Def/SpD (the stat the move hits). */
+  boostKO?: 0 | 1 | 2 }
 export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean; itemNote?: string }
 
 // ---------- Badge boosts (Gen 2-3 in-game battles, player's side only) ----------
@@ -506,12 +508,23 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
         } else itemNote = `${it.label} counted`;
         ko = koInfoItems(first, rolls, eff, hp, it);
       }
+      // A guaranteed OHKO: is it still guaranteed after the defender's Def / SpD goes up one or two stages?
+      let boostKO: 0 | 1 | 2 = 0;
+      if (ko && ko.n === 1 && ko.p >= 1) {
+        const stillOHKO = (up: number) => {
+          const d2 = defender.clone(); d2.boosts[stat] = Math.min(6, (d2.boosts[stat] || 0) + up);
+          const r2 = flattenRolls(calculate(gen, attacker, d2, mvUsed, f).damage).slice().sort((x, y) => x - y);
+          const k2 = it ? koInfoItems(r2, r2, eff, hp, it) : koInfo(r2, eff);
+          return !!k2 && k2.n === 1 && k2.p >= 1;
+        };
+        if (stillOHKO(1)) boostKO = stillOHKO(2) ? 2 : 1;
+      }
       if (i === 0 || !b.exact && i === bulks.length - 1) {
         desc = r.desc();
         if (it && itemNote) desc = desc.split(' -- ')[0] + ' -- ' + koText(ko) + ` (${it.resistType ? it.label + ' eaten on the first hit' : 'after ' + it.label})`;
       }
       return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko,
-        minPct: rolls[0] / eff * 100, maxPct: rolls[rolls.length - 1] / eff * 100, statValue: defender.stats[stat]};
+        minPct: rolls[0] / eff * 100, maxPct: rolls[rolls.length - 1] / eff * 100, statValue: defender.stats[stat], boostKO};
     });
     const immune = hits.every(h => h.max <= 0);
     return {stat, hits, desc, immune, itemNote: itemNote || undefined, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
