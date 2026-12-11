@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.27 (alpha, in testing)
+## 0.27
 
 - Speed follows the field. Swift Swim (rain), Chlorophyll (sun), Sand Rush (sand), Slush Rush (snow / hail) and Surge Surfer (Electric Terrain) double Speed, Quick Feet raises it when statused, and Protosynthesis / Quark Drive boost it when Speed is the highest stat. The boosted Speed shows on the Pokémon card (▲, hover to see why), in the line above the grid, and in every faster / slower badge.
 - New **Trick Room** toggle in the Field panel. The speed badges swap colors so green always means "moves first": under Trick Room the slower Pokémon goes first. The legend now reads moves first / depends / moves second.
