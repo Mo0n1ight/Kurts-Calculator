@@ -130,11 +130,12 @@ function StagePop({set, onChange, setOpen}: {set: MonSet; onChange: (s: MonSet) 
 
 function WRI({set}: {set: MonSet}) {
   const w = useMemo(() => weaknessLists(set), [set.species, set.ability]);
-  // One flowing strip: the chips pack across the full width and wrap together, so no box runs out of room.
-  const group = (k: string, label: string, title: string, ts: string[]) => <React.Fragment key={k}>
-    <b className={'wl ' + k} title={title}>{label}</b>{ts.length ? ts.map(t => <TypeChip key={k + t} t={t} small abbr />) : <i className="wnone">–</i>}</React.Fragment>;
+  // Three tinted rows, one per matchup, each with its own label, so it is clear where one list ends and the next begins.
+  const row = (k: string, label: string, title: string, ts: string[]) =>
+    <div className={'wrow ' + k} title={title}><b>{label}</b>
+      <span>{ts.length ? ts.map(t => <TypeChip key={t} t={t} small abbr />) : <i className="wnone">none</i>}</span></div>;
   return <div className="wri">
-    {group('w', 'W', 'Weak to', w.weak)}{group('r', 'R', 'Resists', w.resist)}{w.immune.length > 0 && group('i', 'I', 'Immune to', w.immune)}
+    {row('w', 'Weak', 'Weak to', w.weak)}{row('r', 'Resist', 'Resists', w.resist)}{row('i', 'Immune', 'Immune to', w.immune)}
   </div>;
 }
 
