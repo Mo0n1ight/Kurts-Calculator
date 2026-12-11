@@ -4,7 +4,9 @@ const {registerUpdater} = require('./updater.cjs');
 function create() {
   const win = new BrowserWindow({width: 1680, height: 1000, backgroundColor: '#f3ebdd', title: "Kurt's Calculator", icon: path.join(__dirname, '..', 'dist', 'kurt.png'),
     webPreferences: {contextIsolation: true, preload: path.join(__dirname, 'preload.cjs')}});
-  Menu.setApplicationMenu(null);
+  // Windows: no menu bar. Mac: the app, Edit and Window menus, which also give Cmd+C/V/X/A/Z and Cmd+Q
+  // (a Mac app with no menu has none of those shortcuts).
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{role: 'appMenu'}, {role: 'editMenu'}, {role: 'windowMenu'}]) : null);
   win.maximize();
   win.webContents.setWindowOpenHandler(({url}) => { shell.openExternal(url); return {action: 'deny'}; });
   if (process.env.VITE_DEV) win.loadURL('http://localhost:5173'); else win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));

@@ -4,6 +4,9 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.30 (alpha, in testing)
 
+- Window sizes: the page now fills windows of any shape. On a MacBook's taller screen (1512×982 and the like) or a portrait monitor, the extra height goes to the damage list instead of leaving an empty band at the bottom. On an ultrawide monitor, the page sits in the middle.
+- Zoom: Cmd + and Cmd − on a Mac (Ctrl on Windows) make everything bigger or smaller, and the page scrolls when it's bigger than the window. Cmd 0 resets it. The app remembers your zoom.
+- Mac: the app now has its menus (Kurt's Calculator, Edit, Window), so Cmd+C, Cmd+V, Cmd+A, undo and Cmd+Q work.
 - Exact sets (Champions): defender cards are now laid out like attacker cards, with the nature up top and editable moves showing power and accuracy. With Exact sets on, both teams get the attacker card width, and the whole page is drawn about 10% smaller to make room.
 - No more cut-off text on the cards: Pokémon names, abilities, items and move names now fit. A long name gets a slightly smaller font, and defender move names in the older games wrap onto two lines. The nature box can still cut off its +Atk/-SpA part.
 - The damage list's Pokémon and move columns are wider, and the trainer search box uses the spare room in the header.
