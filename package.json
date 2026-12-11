@@ -1,6 +1,6 @@
 {
   "name": "kurts-calculator",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "10 vs 10 Pokemon Champions damage calculator",
   "main": "electron/main.cjs",
   "scripts": {

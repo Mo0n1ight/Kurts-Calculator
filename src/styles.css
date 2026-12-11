@@ -490,3 +490,6 @@ html.dark .tmmoves .pw.spec { color: #8fb4ef; } html.dark .tmmoves .pw.phys { co
 .stages .up { color: #2f8a4c; font-weight: 700; } .stages .up select { border-color: #2f8a4c; }
 .stages .down { color: #b0413e; font-weight: 700; } .stages .down select { border-color: #b0413e; }
 .stages .sreset { height: 18px; padding: 0 5px; font-size: 11px; }
+.stats td.final.staged { font-weight: 700; text-decoration: underline dotted; cursor: help; }
+.stats td.final.staged.up { color: #2f8a4c; } .stats td.final.staged.down { color: #b0413e; }
+.dline .staged.up { color: #2f8a4c; font-weight: 700; } .dline .staged.down { color: #b0413e; font-weight: 700; }

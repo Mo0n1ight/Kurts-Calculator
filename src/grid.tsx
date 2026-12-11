@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue,
+import {MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
-import {TypeChip} from './components';
+import {TypeChip, StatCell} from './components';
 import {useSprite} from './pokeapi';
 
 export const TOP_N = 20;
@@ -51,7 +51,8 @@ function DefenderHeader({d}: {d: MonSet}) {
     <table className="stats ranges">
       <thead><tr><th></th><th>Base</th>{SPREADS.map(sp => <th key={sp.label}>{sp.label}</th>)}</tr></thead>
       <tbody>{STATS.map(k => <tr key={k} className={['hp', 'def', 'spd', 'spe'].includes(k) ? 'key' : ''}><td>{STAT_LABEL[k]}</td><td className="muted">{s.baseStats[k]}</td>
-        {SPREADS.map(sp => <td key={sp.label} className="final">{k === 'hp' ? (sp.plus ? '' : statValue(s.baseStats.hp, 'hp', sp.sp, '')) : statValue(s.baseStats[k], k, sp.sp, sp.plus ? plusNature(k) : 'Hardy')}</td>)}</tr>)}</tbody>
+        {SPREADS.map(sp => k === 'hp' ? <td key={sp.label} className="final">{sp.plus ? '' : statValue(s.baseStats.hp, 'hp', sp.sp, '')}</td>
+          : <StatCell key={sp.label} set={d} k={k} v={statValue(s.baseStats[k], k, sp.sp, sp.plus ? plusNature(k) : 'Hardy')} />)}</tr>)}</tbody>
     </table>
     <div className="wri v">
       <div><b>Weak</b>{w.weak.map(t => <TypeChip key={t} t={t} small />)}</div>
@@ -68,8 +69,9 @@ function SpeedTag({a, d, field}: {a: MonSet; d: MonSet; field: FieldState}) {
     return <span className={'spe ' + cls} title={`${a.species} Speed ${sa} vs ${d.species} Speed ${sd}${sa === sd ? ' (speed tie)' : ''}`}>{sa}</span>;
   }
   const as = getSpecies(a.species)!, ds = getSpecies(d.species)!;
-  const spe = withItemSpeed(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a);
-  const lo = withItemSpeed(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d), hi = withItemSpeed(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d);
+  const spe = withItemSpeed(staged(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a.boosts?.spe), a);
+  const lo = withItemSpeed(staged(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d.boosts?.spe), d),
+    hi = withItemSpeed(staged(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d.boosts?.spe), d);
   const cls = spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie';
   const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
   const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
@@ -104,7 +106,11 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
   if (!cur) return <div className="emptygrid">Add at least one defender.</div>;
   const ds = getSpecies(cur.d.species)!;
   const classic = MODE === 'classic';
-  const spe = classic ? [monStat(cur.d, 'spe')] : [statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), statValue(ds.baseStats.spe, 'spe', 32, 'Timid')];
+  const st = (k: 'def' | 'spd' | 'spe', v: number) => staged(v, stageOf(cur.d, k));
+  const sc = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? `staged ${n > 0 ? 'up' : 'down'}` : undefined; };
+  const sn = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? ` (${n > 0 ? '+' : ''}${n})` : ''; };
+  const spe = [st('spe', withItemSpeed(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), cur.d)), st('spe', withItemSpeed(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), cur.d))];
+  const rng = (k: 'def' | 'spd') => { const v = bulks.map(b => st(k, b[k])); return `${Math.min(...v)}-${Math.max(...v)}`; };
   return <div className="dview">
     <div className="dtabs" role="tablist" onKeyDown={e => {
       if (e.key === 'ArrowRight') setSel(defs[(k0 + 1) % defs.length].i);
@@ -114,15 +120,15 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra}: 
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
     </div>
     <div className="dline"><b>{cur.d.species}</b>{ds.types.map(t => <TypeChip key={t} t={t} small />)}
-      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span>Def {bulks[0]?.def}</span><span>SpD {bulks[0]?.spd}</span><span>Spe {battleSpeed(cur.d, field)}</span></>
-        : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span>Def {Math.min(...bulks.map(b => b.def))}-{Math.max(...bulks.map(b => b.def))}</span>
-      <span>SpD {Math.min(...bulks.map(b => b.spd))}-{Math.max(...bulks.map(b => b.spd))}</span><span>Spe {spe[0]}-{spe[1]}</span></>}
+      {classic ? <><span>Lv {levelOf(cur.d)}</span><span>HP {bulks[0]?.hp}</span><span className={sc('def')}>Def {st('def', bulks[0]?.def)}{sn('def')}</span><span className={sc('spd')}>SpD {st('spd', bulks[0]?.spd)}{sn('spd')}</span><span className={sc('spe')}>Spe {battleSpeed(cur.d, field)}{sn('spe')}</span></>
+        : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span className={sc('def')}>Def {rng('def')}{sn('def')}</span>
+      <span className={sc('spd')}>SpD {rng('spd')}{sn('spd')}</span><span className={sc('spe')}>Spe {spe[0]}-{spe[1]}{sn('spe')}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}
       {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
         <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
-          {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${b.def} Def, ${b.spd} SpD`}>{b.label}<div>{b.hp} · {b.def}/{b.spd}</div></th>)}</tr>
+          {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD`}>{b.label}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div></th>)}</tr>
       </thead>
       <tbody>{rows.map(({a, move, r}, ri) => {
         const mv = getMove(move)!;

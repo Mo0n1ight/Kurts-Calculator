@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
-  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf,
+  SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf,
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
 } from './engine';
 import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
@@ -155,7 +155,7 @@ function ClassicStats({set, onChange}: {set: MonSet; onChange: (s: MonSet) => vo
         <td><input type="number" min={0} max={MAX_EV_STAT} step={4} value={evs[k]} onChange={e => setEV(k, +e.target.value)} /></td>
         <td>{gb && k === 'hp' ? <span className="muted">{hpDV}</span>
           : <input className="iv" type="number" min={0} max={gb ? 15 : 31} value={gb ? dv(k) : ivs[k]} onChange={e => setIV(k, +e.target.value)} />}</td>
-        <td className={'final ' + cls}>{monStat(set, k)}</td></tr>;
+        <StatCell set={set} k={k} v={monStat(set, k)} cls={cls} /></tr>;
     })}</tbody>
   </table>;
 }
@@ -275,7 +275,7 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
             const cls = nat && nat.plus !== nat.minus ? (nat.plus === k ? 'plus' : nat.minus === k ? 'minus' : '') : '';
             return <tr key={k}><td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
               <td><input type="number" min={0} max={MAX_SP_STAT} value={set.sp[k]} onChange={e => setSP(k, +e.target.value)} /></td>
-              <td className={'final ' + cls}>{statValue(sp.baseStats[k], k, set.sp[k], set.nature)}</td></tr>;
+              <StatCell set={set} k={k} v={statValue(sp.baseStats[k], k, set.sp[k], set.nature)} cls={cls} /></tr>;
           })}
           </tbody>
         </table>}
@@ -288,6 +288,13 @@ export function AttackerCard({set, onChange, idx, drag}: {set: MonSet; onChange:
       <WRI set={set} />
     </>}
   </div>;
+}
+
+/** A final stat cell, showing the value after the set's stage on that stat (unboosted value in the tooltip). */
+export function StatCell({set, k, v, cls = ''}: {set: MonSet; k: StatID; v: number; cls?: string}) {
+  const n = stageOf(set, k);
+  if (!n) return <td className={'final ' + cls}>{v}</td>;
+  return <td className={`final ${cls} staged ${n > 0 ? 'up' : 'down'}`} title={`${v} before the ${n > 0 ? '+' : ''}${n} stage`}>{staged(v, n)}</td>;
 }
 
 // ---------------- Defender card ----------------
@@ -318,7 +325,7 @@ export function DefenderCard({set, onChange, idx, drag, selected, onSelect}: {se
           <td>{STAT_LABEL[k]}</td><td className="muted">{sp.baseStats[k]}</td>
           {k === 'hp'
             ? <><td className="final">{statValue(sp.baseStats.hp, 'hp', 0, '')}</td><td></td><td className="final">{statValue(sp.baseStats.hp, 'hp', 32, '')}</td><td></td></>
-            : SPREADS.map(s => <td key={s.label} className="final">{statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')}</td>)}
+            : SPREADS.map(s => <StatCell key={s.label} set={set} k={k} v={statValue(sp.baseStats[k], k, s.sp, s.plus ? plusNature(k) : 'Hardy')} />)}
         </tr>)}</tbody>
       </table>
       <Stages set={set} onChange={onChange} />

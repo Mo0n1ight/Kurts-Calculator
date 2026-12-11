@@ -109,6 +109,13 @@ export function classicStat(base: number, stat: StatID, level: number, ev: numbe
   const mult = !nat || nat.plus === nat.minus ? 1 : nat.plus === stat ? 1.1 : nat.minus === stat ? 0.9 : 1;
   return Math.floor((core + 5) * mult);
 }
+/** A stat after an in-battle stage (-6..+6): x(2+n)/2 up, x2/(2-n) down. HP has no stage. */
+export function staged(v: number, n = 0) {
+  n = Math.max(-6, Math.min(6, n || 0));
+  return n ? Math.floor(v * (n > 0 ? (2 + n) / 2 : 2 / (2 - n))) : v;
+}
+/** The stage a set has on one stat (0 for HP). */
+export const stageOf = (set: MonSet, k: StatID) => (k === 'hp' ? 0 : Math.max(-6, Math.min(6, set.boosts?.[k] || 0)));
 /** A set's actual stat in the active game. */
 export function monStat(set: MonSet, stat: StatID) {
   const s = getSpecies(set.species);
@@ -374,9 +381,7 @@ export function battleSpeed(set: MonSet, field: FieldState) {
   let spe: number;
   try { const p = makePokemon(set); applyStatBadges(p, set, field); spe = p.stats.spe; } catch { spe = monStat(set, 'spe'); }
   // Speed stage: x(2+n)/2 up, x2/(2+n) down (Gen 1-2 round to a table, close enough for turn order).
-  const n = Math.max(-6, Math.min(6, set.boosts?.spe || 0));
-  if (n) spe = Math.floor(spe * (n > 0 ? (2 + n) / 2 : 2 / (2 - n)));
-  return withItemSpeed(spe, set);
+  return withItemSpeed(staged(spe, set.boosts?.spe), set);
 }
 
 const GSC_TYPE_ORDER = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug',
