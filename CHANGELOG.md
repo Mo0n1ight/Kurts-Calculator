@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.26 (alpha, in testing)
+## 0.26
 
 - New **HP / %** switch at the right end of the defender tabs above the matchup grid. It shows each cell's damage as HP numbers or as % of the defender's HP, and remembers your choice. Hovering a cell still shows both.
 - New **Spread ranges / Exact sets** switch in the Defenders header (Champions). Exact sets gives each defender card the same editable nature, ability, item and SP table as an attacker, and the grid calculates against that exact set (Damage and Crit columns) instead of the 8 spread columns. Pairs well with Meta Top 10, which loads real spreads.
