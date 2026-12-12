@@ -69,6 +69,12 @@ export function useGridPct(): [boolean, (v: boolean) => void] {
   useEffect(() => { const f = () => setPct(localStorage.getItem(PCT_KEY) === '1'); window.addEventListener('kurt-grid-pct', f); return () => window.removeEventListener('kurt-grid-pct', f); }, []);
   return [pct, v => { localStorage.setItem(PCT_KEY, v ? '1' : '0'); window.dispatchEvent(new Event('kurt-grid-pct')); }];
 }
+// Purple outlines on the most used spreads' cells (Champions). Saved; the header shares stay either way.
+const RING_KEY = 'kurt-grid-rings';
+function useRings(): [boolean, (v: boolean) => void] {
+  const [on, setOn] = useState(() => localStorage.getItem(RING_KEY) !== '0');
+  return [on, v => { localStorage.setItem(RING_KEY, v ? '1' : '0'); setOn(v); }];
+}
 const pctText = (x: number) => (x >= 100 ? Math.round(x) : x.toFixed(1));
 
 function Cell({h, label, stat, pct, common}: {h: Hit; label: string; stat: string; pct?: boolean; common?: number}) {
@@ -133,6 +139,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   sel: number; setSel: (i: number) => void; extra?: React.ReactNode; exact?: boolean}) {
   const defs = defenders.map((d, i) => ({d, i})).filter(x => getSpecies(x.d.species));
   const [pct, setPct] = useGridPct();
+  const [rings, setRings] = useRings();
   const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
   const cur = defs[k0];
   const bulks = useMemo(() => (cur ? defenderProfiles(cur.d, exact) : []), [MODE === 'classic' || exact ? cur?.d : cur?.d.species, exact]);
@@ -213,6 +220,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         <MiniSprite species={d.species} /><span>{d.species}</span></button>)}
       <div className="unitsw" role="group" title="Show damage in the grid as HP or as % of the defender's HP">
         <button className={pct ? '' : 'on'} onClick={() => setPct(false)}>HP</button><button className={pct ? 'on' : ''} onClick={() => setPct(true)}>%</button></div>
+      {common && !showAll && <button className={'ringsw' + (rings ? ' on' : '')} onClick={() => setRings(!rings)}
+        title="Outline the cells of the 3 most used spreads (Pikalytics). The usage shares in the column headers stay either way.">Outlines {rings ? 'on' : 'off'}</button>}
     </div>
     {showAll ? <>
       <div className="dline"><b>All defenders</b><div className="seg small defpool" title="Defenders shown: the top 6, or the bench too">
@@ -245,11 +254,13 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
           {cols.map(b => { const o = oddPct(b.label);
             if (o) return <th key={b.label} className="sp odd" title={`Pikalytics' #${o.rank} spread, about ${o.pct.toFixed(0)}% of players: ${Object.entries(o.sp).filter(e => e[1]).map(([k, v]) => `${v} ${STAT_LABEL[k as StatID]}`).join(' / ')}, with the most used nature (${o.nature}).\nIts bulk (HP x Def or SpD) is more than 5% from every grid column, so it gets its own exact column. In the purple shares it's counted in the closest column.\n${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD`}>
-              #{o.rank} · {o.sp.hp || 0}/{o.sp.def || 0}/{o.sp.spd || 0}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div><div className="use"><i>{o.pct.toFixed(0)}%</i></div></th>;
+              #{o.rank} · {o.sp.hp || 0}/{o.sp.def || 0}/{o.sp.spd || 0}<div className="hpl">{b.hp} HP <i className="u">{o.pct.toFixed(0)}%</i></div>
+              <div className="sl">Def {st('def', b.def)}</div><div className="sl">SpD {st('spd', b.spd)}</div></th>;
             const pd = commonPct('def', b.label), ps = commonPct('spd', b.label);
             const use = pd != null || ps != null ? `\nOn Pikalytics' ladder, spreads whose bulk (HP x Def or SpD, nature included) is closest to this column: about ${[pd != null ? `${pd.toFixed(0)}% for physical hits (HP and Def)` : '', ps != null ? `${ps.toFixed(0)}% for special hits (HP and SpD)` : ''].filter(Boolean).join(', ')} use this spread` : '';
-            return <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD${use}`}>{b.label}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div>
-              {(pd != null || ps != null) && <div className="use">{pd != null && <i>Ph {pd.toFixed(0)}%</i>}{ps != null && <i>Sp {ps.toFixed(0)}%</i>}</div>}</th>; })}</tr>
+            return <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD${use}`}>{b.label}<div className="hpl">{b.hp} HP</div>
+              <div className="sl">Def {st('def', b.def)}{pd != null && <i className="u" title="Share of players whose physical bulk (HP x Def) is closest to this column">{pd.toFixed(0)}%</i>}</div>
+              <div className="sl">SpD {st('spd', b.spd)}{ps != null && <i className="u" title="Share of players whose special bulk (HP x SpD) is closest to this column">{ps.toFixed(0)}%</i>}</div></th>; })}</tr>
       </thead>
       <tbody>{rows.map(({a, move, r}, ri) => {
         const mv = getMove(move)!;
@@ -258,7 +269,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
             <SpeedTag a={a} d={cur.d} field={field} exact={exact} /></td>
-          {r.hits.map((h, i) => <Cell key={i} h={h} label={cols[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={oddPct(cols[i].label)?.pct ?? commonPct(r.stat, cols[i].label)} />)}
+          {r.hits.map((h, i) => <Cell key={i} h={h} label={cols[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={rings ? oddPct(cols[i].label)?.pct ?? commonPct(r.stat, cols[i].label) : undefined} />)}
         </tr>;
       })}</tbody>
     </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}

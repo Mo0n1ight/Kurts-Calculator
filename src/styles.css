@@ -593,6 +593,8 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .koscale i { font-style: normal; font-size: 9px; font-weight: 700; min-width: 17px; height: 14px; line-height: 14px; text-align: center; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); cursor: help; }
 .c .berry { font-style: normal; font-weight: 700; margin-left: 1px; }
 .grid td.c.common { box-shadow: inset 0 0 0 2px #9b30ff, inset 0 0 0 3px #fff; }
-.grid th.sp .use { display: flex; gap: 3px; justify-content: center; }
-.grid th.sp .use i { font-style: normal; font-size: 8.5px; font-weight: 700; color: #fff; background: #9b30ff; border-radius: 3px; padding: 0 3px; line-height: 12px; }
+.grid th.sp div.sl { white-space: nowrap; line-height: 12px; }
+.grid th.sp i.u { font-style: normal; font-size: 8.5px; font-weight: 700; color: #fff; background: #9b30ff; border-radius: 3px; padding: 0 3px; margin-left: 3px; line-height: 11px; display: inline-block; }
+.ringsw { font-size: 10px; padding: 1px 7px; border-radius: 9px; border: 1px solid #9b30ff; background: transparent; color: var(--mut); cursor: pointer; margin-left: 6px; align-self: center; }
+.ringsw.on { background: #9b30ff; color: #fff; }
 .grid th.sp.odd { background: #f3e6ff; } html.dark .grid th.sp.odd { background: #3a2a4a; }
