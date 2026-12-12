@@ -48,7 +48,9 @@ export function koColor(h: Hit) {
   if (CHANCE.has(i)) {
     // Five steps, one per 20% of chance (0-19, 20-39, 40-59, 60-79, 80-99), each a clearly different shade.
     const own = mid(c), p = (Math.min(4, Math.floor(Math.max(0, Math.min(1, t)) * 5)) + 0.5) / 5;
-    const bg = p < 0.5 ? mix(own, mid(KO_CLASSES[i + 1]), (0.5 - p) * 2 * LEAN) : mix(own, mid(KO_CLASSES[i - 1]), (p - 0.5) * 2 * LEAN);
+    // Chance to 3HKO leans less toward the 4HKO teal, so its lowest step stays in its own yellow-green family.
+    const down = i === 7 ? 0.4 : LEAN;
+    const bg = p < 0.5 ? mix(own, mid(KO_CLASSES[i + 1]), (0.5 - p) * 2 * down) : mix(own, mid(KO_CLASSES[i - 1]), (p - 0.5) * 2 * LEAN);
     // Text: white on the dark end (chance to OHKO, red to purple), dark ink elsewhere.
     const dark = i === 3 && p >= 0.3;
     return {background: bg, color: dark ? '#fff' : '#111'};
