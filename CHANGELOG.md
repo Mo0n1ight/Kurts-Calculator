@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.31 (alpha, in testing)
+## 0.31
 
 - Resist berries (Shuca, Occa, Yache and the rest): the damage grid now shows the first hit as it lands, halved by the berry, so the % matches the hits to KO. Before, it showed the damage without the berry. Heatran's Shuca Berry against High Horsepower read 135-159% but "2 hits". A * marks these cells, and hovering one shows the later, unhalved hits too.
 
