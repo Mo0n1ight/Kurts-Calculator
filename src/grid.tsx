@@ -261,7 +261,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span className={sc('def')}>Def {rng('def')}{sn('def')}</span>
       <span className={sc('spd')}>SpD {rng('spd')}{sn('spd')}</span><span className={sc('spe')}>Spe {spe[0]}-{spe[1]}{sn('spe')}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}
-      {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
+      {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist, and end-of-turn weather (sandstorm or hail chip, Rain Dish, Ice Body, Dry Skin). Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
         <tr><th className="corner">{topSpe.length > 0 && <div className="cspe" title={`Most common Speed for ${cur.d.species} on Pikalytics, from its spreads and natures (level 50, with ${cur.d.item || 'no item'}, its ability, Speed stage and the field applied, like the attackers' Speed):\n${topSpe.map(([v, p]) => `${v} Spe: about ${p.toFixed(0)}% of players`).join('\n')}`}>

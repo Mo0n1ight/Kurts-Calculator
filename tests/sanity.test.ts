@@ -68,6 +68,23 @@ import('../src/engine').then(E => {
   const haban = mk('Hydreigon', 'Haban Berry');
   const rh = E.calcMoveVsDefender(chomp, haban, 'Dragon Claw', E.defaultField(), E.bulkProfiles(haban))!;
   ok(rh.hits[0].ko?.n === 2 && rh.hits[0].min === 63 && rh.hits[0].later?.min === 126, `Haban Berry only softens the first hit: ${JSON.stringify(rh.hits[0])}`);
+  // Weather: sand chips 1/16 at the end of each turn (not Rock/Ground/Steel), sand raises Rock types' SpD and snow Ice types' Def by 50%.
+  const sand = {...E.defaultField(), weather: 'Sand'}, snow = {...E.defaultField(), weather: 'Snow'};
+  const pexNo = mk('Toxapex', ''), kos = (r: any) => r.hits.map((h: any) => `${h.ko.n}:${h.ko.p.toFixed(6)}`).join(' ');
+  const rNo = E.calcMoveVsDefender(chomp, pexNo, 'Earthquake', E.defaultField(), E.bulkProfiles(pexNo))!;
+  const rSandNo = E.calcMoveVsDefender(chomp, pexNo, 'Earthquake', sand, E.bulkProfiles(pexNo))!;
+  ok(rSandNo.itemNote === 'sandstorm chip counted' && rSandNo.hits[4].ko!.n === 2 && rSandNo.hits[4].ko!.p > rNo.hits[4].ko!.p + 0.3, `sand chip speeds up the KO: ${kos(rSandNo)} vs ${kos(rNo)}`);
+  const rSandLefties = E.calcMoveVsDefender(chomp, lefties, 'Earthquake', sand, E.bulkProfiles(lefties))!;
+  // Sand hits before Leftovers heals, so a Pokémon left at 1/16 or less falls at the end of that turn: between no chip and chip alone.
+  const between = rSandLefties.hits.every((h: any, k: number) => h.ko.n === rSandNo.hits[k].ko!.n || h.ko.n === rNo.hits[k].ko!.n);
+  ok(rSandLefties.itemNote === 'Leftovers + sandstorm chip counted' && between && rSandLefties.hits[4].ko!.p > rNo.hits[4].ko!.p && rSandLefties.hits[4].ko!.p < rSandNo.hits[4].ko!.p, `sand then Leftovers: ${kos(rSandLefties)} vs ${kos(rNo)}`);
+  ok(!E.calcMoveVsDefender(chomp, mk('Garchomp', ''), 'Dragon Claw', sand, E.bulkProfiles(mk('Garchomp', '')))!.itemNote, 'Ground types take no sand chip');
+  const ttar = mk('Tyranitar', ''), lando = {...mk('Hydreigon', ''), moves: ['Dark Pulse', 'Iron Head', '', '']};
+  const spHit = (f: any) => E.calcMoveVsDefender(lando, ttar, 'Dark Pulse', f, E.bulkProfiles(ttar))!.hits[0].max;
+  ok(spHit(sand) < 0.7 * spHit(E.defaultField()), `sand raises Tyranitar's SpD: ${spHit(sand)} vs ${spHit(E.defaultField())}`);
+  const aboma = mk('Abomasnow', ''), phHit = (f: any) => E.calcMoveVsDefender(lando, aboma, 'Iron Head', f, E.bulkProfiles(aboma))!.hits[0].max;
+  ok(phHit(snow) < 0.7 * phHit(E.defaultField()), `snow raises Abomasnow's Def: ${phHit(snow)} vs ${phHit(E.defaultField())}`);
+  ok(!E.calcMoveVsDefender(chomp, pexNo, 'Earthquake', snow, E.bulkProfiles(pexNo))!.itemNote, 'snow does no chip in Champions');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};

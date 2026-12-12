@@ -172,7 +172,7 @@ export const defaultField = (): FieldState => ({
 
 function toField(f: FieldState) {
   return new Field({
-    gameType: f.gameType, weather: (f.weather || undefined) as any, terrain: (f.terrain || undefined) as any,
+    gameType: f.gameType, weather: (f.weather === 'Snow' && (gen.num || 9) >= 3 && (gen.num || 9) <= 8 ? 'Hail' : f.weather || undefined) as any, terrain: (f.terrain || undefined) as any,
     isGravity: f.gravity, isMagicRoom: f.magicRoom, isWonderRoom: f.wonderRoom,
     isSwordOfRuin: !!f.swordRuin, isBeadsOfRuin: !!f.beadsRuin, isTabletsOfRuin: !!f.tabletsRuin, isVesselOfRuin: !!f.vesselRuin,
     attackerSide: {isHelpingHand: f.helpingHand, isBattery: !!f.battery, isPowerSpot: !!f.powerSpot, isSteelySpirit: !!f.steelySpirit,
@@ -238,13 +238,45 @@ function hazardDamage(p: Pokemon, f: FieldState) {
 
 // ---------- Defender items that change how many hits a KO takes ----------
 /** Healing and resist items the KO counts account for (damage per hit is unchanged). */
-export interface KOItems { eot: number; pinch: {at: number; heal: number} | null; resistType: string | null; label: string }
+export interface KOItems { eot: number; pinch: {at: number; heal: number} | null; resistType: string | null; label: string;
+  /** Weather at the end of each turn, before the item: minus for sand / hail chip, plus for Rain Dish, Ice Body and the like. */
+  wx?: number }
+
+/** End-of-turn weather HP change for a Pokémon: sandstorm and hail chip (1/16), Rain Dish / Ice Body (+1/16), Dry Skin (+1/8 rain, -1/8 sun),
+ *  Solar Power (-1/8 sun). Snow (Gen 9 and Champions) does no chip. Returns [hp change, label] or null. */
+export function weatherEot(set: MonSet, maxHP: number, weather?: FieldState['weather']): [number, string] | null {
+  const g = gen.num || 9, sp = getSpecies(set.species);
+  if (!weather || !sp || (g === 1)) return null;
+  const types = sp.types as string[], ab = id(set.ability || ''), item = id(set.item || '');
+  const ab3 = g >= 3 ? ab : '';
+  const n16 = Math.max(1, Math.floor(maxHP / 16)), n8 = Math.max(1, Math.floor(maxHP / 8));
+  const guard = ab3 === 'magicguard' || (g >= 5 && ab3 === 'overcoat') || (g >= 6 && item === 'safetygoggles');
+  const hail = weather === 'Snow' && g >= 3 && g <= 8;
+  if (weather === 'Sand') {
+    if (guard || types.some(t => t === 'Rock' || t === 'Ground' || t === 'Steel') || ['sandveil', 'sandrush', 'sandforce'].includes(ab3)) return null;
+    return [-n16, 'sandstorm chip'];
+  }
+  if (weather === 'Snow') {
+    if (g >= 4 && ab3 === 'icebody') return [n16, 'Ice Body'];
+    if (!hail || guard || types.includes('Ice') || ab3 === 'snowcloak' || (g >= 8 && ab3 === 'slushrush')) return null;
+    return [-n16, 'hail chip'];
+  }
+  if (weather === 'Rain') { if (ab3 === 'dryskin') return [n8, 'Dry Skin']; if (ab3 === 'raindish') return [n16, 'Rain Dish']; return null; }
+  if (weather === 'Sun' && (ab3 === 'dryskin' || ab3 === 'solarpower') && !guard) return [-n8, ab3 === 'dryskin' ? 'Dry Skin' : 'Solar Power'];
+  return null;
+}
 const RESIST_BERRIES: Record<string, string> = {'Chilan Berry': 'Normal', 'Occa Berry': 'Fire', 'Passho Berry': 'Water', 'Wacan Berry': 'Electric',
   'Rindo Berry': 'Grass', 'Yache Berry': 'Ice', 'Chople Berry': 'Fighting', 'Kebia Berry': 'Poison', 'Shuca Berry': 'Ground', 'Coba Berry': 'Flying',
   'Payapa Berry': 'Psychic', 'Tanga Berry': 'Bug', 'Charti Berry': 'Rock', 'Kasib Berry': 'Ghost', 'Haban Berry': 'Dragon', 'Colbur Berry': 'Dark',
   'Babiri Berry': 'Steel', 'Roseli Berry': 'Fairy'};
 const PINCH_BERRIES = ['Figy Berry', 'Wiki Berry', 'Mago Berry', 'Aguav Berry', 'Iapapa Berry'];
-export function koItems(set: MonSet, maxHP: number): KOItems | null {
+export function koItems(set: MonSet, maxHP: number, weather?: FieldState['weather']): KOItems | null {
+  const it = itemKO(set, maxHP), w = weatherEot(set, maxHP, weather);
+  if (!w) return it;
+  if (!it) return {eot: 0, pinch: null, resistType: null, label: w[1], wx: w[0]};
+  return {...it, wx: w[0], label: `${it.label} + ${w[1]}`};
+}
+function itemKO(set: MonSet, maxHP: number): KOItems | null {
   const item = set.item || '', g = gen.num || 9, sp = getSpecies(set.species);
   if (!item || id(set.ability || '') === 'klutz') return null;
   const none = {eot: 0, pinch: null, resistType: null};
@@ -278,6 +310,7 @@ function koInfoItems(first: number[], rolls: number[], hp: number, maxHP: number
         let h = cur - r;
         if (h <= 0) { ko += q; continue; }
         if (it.pinch && !used && h <= it.pinch.at) { h = Math.min(maxHP, h + it.pinch.heal); used = 1; }
+        if (it.wx) { h = Math.min(maxHP, h + it.wx); if (h <= 0) { ko += q; used = k & 1; continue; } }
         if (it.eot) h = Math.min(maxHP, h + it.eot);
         if (h <= 0) { ko += q; used = k & 1; continue; }
         const key = h * 2 + used;
@@ -508,7 +541,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       if (gb && (gb.atk || gb.def || gb.type)) { const rolls = gen2BadgeRolls(attacker, defender, mvUsed.clone(), f, gb); if (rolls) r.damage = rolls; }
       let rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
-      const it = koItems(defSet, hp);
+      const it = koItems(defSet, hp, field.weather);
       let ko: {n: number; p: number} | null;
       let shown = rolls, later: Hit['later'];
       if (!it) ko = koInfo(rolls, eff);
