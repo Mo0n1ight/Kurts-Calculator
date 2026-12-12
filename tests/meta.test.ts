@@ -125,5 +125,14 @@ import('../src/meta').then(async M => {
     assert.ok(h.later && h.maxPct < 100 && h.later.minPct > 100, 'Shuca first hit ' + h.minPct + '-' + h.maxPct); n++;
     assert.strictEqual(h.ko!.n, 2); n++;
   }
+  // Common spreads: natures x spreads into the grid's columns.
+  {
+    const u = M.spreadUsage({natures: [{name: 'Modest', pct: 80}, {name: 'Calm', pct: 20}],
+      spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 60}, {sp: {hp: 2, spd: 32, spa: 32}, pct: 40}]})!;
+    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    assert.ok(near(u.spd['32/0'], 48) && near(u.spd['32/0+'], 12) && near(u.spd['0/32'], 32) && near(u.spd['0/32+'], 8), JSON.stringify(u.spd)); n++;
+    assert.ok(near(u.def['32/0'], 60) && near(u.def['0/0'], 40), JSON.stringify(u.def)); n++;
+    assert.deepStrictEqual(M.topColumns(u.spd).map(e => e[0]), ['32/0', '0/32', '32/0+']); n++;
+  }
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

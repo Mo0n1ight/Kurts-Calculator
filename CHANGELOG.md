@@ -2,6 +2,10 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.32 (alpha, in testing)
+
+- Common spreads (Champions, Spread ranges, desktop app): the damage grid outlines in purple the 3 spread columns players use most for the defender, going by Pikalytics' ranked nature and stat point lists. Physical and special hits are counted apart, since they hit Def or SpD. Each column header shows the share ("Ph 54%" for physical hits, "Sp 87%" for special), and hovering explains it. Pikalytics lists natures and spreads separately, so a column's share is the share of spreads that land in it times the share of natures that boost (for "+" columns) or don't boost that stat. Stat points of 16 or more count as 32.
+
 ## 0.31
 
 - Resist berries (Shuca, Occa, Yache and the rest): the damage grid now shows the first hit as it lands, halved by the berry, so the % matches the hits to KO. Before, it showed the damage without the berry. Heatran's Shuca Berry against High Horsepower read 135-159% but "2 hits". A * marks these cells, and hovering one shows the later, unhalved hits too.

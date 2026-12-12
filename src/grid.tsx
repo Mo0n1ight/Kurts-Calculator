@@ -3,6 +3,7 @@ import type {StatID} from '../vendor/smogon-calc/entry';
 import {finalSpeed, MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip, StatCell} from './components';
+import {fetchBuilds, spreadUsage, topColumns} from './meta';
 import {useSprite} from './pokeapi';
 
 export const TOP_N = 20;
@@ -70,13 +71,14 @@ export function useGridPct(): [boolean, (v: boolean) => void] {
 }
 const pctText = (x: number) => (x >= 100 ? Math.round(x) : x.toFixed(1));
 
-function Cell({h, label, stat, pct}: {h: Hit; label: string; stat: string; pct?: boolean}) {
+function Cell({h, label, stat, pct, common}: {h: Hit; label: string; stat: string; pct?: boolean; common?: number}) {
   const k = h.ko!;
   const n = k.n;
   const tip = `${label} (${h.hp} HP, ${h.statValue} ${stat})\nDamage ${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%` +
     (h.later ? `\nThat's the first hit, halved by the berry. Later hits: ${h.later.min}-${h.later.max} HP = ${h.later.minPct.toFixed(1)}-${h.later.maxPct.toFixed(1)}%` : '') +
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
-  return <td className="c" style={koColor(h)} title={tip + (h.boostKO ? `\nStill a guaranteed OHKO through +${h.boostKO} ${stat}` : '')}>
+  return <td className={'c' + (common != null ? ' common' : '')} style={koColor(h)} title={tip + (h.boostKO ? `\nStill a guaranteed OHKO through +${h.boostKO} ${stat}` : '') +
+    (common != null ? `\nOne of the 3 most used spreads against ${stat === 'Def' ? 'physical' : 'special'} hits: about ${common.toFixed(0)}% of players (Pikalytics)` : '')}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
     <span className="hp">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}{h.later && <i className="berry" title="First hit, halved by the resist berry">*</i>}</span>
   </td>;
@@ -134,6 +136,21 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   const k0 = Math.max(0, defs.findIndex(x => x.i === sel));
   const cur = defs[k0];
   const bulks = useMemo(() => (cur ? defenderProfiles(cur.d, exact) : []), [MODE === 'classic' || exact ? cur?.d : cur?.d.species, exact]);
+  // Spread ranges (Champions): the 3 columns players use most for this defender, per Pikalytics, for physical (Def)
+  // and special (SpD) hits. Loaded once per Pokémon in the desktop app.
+  const [usage, setUsage] = useState<{species: string; def: [string, number][]; spd: [string, number][]} | null>(null);
+  const spSpecies = MODE === 'champions' && !exact ? cur?.d.species : undefined;
+  useEffect(() => {
+    if (!spSpecies) return;
+    let live = true;
+    fetchBuilds(spSpecies).then(b => {
+      const u = b && spreadUsage(b);
+      if (live) setUsage(u ? {species: spSpecies, def: topColumns(u.def), spd: topColumns(u.spd)} : null);
+    });
+    return () => { live = false; };
+  }, [spSpecies]);
+  const common = usage && usage.species === spSpecies ? usage : null;
+  const commonPct = (stat: 'def' | 'spd', label: string) => common?.[stat].find(e => e[0] === label)?.[1];
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
     const all: {a: MonSet; move: string; r: MoveVsDef}[] = [];
@@ -222,7 +239,10 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
         <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
-          {bulks.map(b => <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD`}>{b.label}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div></th>)}</tr>
+          {bulks.map(b => { const pd = commonPct('def', b.label), ps = commonPct('spd', b.label);
+            const use = pd != null || ps != null ? `\nOn Pikalytics' ladder, about ${[pd != null ? `${pd.toFixed(0)}% for physical hits (HP and Def)` : '', ps != null ? `${ps.toFixed(0)}% for special hits (HP and SpD)` : ''].filter(Boolean).join(', ')} use this spread` : '';
+            return <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD${use}`}>{b.label}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div>
+              {(pd != null || ps != null) && <div className="use">{pd != null && <i>Ph {pd.toFixed(0)}%</i>}{ps != null && <i>Sp {ps.toFixed(0)}%</i>}</div>}</th>; })}</tr>
       </thead>
       <tbody>{rows.map(({a, move, r}, ri) => {
         const mv = getMove(move)!;
@@ -231,7 +251,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
             <SpeedTag a={a} d={cur.d} field={field} exact={exact} /></td>
-          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} />)}
+          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={commonPct(r.stat, bulks[i].label)} />)}
         </tr>;
       })}</tbody>
     </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}

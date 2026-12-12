@@ -180,3 +180,35 @@ export function fetchBuilds(species: string): Promise<MetaBuilds | null> {
   p.then(r => { if (!r) buildCache.delete(name); });
   return p;
 }
+
+// ---- Common spreads: which of the grid's 8 HP x Def/SpD columns players actually use ----
+/** For Def (physical hits) and SpD (special hits): each grid column's estimated share of players, from Pikalytics'
+ *  nature and stat point lists. Natures and spreads are listed separately, so a column's share is
+ *  (share of spreads that land in it) x (share of natures that boost, or don't boost, that stat). Stat points of 16 or
+ *  more count as 32, under 16 as 0. Columns are labelled like the grid: "32/0", "0/32+". */
+export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>): {def: Record<string, number>; spd: Record<string, number>} | null {
+  const nt = b.natures.reduce((s, n) => s + n.pct, 0), st = b.spreads.reduce((s, x) => s + x.pct, 0);
+  if (!nt || !st) return null;
+  const out = {def: {} as Record<string, number>, spd: {} as Record<string, number>};
+  for (const stat of ['def', 'spd'] as const) {
+    const plus = b.natures.filter(n => { const x = NATURE_EFFECT[n.name]; return x && x[0] === stat && x[1] !== stat; }).reduce((s, n) => s + n.pct, 0) / nt;
+    for (const x of b.spreads) {
+      const hp = (x.sp.hp || 0) >= 16 ? 32 : 0, v = (x.sp[stat] || 0) >= 16 ? 32 : 0, w = x.pct / st;
+      for (const [isPlus, share] of [[false, 1 - plus], [true, plus]] as const) {
+        if (share <= 0) continue;
+        const k = `${hp}/${v}${isPlus ? '+' : ''}`;
+        out[stat][k] = (out[stat][k] || 0) + w * share * 100;
+      }
+    }
+  }
+  return out;
+}
+/** The top n columns, most used first. */
+export const topColumns = (m: Record<string, number>, n = 3) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).filter(e => e[1] >= 1);
+const NATURE_EFFECT: Record<string, [string, string]> = {
+  Lonely: ['atk', 'def'], Brave: ['atk', 'spe'], Adamant: ['atk', 'spa'], Naughty: ['atk', 'spd'],
+  Bold: ['def', 'atk'], Relaxed: ['def', 'spe'], Impish: ['def', 'spa'], Lax: ['def', 'spd'],
+  Timid: ['spe', 'atk'], Hasty: ['spe', 'def'], Jolly: ['spe', 'spa'], Naive: ['spe', 'spd'],
+  Modest: ['spa', 'atk'], Mild: ['spa', 'def'], Quiet: ['spa', 'spe'], Rash: ['spa', 'spd'],
+  Calm: ['spd', 'atk'], Gentle: ['spd', 'def'], Sassy: ['spd', 'spe'], Careful: ['spd', 'spa'],
+};
