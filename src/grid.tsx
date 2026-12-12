@@ -116,9 +116,9 @@ function DefenderHeader({d}: {d: MonSet}) {
   </div>;
 }
 
-function SpeedTag({a, d, field, exact}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean}) {
+function SpeedTag({a, d, field, exact, common}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean; common?: [number, number]}) {
   // Green = the attacker moves first. Under Trick Room the slower Pokémon moves first, so the colors swap.
-  const tr = !!field.trickRoom, flip = (c: string) => (!tr || c === 'tie' ? c : c === 'fast' ? 'slow' : 'fast');
+  const tr = !!field.trickRoom, flip = (c: string) => (!tr || c === 'tie' ? c : c.replace(/fast|slow/, m => (m === 'fast' ? 'slow' : 'fast')));
   const trNote = tr ? ' Trick Room: the slower Pokémon moves first.' : '';
   if (MODE === 'classic' || exact) {
     const sa = battleSpeed(a, field, 'atk'), sd = battleSpeed(d, field, 'def');
@@ -129,9 +129,17 @@ function SpeedTag({a, d, field, exact}: {a: MonSet; d: MonSet; field: FieldState
   const spe = finalSpeed(staged(statValue(as.baseStats.spe, 'spe', a.sp.spe, a.nature), a.boosts?.spe), a, field, 'atk');
   const lo = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 0, 'Hardy'), d.boosts?.spe), d, field, 'def'),
     hi = finalSpeed(staged(statValue(ds.baseStats.spe, 'spe', 32, 'Timid'), d.boosts?.spe), d, field, 'def');
+  const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
+  if (common) {
+    // With Pikalytics' Common Speed: yellow inside it, light green/red outside it, strong green/red past every possible spread.
+    const [cl, ch] = common, min = Math.min(lo, cl), max = Math.max(hi, ch);
+    const cls = flip(spe > max ? 'fast fast2' : spe > ch ? 'fast' : spe < min ? 'slow slow2' : spe < cl ? 'slow' : 'tie');
+    const t = spe > max ? 'Outspeeds every spread' : spe > ch ? `Outspeeds its common Speed (${cl === ch ? cl : `${cl}-${ch}`}), but not every spread` : spe < min ? 'Slower than every spread'
+      : spe < cl ? `Slower than its common Speed (${cl === ch ? cl : `${cl}-${ch}`}), but not every spread` : `Inside its common Speed (${cl === ch ? cl : `${cl}-${ch}`}): could go either way`;
+    return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${min}-${max}. ${t}.${note}${trNote}`}>{spe}</span>;
+  }
   const cls = flip(spe > hi ? 'fast' : spe < lo ? 'slow' : 'tie');
   const t = spe > hi ? 'Outspeeds every spread' : spe < lo ? 'Slower than every spread' : `Depends on spread (${lo}-${hi})`;
-  const note = [a, d].filter(x => itemSpeedMod(x) !== 1).map(x => ` ${x.species}'s ${x.item} counted.`).join('');
   return <span className={'spe ' + cls} title={`${a.species} Speed ${spe}. ${d.species} Speed ${lo}-${hi}. ${t}.${note}${trNote}`}>{spe}</span>;
 }
 
@@ -275,7 +283,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
           <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
-            <SpeedTag a={a} d={cur.d} field={field} exact={exact} /></td>
+            <SpeedTag a={a} d={cur.d} field={field} exact={exact} common={topSpe.length ? [speLo, speHi] : undefined} /></td>
           {r.hits.map((h, i) => <Cell key={i} h={h} label={cols[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={rings ? oddPct(cols[i].label)?.pct ?? commonPct(r.stat, cols[i].label) : undefined} />)}
         </tr>;
       })}</tbody>
@@ -287,7 +295,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
 const KO_SHORT: Record<string, string> = {b2: '+2', b1: '+1', o: '1', oc: '1?', t: '2', tc: '2?', h: '3', hc: '3?', f: '4', fc: '4?', w: '5+'};
 export function Legend() {
   const [pct] = useGridPct();
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
-    <span className="koscale">{KO_CLASSES.map(c => <i key={c.key} title={c.label} style={{background: mix(c.from, c.to, .5), color: c.dark ? '#fff' : '#111'}}>{KO_SHORT[c.key]}</i>)}</span><span className="muted"><b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: <i className="spe fast">moves first</i><i className="spe tie">depends</i><i className="spe slow">moves second</i></span>
+  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. With Pikalytics data (Champions), yellow means inside the defender's Common Speed, light green or red means faster or slower than it, and dark green or red means faster or slower than every spread. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
+    <span className="koscale">{KO_CLASSES.map(c => <i key={c.key} title={c.label} style={{background: mix(c.from, c.to, .5), color: c.dark ? '#fff' : '#111'}}>{KO_SHORT[c.key]}</i>)}</span><span className="muted"><b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: {MODE === 'champions' && <i className="spe fast fast2">faster than all</i>}<i className="spe fast">moves first</i><i className="spe tie">{MODE === 'champions' ? 'common speed' : 'depends'}</i><i className="spe slow">moves second</i>{MODE === 'champions' && <i className="spe slow slow2">slower than all</i>}</span>
   </div>;
 }
