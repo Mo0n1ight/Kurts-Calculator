@@ -67,7 +67,7 @@ import('../src/engine').then(E => {
   ok(rl.itemNote === 'Leftovers counted' && rl.desc.includes('97.2% chance to 3HKO'), `Leftovers KO: ${rl.desc}`);
   const haban = mk('Hydreigon', 'Haban Berry');
   const rh = E.calcMoveVsDefender(chomp, haban, 'Dragon Claw', E.defaultField(), E.bulkProfiles(haban))!;
-  ok(rh.hits[0].ko?.n === 2 && rh.hits[0].min === 126, `Haban Berry only softens the first hit: ${JSON.stringify(rh.hits[0])}`);
+  ok(rh.hits[0].ko?.n === 2 && rh.hits[0].min === 63 && rh.hits[0].later?.min === 126, `Haban Berry only softens the first hit: ${JSON.stringify(rh.hits[0])}`);
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};
