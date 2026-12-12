@@ -10,33 +10,37 @@ export const TOP_N = 20;
 // Cell colors by KO class, strongest to weakest, each with a gentle gradient inside its class (by the chance of
 // the KO, or by % of HP for guaranteed ones), so the grid reads as one spectrum:
 // black = OHKO even through +2 Def/SpD, deep purple = through +1, purple = guaranteed OHKO, red = chance to OHKO,
-// orange = guaranteed 2HKO, yellow = chance to 2HKO, green = guaranteed 3HKO, pale green = chance to 3HKO, white = 4HKO or worse.
+// orange = guaranteed 2HKO, gold = chance to 2HKO, yellow = guaranteed 3HKO, pale yellow = chance to 3HKO,
+// green = guaranteed 4HKO, pale green = chance to 4HKO, white = 5HKO or worse.
 type RGB = [number, number, number];
 export const KO_CLASSES: {key: string; label: string; from: RGB; to: RGB; dark?: boolean}[] = [
   {key: 'b2', label: 'OHKO even through +2 Def/SpD', from: [52, 40, 62], to: [16, 12, 20], dark: true},
   {key: 'b1', label: 'OHKO even through +1 Def/SpD', from: [84, 30, 120], to: [64, 18, 98], dark: true},
   {key: 'o', label: 'Guaranteed OHKO', from: [150, 72, 196], to: [122, 44, 176], dark: true},
   {key: 'oc', label: 'Chance to OHKO', from: [236, 104, 92], to: [200, 36, 44], dark: true},
-  {key: 't', label: 'Guaranteed 2HKO', from: [252, 178, 96], to: [244, 124, 48]},
-  {key: 'tc', label: 'Chance to 2HKO', from: [255, 236, 150], to: [250, 212, 60]},
-  {key: 'h', label: 'Guaranteed 3HKO', from: [168, 220, 130], to: [104, 190, 84]},
-  {key: 'hc', label: 'Chance to 3HKO', from: [236, 247, 226], to: [200, 234, 176]},
-  {key: 'w', label: '4HKO or worse', from: [255, 255, 255], to: [246, 246, 242]},
+  {key: 't', label: 'Guaranteed 2HKO', from: [252, 170, 92], to: [244, 120, 48]},
+  {key: 'tc', label: 'Chance to 2HKO', from: [252, 206, 96], to: [248, 188, 52]},
+  {key: 'h', label: 'Guaranteed 3HKO', from: [255, 236, 130], to: [252, 222, 70]},
+  {key: 'hc', label: 'Chance to 3HKO', from: [246, 246, 184], to: [236, 240, 150]},
+  {key: 'f', label: 'Guaranteed 4HKO', from: [170, 220, 134], to: [120, 196, 96]},
+  {key: 'fc', label: 'Chance to 4HKO', from: [222, 242, 208], to: [200, 232, 180]},
+  {key: 'w', label: '5HKO or worse', from: [255, 255, 255], to: [248, 248, 246]},
 ];
 const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * Math.max(0, Math.min(1, t))))})`;
 /** The KO class of a hit, and how far along inside it (0..1). */
 export function koClass(h: Hit): {i: number; t: number} {
   const k = h.ko, mid = (h.minPct + h.maxPct) / 2;
-  if (!k || k.n > 3) return {i: 8, t: mid / 33};
+  if (!k || k.n > 4) return {i: 10, t: mid / 20};
   const sure = k.p >= 1;
   if (k.n <= 1) return sure ? {i: h.boostKO === 2 ? 0 : h.boostKO === 1 ? 1 : 2, t: (h.minPct - 100) / 100} : {i: 3, t: k.p};
   if (k.n === 2) return sure ? {i: 4, t: (h.minPct - 50) / 50} : {i: 5, t: k.p};
-  return sure ? {i: 6, t: (h.minPct - 33.4) / 16.6} : {i: 7, t: k.p};
+  if (k.n === 3) return sure ? {i: 6, t: (h.minPct - 33.4) / 16.6} : {i: 7, t: k.p};
+  return sure ? {i: 8, t: (h.minPct - 25) / 8.4} : {i: 9, t: k.p};
 }
 const mid = (c: {from: RGB; to: RGB}): RGB => c.from.map((v, k) => (v + c.to[k]) / 2) as RGB;
 /** The "chance to" classes (red, yellow, pale green) blend toward their neighbours: a low chance leans toward the
  *  class below (red toward orange), a high chance toward the class above (red toward purple). 50% is the class's own color. */
-const CHANCE = new Set([3, 5, 7]);
+const CHANCE = new Set([3, 5, 7, 9]);
 const LEAN = 0.7;
 export function koColor(h: Hit) {
   const {i, t} = koClass(h), c = KO_CLASSES[i];
@@ -230,7 +234,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   </div>;
 }
 
-const KO_SHORT: Record<string, string> = {b2: '+2', b1: '+1', o: '1', oc: '1?', t: '2', tc: '2?', h: '3', hc: '3?', w: '4+'};
+const KO_SHORT: Record<string, string> = {b2: '+2', b1: '+1', o: '1', oc: '1?', t: '2', tc: '2?', h: '3', hc: '3?', f: '4', fc: '4?', w: '5+'};
 export function Legend() {
   const [pct] = useGridPct();
   return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
