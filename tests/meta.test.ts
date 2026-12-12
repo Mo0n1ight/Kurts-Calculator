@@ -139,6 +139,9 @@ import('../src/meta').then(async M => {
     assert.ok(near(total, 100) && v.def['32/0'] >= 50, JSON.stringify(v.def)); n++;
     // 14 HP / 18 Def Heatran: 180 HP x 144 Def is within ~1% of the 0/32 column (166 x 158), so no exact column is needed.
     assert.ok(near(v.def['0/32'], 30) && v.odd.length === 0, JSON.stringify(v)); n++;
+    // Speed: base 77, neutral nature for Spe -> 77 + 20 + SP, most used first.
+    assert.deepStrictEqual(v.spe.map(e => [e[0], Math.round(e[1])]), [[99, 50], [121, 30], [129, 20]]); n++;
+    assert.deepStrictEqual(u.spe.map(e => e[0]), [99, 97], JSON.stringify(u.spe)); n++;
   }
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

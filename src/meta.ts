@@ -187,6 +187,8 @@ export const ODD = 0.05;
 export interface SpreadUsage {
   /** For Def (physical hits) and SpD (special hits): each grid column's estimated share of players, in %. */
   def: Record<string, number>; spd: Record<string, number>;
+  /** Level 50 Speed stats (no item, field or stages), most used first, with their share of players in %. */
+  spe: [number, number][];
   /** The 3 most used spreads whose bulk sits well between columns, with the most used nature, for exact columns. */
   odd: {rank: number; sp: Partial<SP>; nature: string; pct: number}[];
 }
@@ -200,7 +202,7 @@ export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>, species:
   const nt = b.natures.reduce((t, n) => t + n.pct, 0), st = b.spreads.reduce((t, x) => t + x.pct, 0);
   if (!s || !nt || !st) return null;
   const base = s.baseStats;
-  const out: SpreadUsage = {def: {}, spd: {}, odd: []};
+  const out: SpreadUsage = {def: {}, spd: {}, spe: [], odd: []};
   const bulk = (stat: 'def' | 'spd', sp: Partial<SP>, nature: string) => statValue(base.hp, 'hp', sp.hp || 0, nature) * statValue(base[stat], stat, sp[stat] || 0, nature);
   const nearest = (stat: 'def' | 'spd', v: number) => {
     let best = COLS[0], bd = Infinity;
@@ -215,6 +217,12 @@ export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>, species:
     const k = nearest(stat, bulk(stat, x.sp, n.name)).label;
     out[stat][k] = (out[stat][k] || 0) + (x.pct / st) * (n.pct / nt) * 100;
   }
+  const spe: Record<number, number> = {};
+  for (const x of b.spreads) for (const n of b.natures) {
+    const v = statValue(base.spe, 'spe', x.sp.spe || 0, n.name);
+    spe[v] = (spe[v] || 0) + (x.pct / st) * (n.pct / nt) * 100;
+  }
+  out.spe = Object.entries(spe).map(([v, p]) => [+v, p] as [number, number]).sort((a, c) => c[1] - a[1]);
   const topNature = [...b.natures].sort((x, y) => y.pct - x.pct)[0]?.name || 'Hardy';
   [...b.spreads].sort((x, y) => y.pct - x.pct).slice(0, 3).forEach((x, i) => {
     if ((['def', 'spd'] as const).some(stat => nearest(stat, bulk(stat, x.sp, topNature)).off > ODD))

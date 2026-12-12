@@ -596,5 +596,6 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .grid th.sp div.sl { white-space: nowrap; line-height: 12px; }
 .grid th.sp i.u { font-style: normal; font-size: 8.5px; font-weight: 700; color: #fff; background: #9b30ff; border-radius: 3px; padding: 0 3px; margin-left: 3px; line-height: 11px; display: inline-block; }
 .ringsw { font-size: 10px; padding: 1px 7px; border-radius: 9px; border: 1px solid #9b30ff; background: transparent; color: var(--mut); cursor: pointer; margin-left: 6px; align-self: center; }
+.grid th.corner .cspe { font-size: 11px; font-weight: 500; margin-bottom: 3px; } .grid th.corner .cspe b { color: #9b30ff; font-size: 12px; }
 .ringsw.on { background: #9b30ff; color: #fff; }
 .grid th.sp.odd { background: #f3e6ff; } html.dark .grid th.sp.odd { background: #3a2a4a; }

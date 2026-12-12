@@ -161,6 +161,8 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   // Common spreads that sit between the columns get an exact column of their own, at the right.
   const cols: Bulk[] = useMemo(() => !common || !cur ? bulks
     : [...bulks, ...common.u.odd.map(o => fullBulk(cur.d, o.sp, o.nature, `#${o.rank}`)).filter((b): b is Bulk => !!b)], [bulks, common, cur?.d.species]);
+  const topSpe = common ? common.u.spe.slice(0, 3).filter(e => e[1] >= 1) : [];
+  const speLo = Math.min(...topSpe.map(e => e[0])), speHi = Math.max(...topSpe.map(e => e[0]));
   const oddPct = (label: string) => common?.u.odd.find(o => `#${o.rank}` === label);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
@@ -221,7 +223,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       <div className="unitsw" role="group" title="Show damage in the grid as HP or as % of the defender's HP">
         <button className={pct ? '' : 'on'} onClick={() => setPct(false)}>HP</button><button className={pct ? 'on' : ''} onClick={() => setPct(true)}>%</button></div>
       {common && !showAll && <button className={'ringsw' + (rings ? ' on' : '')} onClick={() => setRings(!rings)}
-        title="Outline the cells of the 3 most used spreads (Pikalytics). The usage shares in the column headers stay either way.">Outlines {rings ? 'on' : 'off'}</button>}
+        title={`Common Spreads ${rings ? 'on' : 'off'}: outline the cells of the 3 most used spreads (Pikalytics). The usage shares in the column headers stay either way.`}>Common Spreads</button>}
     </div>
     {showAll ? <>
       <div className="dline"><b>All defenders</b><div className="seg small defpool" title="Defenders shown: the top 6, or the bench too">
@@ -251,7 +253,9 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
-        <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
+        <tr><th className="corner">{topSpe.length > 0 && <div className="cspe" title={`Most common Speed for ${cur.d.species} on Pikalytics, from its spreads and natures (level 50, before items, Tailwind, Trick Room or stat stages):\n${topSpe.map(([v, p]) => `${v} Spe: about ${p.toFixed(0)}% of players`).join('\n')}`}>
+          Common Speed <b>{speLo === speHi ? speLo : `${speLo}-${speHi}`}</b> {topSpe.length > 1 && <span className="muted">{topSpe.map(([v, p]) => `${v} (${p.toFixed(0)}%)`).join(' · ')}</span>}</div>}
+          {rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
           {cols.map(b => { const o = oddPct(b.label);
             if (o) return <th key={b.label} className="sp odd" title={`Pikalytics' #${o.rank} spread, about ${o.pct.toFixed(0)}% of players: ${Object.entries(o.sp).filter(e => e[1]).map(([k, v]) => `${v} ${STAT_LABEL[k as StatID]}`).join(' / ')}, with the most used nature (${o.nature}).\nIts bulk (HP x Def or SpD) is more than 5% from every grid column, so it gets its own exact column. In the purple shares it's counted in the closest column.\n${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD`}>
               #{o.rank} · {o.sp.hp || 0}/{o.sp.def || 0}/{o.sp.spd || 0}<div className="hpl">{b.hp} HP <i className="u">{o.pct.toFixed(0)}%</i></div>
