@@ -318,7 +318,9 @@ export function koText(k: CaseResult['ko']) {
 }
 
 // ---------- Per-defender bulk profiles ----------
-export interface Bulk { hpSP: number; sp: number; plus: boolean; label: string; hp: number; def: number; spd: number; exact?: boolean; crit?: boolean }
+export interface Bulk { hpSP: number; sp: number; plus: boolean; label: string; hp: number; def: number; spd: number; exact?: boolean; crit?: boolean;
+  /** A whole spread and nature (a common Pikalytics spread that sits between the grid's columns). */
+  full?: {sp: Partial<SP>; nature: string} }
 /** Classic games: defenders are exact sets, shown as a normal roll and a crit. */
 export function exactProfiles(defSet: MonSet): Bulk[] {
   if (!getSpecies(defSet.species)) return [];
@@ -327,6 +329,13 @@ export function exactProfiles(defSet: MonSet): Bulk[] {
 }
 /** Classic games, or Champions with "Exact sets" on: the defender's own set. Otherwise the 8 spread columns. */
 export const defenderProfiles = (d: MonSet, exact = false) => (MODE === 'classic' || exact ? exactProfiles(d) : bulkProfiles(d));
+/** An extra grid column for one whole spread and nature. */
+export function fullBulk(defSet: MonSet, sp: Partial<SP>, nature: string, label: string): Bulk | null {
+  const s = getSpecies(defSet.species);
+  if (!s) return null;
+  return {hpSP: sp.hp || 0, sp: 0, plus: false, label, full: {sp, nature},
+    hp: statValue(s.baseStats.hp, 'hp', sp.hp || 0, nature), def: statValue(s.baseStats.def, 'def', sp.def || 0, nature), spd: statValue(s.baseStats.spd, 'spd', sp.spd || 0, nature)};
+}
 /** The 8 HP x Def/SpD investment combos for a defender, ordered frail to bulky. */
 export function bulkProfiles(defSet: MonSet): Bulk[] {
   const s = getSpecies(defSet.species);
@@ -490,7 +499,8 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
     let desc = '', itemNote = '';
     const hits = bulks.map((b, i) => {
       const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
-      const defender = b.exact ? makePokemon(defSet) : makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
+      const defender = b.exact ? makePokemon(defSet) : b.full ? makePokemon(defSet, {nature: b.full.nature, sp: {...emptySP(), ...b.full.sp}})
+        : makePokemon(defSet, {nature, sp: {hp: b.hpSP, def: stat === 'def' ? b.sp : 0, spd: stat === 'spd' ? b.sp : 0}});
       applyStatBadges(defender, defSet, field);
       const mvUsed = b.crit ? critMove : move;
       const r = calculate(gen, attacker, defender, mvUsed, f);
@@ -528,7 +538,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
         };
         if (stillOHKO(1)) boostKO = stillOHKO(2) ? 2 : 1;
       }
-      if (i === 0 || !b.exact && i === bulks.length - 1) {
+      if (i === 0 || !b.exact && !b.full && i === bulks.filter(x => !x.full).length - 1) {
         desc = r.desc();
         if (it && itemNote) desc = desc.split(' -- ')[0] + ' -- ' + koText(ko) + ` (${it.resistType ? it.label + ' eaten on the first hit' : 'after ' + it.label})`;
       }

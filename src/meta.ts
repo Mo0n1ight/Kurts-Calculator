@@ -182,25 +182,39 @@ export function fetchBuilds(species: string): Promise<MetaBuilds | null> {
 }
 
 // ---- Common spreads: which of the grid's 8 HP x Def/SpD columns players actually use ----
-/** For Def (physical hits) and SpD (special hits): each grid column's estimated share of players, from Pikalytics'
- *  nature and stat point lists. Natures and spreads are listed separately, so a column's share is
- *  (share of spreads that land in it) x (share of natures that boost, or don't boost, that stat). Stat points of 16 or
- *  more count as 32, under 16 as 0. Columns are labelled like the grid: "32/0", "0/32+". */
-export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>): {def: Record<string, number>; spd: Record<string, number>} | null {
+/** Stat points within this many of 0 or 32 count as that column; anything further is "in between". */
+export const NEAR = 4;
+const snap = (v = 0) => (v <= NEAR ? 0 : v >= 32 - NEAR ? 32 : null);
+export interface SpreadUsage {
+  /** For Def (physical hits) and SpD (special hits): each grid column's estimated share of players, in %. */
+  def: Record<string, number>; spd: Record<string, number>;
+  /** Share of players (in %) whose spread sits between columns, for Def and for SpD. */
+  between: {def: number; spd: number};
+  /** The 3 most used spreads that don't land on a column for Def or SpD, with the most used nature, for exact columns. */
+  odd: {rank: number; sp: Partial<SP>; nature: string; pct: number}[];
+}
+/** Pikalytics lists natures and spreads separately, so a column's share is (share of spreads that land in it) x
+ *  (share of natures that boost, or don't boost, that stat). Columns are labelled like the grid: "32/0", "0/32+". */
+export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>): SpreadUsage | null {
   const nt = b.natures.reduce((s, n) => s + n.pct, 0), st = b.spreads.reduce((s, x) => s + x.pct, 0);
   if (!nt || !st) return null;
-  const out = {def: {} as Record<string, number>, spd: {} as Record<string, number>};
+  const out: SpreadUsage = {def: {}, spd: {}, between: {def: 0, spd: 0}, odd: []};
   for (const stat of ['def', 'spd'] as const) {
     const plus = b.natures.filter(n => { const x = NATURE_EFFECT[n.name]; return x && x[0] === stat && x[1] !== stat; }).reduce((s, n) => s + n.pct, 0) / nt;
     for (const x of b.spreads) {
-      const hp = (x.sp.hp || 0) >= 16 ? 32 : 0, v = (x.sp[stat] || 0) >= 16 ? 32 : 0, w = x.pct / st;
+      const hp = snap(x.sp.hp), v = snap(x.sp[stat]), w = x.pct / st * 100;
+      if (hp == null || v == null) { out.between[stat] += w; continue; }
       for (const [isPlus, share] of [[false, 1 - plus], [true, plus]] as const) {
         if (share <= 0) continue;
         const k = `${hp}/${v}${isPlus ? '+' : ''}`;
-        out[stat][k] = (out[stat][k] || 0) + w * share * 100;
+        out[stat][k] = (out[stat][k] || 0) + w * share;
       }
     }
   }
+  const topNature = [...b.natures].sort((x, y) => y.pct - x.pct)[0]?.name || 'Hardy';
+  [...b.spreads].sort((x, y) => y.pct - x.pct).slice(0, 3).forEach((x, i) => {
+    if ([x.sp.hp, x.sp.def, x.sp.spd].some(v => snap(v) == null)) out.odd.push({rank: i + 1, sp: x.sp, nature: topNature, pct: x.pct / st * 100});
+  });
   return out;
 }
 /** The top n columns, most used first. */

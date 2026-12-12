@@ -595,3 +595,4 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .grid td.c.common { box-shadow: inset 0 0 0 2px #9b30ff, inset 0 0 0 3px #fff; }
 .grid th.sp .use { display: flex; gap: 3px; justify-content: center; }
 .grid th.sp .use i { font-style: normal; font-size: 8.5px; font-weight: 700; color: #fff; background: #9b30ff; border-radius: 3px; padding: 0 3px; line-height: 12px; }
+.grid th.sp.odd { background: #f3e6ff; } html.dark .grid th.sp.odd { background: #3a2a4a; }

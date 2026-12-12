@@ -1,9 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import type {StatID} from '../vendor/smogon-calc/entry';
-import {finalSpeed, MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
+import {finalSpeed, fullBulk, Bulk, MonSet, FieldState, getMove, getSpecies, defenderProfiles, MODE, monStat, levelOf, battleSpeed, withItemSpeed, itemSpeedMod, calcMoveVsDefender, MoveVsDef, Hit, koText, statValue, staged, stageOf,
   STATS, STAT_LABEL, SPREADS, NATURES, weaknessLists} from './engine';
 import {TypeChip, StatCell} from './components';
-import {fetchBuilds, spreadUsage, topColumns} from './meta';
+import {fetchBuilds, spreadUsage, topColumns, SpreadUsage, NEAR} from './meta';
 import {useSprite} from './pokeapi';
 
 export const TOP_N = 20;
@@ -138,19 +138,23 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   const bulks = useMemo(() => (cur ? defenderProfiles(cur.d, exact) : []), [MODE === 'classic' || exact ? cur?.d : cur?.d.species, exact]);
   // Spread ranges (Champions): the 3 columns players use most for this defender, per Pikalytics, for physical (Def)
   // and special (SpD) hits. Loaded once per Pokémon in the desktop app.
-  const [usage, setUsage] = useState<{species: string; def: [string, number][]; spd: [string, number][]} | null>(null);
+  const [usage, setUsage] = useState<{species: string; def: [string, number][]; spd: [string, number][]; u: SpreadUsage} | null>(null);
   const spSpecies = MODE === 'champions' && !exact ? cur?.d.species : undefined;
   useEffect(() => {
     if (!spSpecies) return;
     let live = true;
     fetchBuilds(spSpecies).then(b => {
       const u = b && spreadUsage(b);
-      if (live) setUsage(u ? {species: spSpecies, def: topColumns(u.def), spd: topColumns(u.spd)} : null);
+      if (live) setUsage(u ? {species: spSpecies, def: topColumns(u.def), spd: topColumns(u.spd), u} : null);
     });
     return () => { live = false; };
   }, [spSpecies]);
   const common = usage && usage.species === spSpecies ? usage : null;
   const commonPct = (stat: 'def' | 'spd', label: string) => common?.[stat].find(e => e[0] === label)?.[1];
+  // Common spreads that sit between the columns get an exact column of their own, at the right.
+  const cols: Bulk[] = useMemo(() => !common || !cur ? bulks
+    : [...bulks, ...common.u.odd.map(o => fullBulk(cur.d, o.sp, o.nature, `#${o.rank}`)).filter((b): b is Bulk => !!b)], [bulks, common, cur?.d.species]);
+  const oddPct = (label: string) => common?.u.odd.find(o => `#${o.rank}` === label);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
     const all: {a: MonSet; move: string; r: MoveVsDef}[] = [];
@@ -159,14 +163,14 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       if (!getSpecies(a.species)) continue;
       for (const m of a.moves) {
         if (!m) continue;
-        const r = calcMoveVsDefender(a, cur.d, m, field, bulks);
+        const r = calcMoveVsDefender(a, cur.d, m, field, cols);
         if (!r || r.immune) { skipped++; continue; }
         all.push({a, move: m, r});
       }
     }
     all.sort((x, y) => y.r.avgPct - x.r.avgPct);
     return {rows: all, skipped};
-  }, [attackers, cur?.d, field, bulks]);
+  }, [attackers, cur?.d, field, cols]);
   // "All": every defender side by side, each with the attackers' moves ranked against it (exact sets only).
   const canAll = MODE === 'classic' || exact;
   const [allView, setAllView] = useState(false);
@@ -235,11 +239,16 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         : <><span>HP {bulks[0]?.hp}-{bulks[bulks.length - 1]?.hp}</span><span className={sc('def')}>Def {rng('def')}{sn('def')}</span>
       <span className={sc('spd')}>SpD {rng('spd')}{sn('spd')}</span><span className={sc('spe')}>Spe {spe[0]}-{spe[1]}{sn('spe')}</span></>}
       {skipped > 0 && <span className="muted" title="Status moves and moves it is immune to">{skipped} status / no-effect hidden</span>}
-      {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
+      {common && (common.u.between.def >= 1 || common.u.between.spd >= 1) && <span className="muted" title={`Pikalytics spreads with stat points more than ${NEAR} away from 0 or 32 aren't counted in the purple column shares.`}>
+        between columns: {common.u.between.def.toFixed(0)}% Def · {common.u.between.spd.toFixed(0)}% SpD</span>}
+            {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
         <tr><th className="corner">{rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
-          {bulks.map(b => { const pd = commonPct('def', b.label), ps = commonPct('spd', b.label);
+          {cols.map(b => { const o = oddPct(b.label);
+            if (o) return <th key={b.label} className="sp odd" title={`Pikalytics' #${o.rank} spread, about ${o.pct.toFixed(0)}% of players: ${Object.entries(o.sp).filter(e => e[1]).map(([k, v]) => `${v} ${STAT_LABEL[k as StatID]}`).join(' / ')}, with the most used nature (${o.nature}).\nIt sits between the grid's columns, so it gets its own exact column.\n${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD`}>
+              #{o.rank} · {o.sp.hp || 0}/{o.sp.def || 0}/{o.sp.spd || 0}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div><div className="use"><i>{o.pct.toFixed(0)}%</i></div></th>;
+            const pd = commonPct('def', b.label), ps = commonPct('spd', b.label);
             const use = pd != null || ps != null ? `\nOn Pikalytics' ladder, about ${[pd != null ? `${pd.toFixed(0)}% for physical hits (HP and Def)` : '', ps != null ? `${ps.toFixed(0)}% for special hits (HP and SpD)` : ''].filter(Boolean).join(', ')} use this spread` : '';
             return <th key={b.label} className="sp" title={`${b.hp} HP, ${st('def', b.def)} Def, ${st('spd', b.spd)} SpD${use}`}>{b.label}<div>{b.hp} · {st('def', b.def)}/{st('spd', b.spd)}</div>
               {(pd != null || ps != null) && <div className="use">{pd != null && <i>Ph {pd.toFixed(0)}%</i>}{ps != null && <i>Sp {ps.toFixed(0)}%</i>}</div>}</th>; })}</tr>
@@ -251,7 +260,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
             <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
             <SpeedTag a={a} d={cur.d} field={field} exact={exact} /></td>
-          {r.hits.map((h, i) => <Cell key={i} h={h} label={bulks[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={commonPct(r.stat, bulks[i].label)} />)}
+          {r.hits.map((h, i) => <Cell key={i} h={h} label={cols[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={oddPct(cols[i].label)?.pct ?? commonPct(r.stat, cols[i].label)} />)}
         </tr>;
       })}</tbody>
     </table></div> : <div className="emptygrid">None of the attackers' moves can damage {cur.d.species}.</div>}

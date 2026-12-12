@@ -134,5 +134,12 @@ import('../src/meta').then(async M => {
     assert.ok(near(u.def['32/0'], 60) && near(u.def['0/0'], 40), JSON.stringify(u.def)); n++;
     assert.deepStrictEqual(M.topColumns(u.spd).map(e => e[0]), ['32/0', '0/32', '32/0+']); n++;
   }
+  {
+    // Heatran-like: 2 HP no bulk (lands on 0/0), and 14 HP / 18 Def in between (left out, and given an exact column).
+    const u = M.spreadUsage({natures: [{name: 'Modest', pct: 100}], spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 50}, {sp: {hp: 14, def: 18, spa: 10, spe: 24}, pct: 30}, {sp: {hp: 2, spa: 32, spe: 32}, pct: 20}]})!;
+    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    assert.ok(near(u.def['32/0'], 50) && near(u.def['0/0'], 20) && near(u.between.def, 30) && near(u.between.spd, 30), JSON.stringify(u)); n++;
+    assert.ok(u.odd.length === 1 && u.odd[0].rank === 2 && u.odd[0].sp.def === 18 && u.odd[0].nature === 'Modest' && near(u.odd[0].pct, 30), JSON.stringify(u.odd)); n++;
+  }
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

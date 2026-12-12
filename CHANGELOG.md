@@ -4,7 +4,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 ## 0.32 (alpha, in testing)
 
-- Common spreads (Champions, Spread ranges, desktop app): the damage grid outlines in purple the 3 spread columns players use most for the defender, going by Pikalytics' ranked nature and stat point lists. Physical and special hits are counted apart, since they hit Def or SpD. Each column header shows the share ("Ph 54%" for physical hits, "Sp 87%" for special), and hovering explains it. Pikalytics lists natures and spreads separately, so a column's share is the share of spreads that land in it times the share of natures that boost (for "+" columns) or don't boost that stat. Stat points of 16 or more count as 32.
+- Common spreads (Champions, Spread ranges, desktop app): the damage grid outlines in purple the 3 spread columns players use most for the defender, going by Pikalytics' ranked nature and stat point lists. Physical and special hits are counted apart, since they hit Def or SpD. Each column header shows the share ("Ph 54%" for physical hits, "Sp 87%" for special), and hovering explains it. Pikalytics lists natures and spreads separately, so a column's share is the share of spreads that land in it times the share of natures that boost (for "+" columns) or don't boost that stat. A spread counts toward a column only when each stat is within 4 points of 0 or 32. Spreads in between (like 14 HP / 18 Def) aren't forced into a column: the bar above the grid says how much is in between, and any of the 3 most used spreads that sits in between gets its own exact column at the right ("#2 · 14/18/0"), calculated with the most used nature.
 
 ## 0.31
 
