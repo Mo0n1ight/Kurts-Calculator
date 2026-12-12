@@ -343,6 +343,9 @@ export function bulkProfiles(defSet: MonSet): Bulk[] {
 }
 
 export interface Hit { min: number; max: number; hp: number; hazard: number; ko: {n: number; p: number} | null; minPct: number; maxPct: number; statValue: number;
+  /** A resist berry (Shuca, Occa ...): the damage of the hits after the first, which the berry no longer halves.
+   *  min/max/minPct/maxPct are then the first hit's, with the berry. */
+  later?: {min: number; max: number; minPct: number; maxPct: number};
   /** For a guaranteed OHKO: still guaranteed through +1 (1) or +2 (2) Def/SpD (the stat the move hits). */
   boostKO?: 0 | 1 | 2 }
 export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean; itemNote?: string }
@@ -497,6 +500,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
       const it = koItems(defSet, hp);
       let ko: {n: number; p: number} | null;
+      let shown = rolls, later: Hit['later'];
       if (!it) ko = koInfo(rolls, eff);
       else {
         let first = rolls;
@@ -504,7 +508,12 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
           // Smogon halves every hit for a resist berry; it is eaten on the first hit, so later hits use the plain rolls.
           const plainDef = defender.clone(); plainDef.item = undefined as any;
           const plain = flattenRolls(calculate(gen, attacker, plainDef, mvUsed, f).damage).slice().sort((x, y) => x - y);
-          if (plain.join() !== rolls.join()) { first = rolls; rolls = plain; itemNote = `${it.label}: first hit only`; }
+          if (plain.join() !== rolls.join()) {
+            first = rolls; rolls = plain; itemNote = `${it.label}: first hit only`;
+            // Show the first hit as it lands (halved by the berry), and keep the later hits for the tooltip.
+            shown = first;
+            later = {min: plain[0], max: plain[plain.length - 1], minPct: plain[0] / eff * 100, maxPct: plain[plain.length - 1] / eff * 100};
+          }
         } else itemNote = `${it.label} counted`;
         ko = koInfoItems(first, rolls, eff, hp, it);
       }
@@ -523,8 +532,8 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
         desc = r.desc();
         if (it && itemNote) desc = desc.split(' -- ')[0] + ' -- ' + koText(ko) + ` (${it.resistType ? it.label + ' eaten on the first hit' : 'after ' + it.label})`;
       }
-      return {min: rolls[0], max: rolls[rolls.length - 1], hp, hazard, ko,
-        minPct: rolls[0] / eff * 100, maxPct: rolls[rolls.length - 1] / eff * 100, statValue: defender.stats[stat], boostKO};
+      return {min: shown[0], max: shown[shown.length - 1], hp, hazard, ko, later,
+        minPct: shown[0] / eff * 100, maxPct: shown[shown.length - 1] / eff * 100, statValue: defender.stats[stat], boostKO};
     });
     const immune = hits.every(h => h.max <= 0);
     return {stat, hits, desc, immune, itemNote: itemNote || undefined, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};

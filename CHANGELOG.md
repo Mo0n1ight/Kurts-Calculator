@@ -2,6 +2,10 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
+## 0.31 (alpha, in testing)
+
+- Resist berries (Shuca, Occa, Yache and the rest): the damage grid now shows the first hit as it lands, halved by the berry, so the % matches the hits to KO. Before, it showed the damage without the berry. Heatran's Shuca Berry against High Horsepower read 135-159% but "2 hits". A * marks these cells, and hovering one shows the later, unhalved hits too.
+
 ## 0.30
 
 - Damage grid colors now show the KO class, each with a light gradient inside it: black = OHKO even through +2 Def/SpD, deep purple = through +1, purple = guaranteed OHKO, red = chance to OHKO, orange = guaranteed 2HKO, gold = chance to 2HKO, yellow = guaranteed 3HKO, pale yellow = chance to 3HKO, teal = guaranteed 4HKO, pale teal = chance to 4HKO, white = 5HKO or worse. The colors were checked against red-green colorblindness: the teals stay clearly apart from the yellows. The "chance to" colors blend toward their neighbors: a 90% chance to OHKO leans toward purple, a 10% chance leans toward orange. They change in five steps, one per 20% of chance, so each step is its own shade. The legend shows the classes (hover a swatch for its name), and hovering a black or deep purple cell says which boost it beats. The "All" overview uses the same colors.

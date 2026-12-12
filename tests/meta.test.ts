@@ -117,5 +117,13 @@ import('../src/meta').then(async M => {
   assert.deepStrictEqual(M.parseSpreads('<p>nothing</p>'), []); n++;
   assert.strictEqual(M.pikaName('Froslass-Mega'), 'Froslass'); n++;
   assert.strictEqual(M.pikaName('Tsareena'), 'Tsareena'); n++;
+  // A resist berry: the cell shows the first hit, halved by the berry; later hits are kept for the tooltip.
+  {
+    const heat = M.metaToSet(M.META_SNAPSHOT.mons.find(m => m.name === 'Heatran')!), rilla = M.metaToSet(M.META_SNAPSHOT.mons.find(m => m.name === 'Rillaboom')!);
+    const r = E.calcMoveVsDefender(rilla, heat, 'High Horsepower', E.defaultField(), E.defenderProfiles(heat))!;
+    const h = r.hits[0];
+    assert.ok(h.later && h.maxPct < 100 && h.later.minPct > 100, 'Shuca first hit ' + h.minPct + '-' + h.maxPct); n++;
+    assert.strictEqual(h.ko!.n, 2); n++;
+  }
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

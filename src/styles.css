@@ -591,3 +591,4 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 /* Legend: the KO class swatches, strongest to weakest. */
 .koscale { display: inline-flex; gap: 1px; margin-right: 6px; vertical-align: middle; }
 .koscale i { font-style: normal; font-size: 9px; font-weight: 700; min-width: 17px; height: 14px; line-height: 14px; text-align: center; border-radius: 3px; border: 1px solid rgba(0,0,0,.12); cursor: help; }
+.c .berry { font-style: normal; font-weight: 700; margin-left: 1px; }

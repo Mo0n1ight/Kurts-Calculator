@@ -74,10 +74,11 @@ function Cell({h, label, stat, pct}: {h: Hit; label: string; stat: string; pct?:
   const k = h.ko!;
   const n = k.n;
   const tip = `${label} (${h.hp} HP, ${h.statValue} ${stat})\nDamage ${h.min}-${h.max} HP = ${h.minPct.toFixed(1)}-${h.maxPct.toFixed(1)}%` +
+    (h.later ? `\nThat's the first hit, halved by the berry. Later hits: ${h.later.min}-${h.later.max} HP = ${h.later.minPct.toFixed(1)}-${h.later.maxPct.toFixed(1)}%` : '') +
     (h.hazard ? `\nAfter ${h.hazard} hazard damage on switch-in` : '') + `\n${koText(k)}`;
   return <td className="c" style={koColor(h)} title={tip + (h.boostKO ? `\nStill a guaranteed OHKO through +${h.boostKO} ${stat}` : '')}>
     <b>{n > 12 ? '12+' : n}</b>{k.p < 1 && <sup>{k.p < 0.01 ? '<1' : Math.min(99, Math.round(k.p * 100))}%</sup>}
-    <span className="hp">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span>
+    <span className="hp">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}{h.later && <i className="berry" title="First hit, halved by the resist berry">*</i>}</span>
   </td>;
 }
 
