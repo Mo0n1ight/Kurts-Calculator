@@ -125,21 +125,20 @@ import('../src/meta').then(async M => {
     assert.ok(h.later && h.maxPct < 100 && h.later.minPct > 100, 'Shuca first hit ' + h.minPct + '-' + h.maxPct); n++;
     assert.strictEqual(h.ko!.n, 2); n++;
   }
-  // Common spreads: natures x spreads into the grid's columns.
+  // Common spreads: each spread x nature goes to the column with the closest HP x Def (or SpD).
   {
-    const u = M.spreadUsage({natures: [{name: 'Modest', pct: 80}, {name: 'Calm', pct: 20}],
-      spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 60}, {sp: {hp: 2, spd: 32, spa: 32}, pct: 40}]})!;
     const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+    const u = M.spreadUsage({natures: [{name: 'Modest', pct: 80}, {name: 'Calm', pct: 20}],
+      spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 60}, {sp: {hp: 2, spd: 32, spa: 32}, pct: 40}]}, 'Heatran')!;
     assert.ok(near(u.spd['32/0'], 48) && near(u.spd['32/0+'], 12) && near(u.spd['0/32'], 32) && near(u.spd['0/32+'], 8), JSON.stringify(u.spd)); n++;
     assert.ok(near(u.def['32/0'], 60) && near(u.def['0/0'], 40), JSON.stringify(u.def)); n++;
     assert.deepStrictEqual(M.topColumns(u.spd).map(e => e[0]), ['32/0', '0/32', '32/0+']); n++;
-  }
-  {
-    // Heatran-like: 2 HP no bulk (lands on 0/0), and 14 HP / 18 Def in between (left out, and given an exact column).
-    const u = M.spreadUsage({natures: [{name: 'Modest', pct: 100}], spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 50}, {sp: {hp: 14, def: 18, spa: 10, spe: 24}, pct: 30}, {sp: {hp: 2, spa: 32, spe: 32}, pct: 20}]})!;
-    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
-    assert.ok(near(u.def['32/0'], 50) && near(u.def['0/0'], 20) && near(u.between.def, 30) && near(u.between.spd, 30), JSON.stringify(u)); n++;
-    assert.ok(u.odd.length === 1 && u.odd[0].rank === 2 && u.odd[0].sp.def === 18 && u.odd[0].nature === 'Modest' && near(u.odd[0].pct, 30), JSON.stringify(u.odd)); n++;
+    // An in-between spread lands in the column with the closest bulk.
+    const v = M.spreadUsage({natures: [{name: 'Modest', pct: 100}], spreads: [{sp: {hp: 32, spa: 32, spe: 2}, pct: 50}, {sp: {hp: 14, def: 18, spa: 10, spe: 24}, pct: 30}, {sp: {hp: 2, spa: 32, spe: 32}, pct: 20}]}, 'Heatran')!;
+    const total = Object.values(v.def).reduce((a, b) => a + b, 0);
+    assert.ok(near(total, 100) && v.def['32/0'] >= 50, JSON.stringify(v.def)); n++;
+    // 14 HP / 18 Def Heatran: 180 HP x 144 Def is within ~1% of the 0/32 column (166 x 158), so no exact column is needed.
+    assert.ok(near(v.def['0/32'], 30) && v.odd.length === 0, JSON.stringify(v)); n++;
   }
   console.log(`meta: ${n} checks passed`);
 }).catch(e => { console.error(e); process.exit(1); });

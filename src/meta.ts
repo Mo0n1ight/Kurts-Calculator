@@ -1,7 +1,7 @@
 // "Meta Top 10": the most used Pokémon in the current Champions VGC format, each with its most common build,
 // read from Pikalytics' AI markdown pages (text only; nothing downloaded is ever run).
 // The desktop app fetches them live through the main process; otherwise (or offline) the snapshot below is used.
-import {MonSet, emptySP, getSpecies, SP} from './engine';
+import {MonSet, emptySP, getSpecies, SP, statValue} from './engine';
 import type {StatID} from '../vendor/smogon-calc/entry';
 
 export const META_FORMAT = 'gen9championsvgc2026regmd';
@@ -182,38 +182,43 @@ export function fetchBuilds(species: string): Promise<MetaBuilds | null> {
 }
 
 // ---- Common spreads: which of the grid's 8 HP x Def/SpD columns players actually use ----
-/** Stat points within this many of 0 or 32 count as that column; anything further is "in between". */
-export const NEAR = 4;
-const snap = (v = 0) => (v <= NEAR ? 0 : v >= 32 - NEAR ? 32 : null);
+/** A spread whose bulk is more than this far (as a fraction) from its nearest column gets an exact column of its own. */
+export const ODD = 0.05;
 export interface SpreadUsage {
   /** For Def (physical hits) and SpD (special hits): each grid column's estimated share of players, in %. */
   def: Record<string, number>; spd: Record<string, number>;
-  /** Share of players (in %) whose spread sits between columns, for Def and for SpD. */
-  between: {def: number; spd: number};
-  /** The 3 most used spreads that don't land on a column for Def or SpD, with the most used nature, for exact columns. */
+  /** The 3 most used spreads whose bulk sits well between columns, with the most used nature, for exact columns. */
   odd: {rank: number; sp: Partial<SP>; nature: string; pct: number}[];
 }
-/** Pikalytics lists natures and spreads separately, so a column's share is (share of spreads that land in it) x
- *  (share of natures that boost, or don't boost, that stat). Columns are labelled like the grid: "32/0", "0/32+". */
-export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>): SpreadUsage | null {
-  const nt = b.natures.reduce((s, n) => s + n.pct, 0), st = b.spreads.reduce((s, x) => s + x.pct, 0);
-  if (!nt || !st) return null;
-  const out: SpreadUsage = {def: {}, spd: {}, between: {def: 0, spd: 0}, odd: []};
-  for (const stat of ['def', 'spd'] as const) {
-    const plus = b.natures.filter(n => { const x = NATURE_EFFECT[n.name]; return x && x[0] === stat && x[1] !== stat; }).reduce((s, n) => s + n.pct, 0) / nt;
-    for (const x of b.spreads) {
-      const hp = snap(x.sp.hp), v = snap(x.sp[stat]), w = x.pct / st * 100;
-      if (hp == null || v == null) { out.between[stat] += w; continue; }
-      for (const [isPlus, share] of [[false, 1 - plus], [true, plus]] as const) {
-        if (share <= 0) continue;
-        const k = `${hp}/${v}${isPlus ? '+' : ''}`;
-        out[stat][k] = (out[stat][k] || 0) + w * share;
-      }
+const COLS = [0, 32].flatMap(hp => [[0, false], [0, true], [32, false], [32, true]].map(([v, plus]) => ({hp, v: v as number, plus: plus as boolean,
+  label: `${hp}/${v}${plus ? '+' : ''}`})));
+/** Each spread goes to the column with the closest bulk: real HP x real Def (or SpD), nature included (x1.1 boosting,
+ *  x0.9 lowering). Pikalytics lists natures and spreads separately, so every spread is weighed against every nature:
+ *  share = spread share x nature share. */
+export function spreadUsage(b: Pick<MetaBuilds, 'natures' | 'spreads'>, species: string): SpreadUsage | null {
+  const s = getSpecies(species);
+  const nt = b.natures.reduce((t, n) => t + n.pct, 0), st = b.spreads.reduce((t, x) => t + x.pct, 0);
+  if (!s || !nt || !st) return null;
+  const base = s.baseStats;
+  const out: SpreadUsage = {def: {}, spd: {}, odd: []};
+  const bulk = (stat: 'def' | 'spd', sp: Partial<SP>, nature: string) => statValue(base.hp, 'hp', sp.hp || 0, nature) * statValue(base[stat], stat, sp[stat] || 0, nature);
+  const nearest = (stat: 'def' | 'spd', v: number) => {
+    let best = COLS[0], bd = Infinity;
+    for (const c of COLS) {
+      const cb = bulk(stat, {hp: c.hp, [stat]: c.v}, c.plus ? (stat === 'def' ? 'Bold' : 'Calm') : 'Hardy');
+      const d = Math.abs(Math.log(v / cb));
+      if (d < bd) { bd = d; best = c; }
     }
+    return {label: best.label, off: Math.exp(bd) - 1};
+  };
+  for (const stat of ['def', 'spd'] as const) for (const x of b.spreads) for (const n of b.natures) {
+    const k = nearest(stat, bulk(stat, x.sp, n.name)).label;
+    out[stat][k] = (out[stat][k] || 0) + (x.pct / st) * (n.pct / nt) * 100;
   }
   const topNature = [...b.natures].sort((x, y) => y.pct - x.pct)[0]?.name || 'Hardy';
   [...b.spreads].sort((x, y) => y.pct - x.pct).slice(0, 3).forEach((x, i) => {
-    if ([x.sp.hp, x.sp.def, x.sp.spd].some(v => snap(v) == null)) out.odd.push({rank: i + 1, sp: x.sp, nature: topNature, pct: x.pct / st * 100});
+    if ((['def', 'spd'] as const).some(stat => nearest(stat, bulk(stat, x.sp, topNature)).off > ODD))
+      out.odd.push({rank: i + 1, sp: x.sp, nature: topNature, pct: x.pct / st * 100});
   });
   return out;
 }
