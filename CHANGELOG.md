@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.34 (alpha, in testing)
+## 0.34
 
 - Grassy Terrain: hits to KO now count its end-of-turn heal, 1/16 of max HP for grounded defenders (not Flying types, Levitate or Air Balloon, unless Gravity or Iron Ball grounds them). It works like Leftovers and stacks with it, and with sand the chip lands first. Its damage effects (Grass moves +30%, Earthquake and Bulldoze halved) were already counted. Gen 6 and later, and Champions.
 
