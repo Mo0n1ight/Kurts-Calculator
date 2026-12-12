@@ -161,8 +161,6 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   // Common spreads that sit between the columns get an exact column of their own, at the right.
   const cols: Bulk[] = useMemo(() => !common || !cur ? bulks
     : [...bulks, ...common.u.odd.map(o => fullBulk(cur.d, o.sp, o.nature, `#${o.rank}`)).filter((b): b is Bulk => !!b)], [bulks, common, cur?.d.species]);
-  const topSpe = common ? common.u.spe.slice(0, 3).filter(e => e[1] >= 1) : [];
-  const speLo = Math.min(...topSpe.map(e => e[0])), speHi = Math.max(...topSpe.map(e => e[0]));
   const oddPct = (label: string) => common?.u.odd.find(o => `#${o.rank}` === label);
   const {rows, skipped} = useMemo(() => {
     if (!cur) return {rows: [], skipped: 0};
@@ -210,6 +208,11 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
   const sc = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? `staged ${n > 0 ? 'up' : 'down'}` : undefined; };
   const sn = (k: 'def' | 'spd' | 'spe') => { const n = stageOf(cur.d, k); return n ? ` (${n > 0 ? '+' : ''}${n})` : ''; };
   const spe = [finalSpeed(st('spe', statValue(ds.baseStats.spe, 'spe', 0, 'Hardy')), cur.d, field, 'def'), finalSpeed(st('spe', statValue(ds.baseStats.spe, 'spe', 32, 'Timid')), cur.d, field, 'def')];
+  // Common Speed: Pikalytics' level 50 Speed stats with this defender's item, ability, Speed stage and field (Tailwind, weather, paralysis) applied.
+  const speMap = new Map<number, number>();
+  for (const [v, p] of common?.u.spe || []) { const f = finalSpeed(st('spe', v), cur.d, field, 'def'); speMap.set(f, (speMap.get(f) || 0) + p); }
+  const topSpe = [...speMap].sort((a, b) => b[1] - a[1]).slice(0, 3).filter(e => e[1] >= 1);
+  const speLo = Math.min(...topSpe.map(e => e[0])), speHi = Math.max(...topSpe.map(e => e[0]));
   const rng = (k: 'def' | 'spd') => { const v = bulks.map(b => st(k, b[k])); return `${Math.min(...v)}-${Math.max(...v)}`; };
   return <div className="dview">
     <div className="dtabs" role="tablist" onKeyDown={e => {
@@ -253,7 +256,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
       {itemNote && <span className="itemnote" title="Hits to KO include this item's healing or first-hit resist. Damage per hit is shown without it.">{itemNote}</span>}{extra}</div>
     {rows.length ? <div className="gscroll"><table className={'grid' + (classic ? ' exact' : '')}>
       <thead>
-        <tr><th className="corner">{topSpe.length > 0 && <div className="cspe" title={`Most common Speed for ${cur.d.species} on Pikalytics, from its spreads and natures (level 50, before items, Tailwind, Trick Room or stat stages):\n${topSpe.map(([v, p]) => `${v} Spe: about ${p.toFixed(0)}% of players`).join('\n')}`}>
+        <tr><th className="corner">{topSpe.length > 0 && <div className="cspe" title={`Most common Speed for ${cur.d.species} on Pikalytics, from its spreads and natures (level 50, with ${cur.d.item || 'no item'}, its ability, Speed stage and the field applied, like the attackers' Speed):\n${topSpe.map(([v, p]) => `${v} Spe: about ${p.toFixed(0)}% of players`).join('\n')}`}>
           Common Speed <b>{speLo === speHi ? speLo : `${speLo}-${speHi}`}</b> {topSpe.length > 1 && <span className="muted">{topSpe.map(([v, p]) => `${v} (${p.toFixed(0)}%)`).join(' · ')}</span>}</div>}
           {rows.length} damaging moves <span className="muted">· {classic ? 'exact stats' : 'frail → bulky'}</span></th>
           {cols.map(b => { const o = oddPct(b.label);
