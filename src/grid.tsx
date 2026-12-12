@@ -11,7 +11,8 @@ export const TOP_N = 20;
 // the KO, or by % of HP for guaranteed ones), so the grid reads as one spectrum:
 // black = OHKO even through +2 Def/SpD, deep purple = through +1, purple = guaranteed OHKO, red = chance to OHKO,
 // orange = guaranteed 2HKO, gold = chance to 2HKO, yellow = guaranteed 3HKO, pale yellow = chance to 3HKO,
-// green = guaranteed 4HKO, pale green = chance to 4HKO, white = 5HKO or worse.
+// teal = guaranteed 4HKO, pale teal = chance to 4HKO, white = 5HKO or worse. The 4HKO teals are on the blue side of
+// green so that they stay apart from the yellows for red-green colorblind eyes, and lightness climbs steadily.
 type RGB = [number, number, number];
 export const KO_CLASSES: {key: string; label: string; from: RGB; to: RGB; dark?: boolean}[] = [
   {key: 'b2', label: 'OHKO even through +2 Def/SpD', from: [52, 40, 62], to: [16, 12, 20], dark: true},
@@ -20,10 +21,10 @@ export const KO_CLASSES: {key: string; label: string; from: RGB; to: RGB; dark?:
   {key: 'oc', label: 'Chance to OHKO', from: [236, 104, 92], to: [200, 36, 44], dark: true},
   {key: 't', label: 'Guaranteed 2HKO', from: [252, 170, 92], to: [244, 120, 48]},
   {key: 'tc', label: 'Chance to 2HKO', from: [252, 206, 96], to: [248, 188, 52]},
-  {key: 'h', label: 'Guaranteed 3HKO', from: [255, 236, 130], to: [252, 222, 70]},
-  {key: 'hc', label: 'Chance to 3HKO', from: [246, 246, 184], to: [236, 240, 150]},
-  {key: 'f', label: 'Guaranteed 4HKO', from: [170, 220, 134], to: [120, 196, 96]},
-  {key: 'fc', label: 'Chance to 4HKO', from: [222, 242, 208], to: [200, 232, 180]},
+  {key: 'h', label: 'Guaranteed 3HKO', from: [255, 228, 96], to: [250, 214, 56]},
+  {key: 'hc', label: 'Chance to 3HKO', from: [244, 246, 186], to: [232, 240, 160]},
+  {key: 'f', label: 'Guaranteed 4HKO', from: [118, 200, 196], to: [76, 176, 184]},
+  {key: 'fc', label: 'Chance to 4HKO', from: [206, 238, 238], to: [182, 226, 230]},
   {key: 'w', label: '5HKO or worse', from: [255, 255, 255], to: [248, 248, 246]},
 ];
 const mix = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * Math.max(0, Math.min(1, t))))})`;
