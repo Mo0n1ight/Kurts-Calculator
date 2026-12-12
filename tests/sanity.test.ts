@@ -85,6 +85,14 @@ import('../src/engine').then(E => {
   const aboma = mk('Abomasnow', ''), phHit = (f: any) => E.calcMoveVsDefender(lando, aboma, 'Iron Head', f, E.bulkProfiles(aboma))!.hits[0].max;
   ok(phHit(snow) < 0.7 * phHit(E.defaultField()), `snow raises Abomasnow's Def: ${phHit(snow)} vs ${phHit(E.defaultField())}`);
   ok(!E.calcMoveVsDefender(chomp, pexNo, 'Earthquake', snow, E.bulkProfiles(pexNo))!.itemNote, 'snow does no chip in Champions');
+  // Grassy Terrain heals grounded Pokémon 1/16 a turn: same as Leftovers for KO counts, and stacks with it.
+  const grassy = {...E.defaultField(), terrain: 'Grassy'};
+  const rG = E.calcMoveVsDefender(chomp, pexNo, 'Dragon Claw', grassy, E.bulkProfiles(pexNo))!, rL = E.calcMoveVsDefender(chomp, lefties, 'Dragon Claw', E.defaultField(), E.bulkProfiles(lefties))!;
+  ok(rG.itemNote === 'Grassy Terrain heal counted' && kos(rG) === kos(rL), `Grassy Terrain heal = Leftovers: ${kos(rG)} vs ${kos(rL)}`);
+  const rGL = E.calcMoveVsDefender(chomp, lefties, 'Dragon Claw', grassy, E.bulkProfiles(lefties))!;
+  ok(rGL.itemNote === 'Leftovers + Grassy Terrain counted' && rGL.hits.some((h: any, k: number) => h.ko.n > rL.hits[k].ko!.n || h.ko.p < rL.hits[k].ko!.p), `terrain and Leftovers stack: ${kos(rGL)}`);
+  const hydra = {...mk('Hydreigon', ''), ability: 'Levitate'};
+  ok(!E.calcMoveVsDefender(chomp, hydra, 'Dragon Claw', grassy, E.bulkProfiles(hydra))!.itemNote, 'Levitate: no Grassy Terrain heal');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};

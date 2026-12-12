@@ -270,11 +270,21 @@ const RESIST_BERRIES: Record<string, string> = {'Chilan Berry': 'Normal', 'Occa 
   'Payapa Berry': 'Psychic', 'Tanga Berry': 'Bug', 'Charti Berry': 'Rock', 'Kasib Berry': 'Ghost', 'Haban Berry': 'Dragon', 'Colbur Berry': 'Dark',
   'Babiri Berry': 'Steel', 'Roseli Berry': 'Fairy'};
 const PINCH_BERRIES = ['Figy Berry', 'Wiki Berry', 'Mago Berry', 'Aguav Berry', 'Iapapa Berry'];
-export function koItems(set: MonSet, maxHP: number, weather?: FieldState['weather']): KOItems | null {
-  const it = itemKO(set, maxHP), w = weatherEot(set, maxHP, weather);
-  if (!w) return it;
-  if (!it) return {eot: 0, pinch: null, resistType: null, label: w[1], wx: w[0]};
-  return {...it, wx: w[0], label: `${it.label} + ${w[1]}`};
+/** Grassy Terrain heals grounded Pokémon 1/16 at the end of each turn (Gen 6+). */
+export function terrainHeal(set: MonSet, maxHP: number, terrain?: FieldState['terrain'], gravity?: boolean): number {
+  const sp = getSpecies(set.species), item = id(set.item || '');
+  if (terrain !== 'Grassy' || !sp || ((gen.num || 9) > 0 && (gen.num || 9) < 6)) return 0;
+  const grounded = gravity || item === 'ironball' || !((sp.types as string[]).includes('Flying') || id(set.ability || '') === 'levitate' || item === 'airballoon');
+  return grounded ? Math.max(1, Math.floor(maxHP / 16)) : 0;
+}
+export function koItems(set: MonSet, maxHP: number, weather?: FieldState['weather'], terrain?: FieldState['terrain'], gravity?: boolean): KOItems | null {
+  let it = itemKO(set, maxHP);
+  const w = weatherEot(set, maxHP, weather), g = terrainHeal(set, maxHP, terrain, gravity);
+  const none = {eot: 0, pinch: null, resistType: null, label: ''};
+  if (w) it = it ? {...it, wx: w[0], label: `${it.label} + ${w[1]}`} : {...none, label: w[1], wx: w[0]};
+  // Weather chip comes first; the terrain heal then lands with Leftovers-style healing.
+  if (g) it = it ? {...it, eot: it.eot + g, label: `${it.label} + Grassy Terrain`} : {...none, eot: g, label: 'Grassy Terrain heal'};
+  return it;
 }
 function itemKO(set: MonSet, maxHP: number): KOItems | null {
   const item = set.item || '', g = gen.num || 9, sp = getSpecies(set.species);
@@ -541,7 +551,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       if (gb && (gb.atk || gb.def || gb.type)) { const rolls = gen2BadgeRolls(attacker, defender, mvUsed.clone(), f, gb); if (rolls) r.damage = rolls; }
       let rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
       const hp = defender.maxHP(), hazard = hazardDamage(defender, field), eff = Math.max(1, hp - hazard);
-      const it = koItems(defSet, hp, field.weather);
+      const it = koItems(defSet, hp, field.weather, field.terrain, field.gravity);
       let ko: {n: number; p: number} | null;
       let shown = rolls, later: Hit['later'];
       if (!it) ko = koInfo(rolls, eff);
