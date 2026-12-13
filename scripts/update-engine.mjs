@@ -40,6 +40,34 @@ for (const f of files) {
   fs.mkdirSync(path.dirname(path.join(out, f)), {recursive: true});
   fs.writeFileSync(path.join(out, f), body);
 }
+// Local patches to Smogon's source, re-applied after every download (the folder is replaced wholesale).
+// Each one is skipped if upstream already does the same thing, and fails loudly if its anchor moves.
+const PATCHES = [{
+  file: 'mechanics/champions.ts',
+  name: 'ally Steely Spirit in Champions',
+  done: src => src.includes('isSteelySpirit'),
+  apply: src => {
+    const fn = src.indexOf('export function calculateAtModsChampions(');
+    const ret = fn < 0 ? -1 : src.indexOf('  return atMods;\n}', fn);
+    if (ret < 0) return null;
+    return src.slice(0, ret) +
+      "  // Kurt's Calculator: an ally's Steely Spirit (x1.5 Steel moves), as in gen789.ts. Steely Spirit is legal in Champions.\n" +
+      "  if (field.attackerSide.isSteelySpirit && move.hasType('Steel')) {\n" +
+      '    atMods.push(6144);\n' +
+      '    desc.isSteelySpiritAttacker = true;\n' +
+      '  }\n\n' + src.slice(ret);
+  },
+}];
+for (const p of PATCHES) {
+  const file = path.join(out, p.file);
+  const src = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  if (p.done(src)) { console.log(`Patch "${p.name}": already upstream, skipped.`); continue; }
+  const next = p.apply(src);
+  if (next == null) throw new Error(`Patch "${p.name}" could not find its place in ${p.file}; update scripts/update-engine.mjs.`);
+  fs.writeFileSync(file, next);
+  console.log(`Patch "${p.name}" applied.`);
+}
+
 const info = {repo: REPO, branch: BRANCH, sha, date, message, files: files.length, updated: new Date().toISOString()};
 fs.writeFileSync(sourceFile, JSON.stringify(info, null, 2) + '\n');
 console.log(`Engine updated to ${sha === BRANCH ? 'latest ' + BRANCH : sha.slice(0, 7)} (${files.length} files).`);
