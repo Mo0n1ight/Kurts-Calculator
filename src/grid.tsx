@@ -295,7 +295,36 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
 const KO_SHORT: Record<string, string> = {b2: '+2', b1: '+1', o: '1', oc: '1?', t: '2', tc: '2?', h: '3', hc: '3?', f: '4', fc: '4?', w: '5+'};
 export function Legend() {
   const [pct] = useGridPct();
-  return <div className="legend" title="Big number: hits to KO (small % = chance, when not guaranteed). Small numbers: damage per hit, in HP or % of HP (switch with HP / % above the grid). Hover a cell for both. Speed badge: green moves first, red moves second, yellow depends on the spread or is a tie. With Pikalytics data (Champions), yellow means inside the defender's Common Speed, light green or red means faster or slower than it, and dark green or red means faster or slower than every spread. Trick Room swaps green and red. Choice Scarf and other Speed items are counted. Hover any cell for the full calc.">
-    <span className="koscale">{KO_CLASSES.map(c => <i key={c.key} title={c.label} style={{background: mix(c.from, c.to, .5), color: c.dark ? '#fff' : '#111'}}>{KO_SHORT[c.key]}</i>)}</span><span className="muted"><b>hits to KO</b> (small % = odds) · {pct ? '% of HP per hit · hover for HP' : 'HP damage per hit · hover for %'} · speed: {MODE === 'champions' && <i className="spe fast fast2">faster than all</i>}<i className="spe fast">moves first</i><i className="spe tie">{MODE === 'champions' ? 'common speed' : 'depends'}</i><i className="spe slow">moves second</i>{MODE === 'champions' && <i className="spe slow slow2">slower than all</i>}</span>
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const champ = MODE === 'champions';
+  return <div className="guidewrap" ref={ref}>
+    <button className={'guidebtn' + (open ? ' on' : '')} onClick={() => setOpen(!open)} title="What the grid's colors and numbers mean">Guide</button>
+    {open && <div className="guide" role="dialog" aria-label="Grid guide"><button className="gclose" onClick={() => setOpen(false)} title="Close (Esc)">×</button>
+      <section><h4>Hits to KO</h4>
+        <div className="gko">{KO_CLASSES.map(c => <div key={c.key}><i style={{background: `linear-gradient(90deg, rgb(${c.from}), rgb(${c.to}))`, color: c.dark ? '#fff' : '#111'}}>{KO_SHORT[c.key]}</i>{c.label}</div>)}</div>
+        <p>"Chance to" cells shade in 20% steps toward the next color, so a 90% 2HKO looks almost like a guaranteed one.</p></section>
+      <section><h4>In each cell</h4><ul>
+        <li><b>Big number:</b> hits to KO. A small % beside it is the chance, when it isn't guaranteed.</li>
+        <li><b>Small numbers:</b> {pct ? 'damage per hit as % of HP (hover for HP)' : 'HP damage per hit (hover for %)'}. Switch with HP / % above the grid.</li>
+        <li><b>*</b> a resist berry halves the first hit; hover for the later hits.</li>
+        <li>Hits to KO count the defender's healing items, resist berries, sand or hail chip, and the Grassy Terrain heal.</li>
+        {champ && <li><b>Purple outline</b> (Common Spreads switch): the 3 columns most players' spreads fall in, per Pikalytics. The purple % in each column header is that column's share, beside Def for physical hits and SpD for special.</li>}
+      </ul></section>
+      <section><h4>Speed badge</h4><div className="gspe">
+        {champ && <div><i className="spe fast fast2">140</i>Faster than every possible spread</div>}
+        <div><i className="spe fast">120</i>{champ ? 'Faster than its Common Speed' : 'Moves first'}</div>
+        <div><i className="spe tie">100</i>{champ ? 'Inside its Common Speed (or, without Pikalytics data, depends on the spread)' : 'Depends on the spread, or a speed tie'}</div>
+        <div><i className="spe slow">80</i>{champ ? 'Slower than its Common Speed' : 'Moves second'}</div>
+        {champ && <div><i className="spe slow slow2">60</i>Slower than every possible spread</div>}
+      </div><p>Trick Room swaps green and red. Items, abilities, stages and Tailwind are counted.</p></section>
+    </div>}
   </div>;
 }

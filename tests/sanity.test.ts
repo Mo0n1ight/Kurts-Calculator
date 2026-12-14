@@ -93,6 +93,8 @@ import('../src/engine').then(E => {
   ok(rGL.itemNote === 'Leftovers + Grassy Terrain counted' && rGL.hits.some((h: any, k: number) => h.ko.n > rL.hits[k].ko!.n || h.ko.p < rL.hits[k].ko!.p), `terrain and Leftovers stack: ${kos(rGL)}`);
   const hydra = {...mk('Hydreigon', ''), ability: 'Levitate'};
   ok(!E.calcMoveVsDefender(chomp, hydra, 'Dragon Claw', grassy, E.bulkProfiles(hydra))!.itemNote, 'Levitate: no Grassy Terrain heal');
+  // Eelevate (Mega Eelektross) floats like Levitate: Ground immune on the card's type chart.
+  ok(E.weaknessLists({...mk('Eelektross-Mega', ''), ability: 'Eelevate'}).immune.includes('Ground'), 'Eelevate is immune to Ground');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};

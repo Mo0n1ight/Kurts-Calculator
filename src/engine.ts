@@ -184,7 +184,7 @@ function toField(f: FieldState) {
 
 // ---------- Type effectiveness ----------
 const ABILITY_IMMUNE: Record<string, string> = {
-  levitate: 'Ground', flashfire: 'Fire', waterabsorb: 'Water', stormdrain: 'Water', dryskin: 'Water', voltabsorb: 'Electric',
+  levitate: 'Ground', eelevate: 'Ground', flashfire: 'Fire', waterabsorb: 'Water', stormdrain: 'Water', dryskin: 'Water', voltabsorb: 'Electric',
   lightningrod: 'Electric', motordrive: 'Electric', sapsipper: 'Grass', eartheater: 'Ground', wellbakedbody: 'Fire',
 };
 export function effectiveness(atkType: string, defTypes: readonly string[], ability = '') {
@@ -231,7 +231,7 @@ function hazardDamage(p: Pokemon, f: FieldState) {
   if (id(p.ability || '') === 'magicguard' || id(p.item || '') === 'heavydutyboots') return 0;
   let dmg = 0;
   if (f.stealthRock) dmg += Math.floor(p.maxHP() * effectiveness('Rock', p.types) / 8);
-  const grounded = !p.types.includes('Flying' as any) && id(p.ability || '') !== 'levitate' || f.gravity;
+  const grounded = !p.types.includes('Flying' as any) && !['levitate', 'eelevate'].includes(id(p.ability || '')) || f.gravity;
   if (f.spikes && grounded) dmg += Math.floor(p.maxHP() / [0, 8, 6, 4][f.spikes]);
   return dmg;
 }
@@ -274,7 +274,7 @@ const PINCH_BERRIES = ['Figy Berry', 'Wiki Berry', 'Mago Berry', 'Aguav Berry', 
 export function terrainHeal(set: MonSet, maxHP: number, terrain?: FieldState['terrain'], gravity?: boolean): number {
   const sp = getSpecies(set.species), item = id(set.item || '');
   if (terrain !== 'Grassy' || !sp || ((gen.num || 9) > 0 && (gen.num || 9) < 6)) return 0;
-  const grounded = gravity || item === 'ironball' || !((sp.types as string[]).includes('Flying') || id(set.ability || '') === 'levitate' || item === 'airballoon');
+  const grounded = gravity || item === 'ironball' || !((sp.types as string[]).includes('Flying') || ['levitate', 'eelevate'].includes(id(set.ability || '')) || item === 'airballoon');
   return grounded ? Math.max(1, Math.floor(maxHP / 16)) : 0;
 }
 export function koItems(set: MonSet, maxHP: number, weather?: FieldState['weather'], terrain?: FieldState['terrain'], gravity?: boolean): KOItems | null {

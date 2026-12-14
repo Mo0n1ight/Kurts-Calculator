@@ -600,3 +600,18 @@ html.dark .stats th .stgbtn.on { background: #2f8a4c; }
 .grid th.corner .cspe { font-size: 11px; font-weight: 500; margin-bottom: 3px; } .grid th.corner .cspe b { color: #9b30ff; font-size: 12px; }
 .ringsw.on { background: #9b30ff; color: #fff; }
 .grid th.sp.odd { background: #f3e6ff; } html.dark .grid th.sp.odd { background: #3a2a4a; }
+
+/* Grid guide popup (0.35) */
+.guidewrap { position: relative; display: inline-block; }
+.guidebtn { font-size: 11px; padding: 2px 10px; border-radius: 9px; border: 1px solid var(--mut); background: transparent; cursor: pointer; color: inherit; }
+.guidebtn.on { background: #9b30ff; border-color: #9b30ff; color: #fff; }
+.guide { position: fixed; right: 30px; top: 70px; z-index: 500; width: 600px; max-height: calc(100% - 100px); white-space: normal; font-weight: 400; cursor: default; overflow: auto; background: var(--card, #fff); color: inherit;
+  border: 1px solid rgba(0,0,0,.18); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.25); padding: 10px 14px; font-size: 11.5px; line-height: 1.35; text-align: left; }
+html.dark .guide { background: #22252b; border-color: #444; }
+.guide h4 { margin: 4px 0 6px; font-size: 12.5px; font-family: Georgia, serif; }
+.guide section + section { border-top: 1px solid rgba(128,128,128,.25); margin-top: 8px; padding-top: 4px; }
+.guide p { margin: 6px 0 2px; opacity: .8; } .guide ul { margin: 0; padding-left: 16px; } .guide li { margin: 2px 0; }
+.guide .gko { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px; }
+.guide .gko i { display: inline-block; font-style: normal; font-weight: 700; width: 34px; text-align: center; border-radius: 3px; margin-right: 6px; border: 1px solid rgba(0,0,0,.12); }
+.guide .gspe div { margin: 3px 0; } .guide .gspe .spe { width: 34px; margin-right: 6px; font-style: normal; } .guide .gko div { white-space: nowrap; }
+.guide .gclose { position: absolute; top: 6px; right: 8px; border: 0; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: inherit; opacity: .6; } .guide .gclose:hover { opacity: 1; }
