@@ -250,7 +250,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
               <span className="rk">{k + 1}</span><MiniSprite species={a.species} />
               <span className="ln"><span className="nm">{a.species}</span><SpeedTag a={a} d={d} field={field} exact />
                 <span className="dmg">{pct ? `${pctText(h.minPct)}-${pctText(h.maxPct)}%` : `${h.min}-${h.max}`}</span></span>
-              <span className="ln"><TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span><span className="mv">{move}</span>
+              <span className="ln"><TypeChip t={r.type || mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span><span className="mv">{move}</span>
                 <span className="ko"><b>{n > 12 ? '12+' : n}</b>{h.ko && h.ko.p < 1 && <sup>{h.ko.p < 0.01 ? '<1' : Math.min(99, Math.round(h.ko.p * 100))}%</sup>}</span></span></div>; })}
           {!list.length && <div className="muted small">No damaging moves</div>}
         </div>)}
@@ -282,7 +282,7 @@ export function DefenderView({attackers, defenders, field, sel, setSel, extra, e
         return <tr key={ri}>
           <td className="lab" title={r.desc}><span className="rank">{ri + 1}</span><MiniSprite species={a.species} />
             <span className="who">{a.species}</span><span className="mvn">{move}</span>
-            <TypeChip t={mv.type} small abbr /><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
+            <span title={r.type ? `${move} is ${r.type}-type here (normally ${mv.type})` : undefined}><TypeChip t={r.type || mv.type} small abbr /></span><span className={'cat ' + (mv.category || 'Status').toLowerCase()}>{r.stat === 'def' ? 'Def' : 'SpD'}</span>
             <SpeedTag a={a} d={cur.d} field={field} exact={exact} common={topSpe.length ? [speLo, speHi] : undefined} /></td>
           {r.hits.map((h, i) => <Cell key={i} h={h} label={cols[i].label} stat={r.stat === 'def' ? 'Def' : 'SpD'} pct={pct} common={rings ? oddPct(cols[i].label)?.pct ?? commonPct(r.stat, cols[i].label) : undefined} />)}
         </tr>;

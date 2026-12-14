@@ -105,6 +105,11 @@ import('../src/engine').then(E => {
     if (t) ok(E.weaknessLists(def).immune.includes(t), `${ab}: card shows ${t} immunity`);
   }
   ok(E.weaknessLists({...mk('Araquanid', ''), ability: 'Water Bubble'}).resist.includes('Fire'), 'Water Bubble halves Fire on the card');
+  // Type-changing abilities: the move lands as the new type, with the boost, and the grid shows that type.
+  const tc = (att: string, ab: string, mv: string, def: string) => { const d = mk(def, ''); return E.calcMoveVsDefender({...mk(att, ''), ability: ab, moves: [mv, '', '', '']}, d, mv, E.defaultField(), E.bulkProfiles(d)); };
+  ok(tc('Primarina', 'Liquid Voice', 'Hyper Voice', 'Gengar')?.type === 'Water', 'Liquid Voice: Hyper Voice is Water and hits Ghosts');
+  ok(tc('Feraligatr-Mega', 'Dragonize', 'Body Slam', 'Gengar')?.type === 'Dragon', 'Dragonize: Body Slam is Dragon');
+  ok(tc('Gardevoir-Mega', 'Pixilate', 'Hyper Voice', 'Hydreigon')!.hits[0].max > 3 * tc('Gardevoir-Mega', 'Trace', 'Hyper Voice', 'Hydreigon')!.hits[0].max, 'Pixilate: Fairy, boosted, super effective on Hydreigon');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};

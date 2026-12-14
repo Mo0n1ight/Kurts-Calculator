@@ -400,7 +400,9 @@ export interface Hit { min: number; max: number; hp: number; hazard: number; ko:
   later?: {min: number; max: number; minPct: number; maxPct: number};
   /** For a guaranteed OHKO: still guaranteed through +1 (1) or +2 (2) Def/SpD (the stat the move hits). */
   boostKO?: 0 | 1 | 2 }
-export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean; itemNote?: string }
+export interface MoveVsDef { stat: 'def' | 'spd'; hits: Hit[]; desc: string; avgPct: number; immune: boolean; itemNote?: string;
+  /** The move's type as it lands, when an ability or move changes it (Liquid Voice, Pixilate, Dragonize, Weather Ball...). */
+  type?: string }
 
 // ---------- Badge boosts (Gen 2-3 in-game battles, player's side only) ----------
 // Gen 3 (pokeemerald/pokefirered ShouldGetStatBadgeBoost): x1.1 to Atk at badge 1, Spe at 3, Def at 5, SpA/SpD at 7,
@@ -539,7 +541,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
     const critMove = new Move(gen, moveName, {isCrit: true, ...opts} as any);
     const stat = ((move as any).overrideDefensiveStat || (move.category === 'Physical' ? 'def' : 'spd')) as 'def' | 'spd';
     const f = toField(field);
-    let desc = '', itemNote = '';
+    let desc = '', itemNote = '', landed = '';
     const hits = bulks.map((b, i) => {
       const nature = b.plus ? PLUS_NATURE[stat] : 'Hardy';
       const defender = b.exact ? makePokemon(defSet) : b.full ? makePokemon(defSet, {nature: b.full.nature, sp: {...emptySP(), ...b.full.sp}})
@@ -547,6 +549,7 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
       applyStatBadges(defender, defSet, field);
       const mvUsed = b.crit ? critMove : move;
       const r = calculate(gen, attacker, defender, mvUsed, f);
+      if (i === 0) landed = (r as any).move?.type || '';
       const gb = gscBadge(defSet, stat);
       if (gb && (gb.atk || gb.def || gb.type)) { const rolls = gen2BadgeRolls(attacker, defender, mvUsed.clone(), f, gb); if (rolls) r.damage = rolls; }
       let rolls = flattenRolls(r.damage).slice().sort((x, y) => x - y);
@@ -589,6 +592,6 @@ export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: str
         minPct: shown[0] / eff * 100, maxPct: shown[shown.length - 1] / eff * 100, statValue: defender.stats[stat], boostKO};
     });
     const immune = hits.every(h => h.max <= 0);
-    return {stat, hits, desc, immune, itemNote: itemNote || undefined, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
+    return {stat, hits, desc, immune, itemNote: itemNote || undefined, type: landed && landed !== mv.type ? landed : undefined, avgPct: hits.reduce((s, h) => s + (h.minPct + h.maxPct) / 2, 0) / hits.length};
   } catch { return null; }
 }
