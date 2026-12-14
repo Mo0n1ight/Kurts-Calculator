@@ -193,7 +193,7 @@ export function effectiveness(atkType: string, defTypes: readonly string[], abil
   let m = 1;
   for (const t of defTypes) m *= (gen.types.get(id(atkType) as any)?.effectiveness as any)[t] ?? 1;
   if (ab === 'thickfat' && (atkType === 'Fire' || atkType === 'Ice')) m *= 0.5;
-  if (ab === 'heatproof' && atkType === 'Fire') m *= 0.5;
+  if ((ab === 'heatproof' || ab === 'waterbubble') && atkType === 'Fire') m *= 0.5;
   if (ab === 'purifyingsalt' && atkType === 'Ghost') m *= 0.5;
   return m;
 }

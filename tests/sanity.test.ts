@@ -95,6 +95,16 @@ import('../src/engine').then(E => {
   ok(!E.calcMoveVsDefender(chomp, hydra, 'Dragon Claw', grassy, E.bulkProfiles(hydra))!.itemNote, 'Levitate: no Grassy Terrain heal');
   // Eelevate (Mega Eelektross) floats like Levitate: Ground immune on the card's type chart.
   ok(E.weaknessLists({...mk('Eelektross-Mega', ''), ability: 'Eelevate'}).immune.includes('Ground'), 'Eelevate is immune to Ground');
+  // Ability immunities in Champions: each of these moves does nothing (hidden from the grid), and the card chart agrees.
+  for (const [d, ab, a, mv, t] of [['Heatran', 'Flash Fire', 'Charizard', 'Flamethrower', 'Fire'], ['Kommo-o', 'Bulletproof', 'Gholdengo', 'Shadow Ball', ''],
+    ['Mr. Mime', 'Soundproof', 'Sylveon', 'Hyper Voice', ''], ['Orthworm', 'Earth Eater', 'Garchomp', 'Earthquake', 'Ground'], ['Goodra', 'Sap Sipper', 'Venusaur', 'Energy Ball', 'Grass'],
+    ['Rhyperior', 'Lightning Rod', 'Archaludon', 'Thunderbolt', 'Electric'], ['Vaporeon', 'Water Absorb', 'Pelipper', 'Hydro Pump', 'Water'], ['Heliolisk', 'Dry Skin', 'Pelipper', 'Hydro Pump', 'Water'],
+    ['Jolteon', 'Volt Absorb', 'Archaludon', 'Thunderbolt', 'Electric'], ['Eelektross-Mega', 'Eelevate', 'Garchomp', 'Earthquake', 'Ground']]) {
+    const def = {...mk(d, ''), ability: ab}, r = E.calcMoveVsDefender({...mk(a, ''), moves: [mv, '', '', '']}, def, mv, E.defaultField(), E.bulkProfiles(def));
+    ok(!r || r.immune, `${ab} blocks ${mv}`);
+    if (t) ok(E.weaknessLists(def).immune.includes(t), `${ab}: card shows ${t} immunity`);
+  }
+  ok(E.weaknessLists({...mk('Araquanid', ''), ability: 'Water Bubble'}).resist.includes('Fire'), 'Water Bubble halves Fire on the card');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};
