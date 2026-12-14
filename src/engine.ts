@@ -430,6 +430,18 @@ function applyStatBadges(p: Pokemon, set: MonSet, field: FieldState) {
 }
 /** In-battle Speed, including badge boosts. */
 /** Held items that change the Speed stat itself (not move order, like Quick Claw). */
+/** Held items that multiply a stat, for the card's stat column: Choice Band / Specs, Assault Vest, Eviolite (not fully evolved),
+ *  and the Speed items. Returns [multiplier, item] or null. */
+export function itemStatMod(set: MonSet, k: StatID): [number, string] | null {
+  const item = set.item || '';
+  if (!item || id(set.ability || '') === 'klutz') return null;
+  if (k === 'spe') { const m = itemSpeedMod(set); return m !== 1 ? [m, item] : null; }
+  if (k === 'atk' && item === 'Choice Band') return [1.5, item];
+  if (k === 'spa' && item === 'Choice Specs') return [1.5, item];
+  if (k === 'spd' && item === 'Assault Vest') return [1.5, item];
+  if ((k === 'def' || k === 'spd') && item === 'Eviolite' && (getSpecies(set.species) as any)?.nfe) return [1.5, item];
+  return null;
+}
 export function itemSpeedMod(set: MonSet) {
   switch (set.item) {
     case 'Choice Scarf': return 1.5;

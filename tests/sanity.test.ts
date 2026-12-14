@@ -113,6 +113,10 @@ import('../src/engine').then(E => {
   ok(E.landedMove({...mk('Primarina', ''), ability: 'Liquid Voice'}, 'Hyper Voice', null)?.type === 'Water', 'card: Liquid Voice Hyper Voice shows as Water');
   ok(E.landedMove({...mk('Meganium-Mega', ''), ability: 'Mega Sol'}, 'Weather Ball', null)?.bp === 100, 'card: Mega Sol Weather Ball is 100 power Fire');
   ok(E.landedMove({...mk('Garchomp', ''), ability: 'Rough Skin'}, 'Heavy Slam', null) === null, 'card: target-dependent power is left alone');
+  // Card stat column: held items that multiply a stat.
+  ok(E.itemStatMod(mk('Garchomp', 'Choice Scarf'), 'spe')?.[0] === 1.5 && E.itemStatMod(mk('Garchomp', 'Choice Band'), 'atk')?.[0] === 1.5
+    && E.itemStatMod(mk('Hydreigon', 'Choice Specs'), 'spa')?.[0] === 1.5 && E.itemStatMod(mk('Heatran', 'Assault Vest'), 'spd')?.[0] === 1.5
+    && !E.itemStatMod(mk('Garchomp', 'Choice Band'), 'spa') && !E.itemStatMod({...mk('Garchomp', 'Choice Scarf'), ability: 'Klutz'}, 'spe'), 'item stat multipliers on the card');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};

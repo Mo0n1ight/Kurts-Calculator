@@ -3,7 +3,7 @@ import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf, fieldSpeedMod, FieldState,
-  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen, landedMove,
+  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen, landedMove, itemStatMod,
 } from './engine';
 import {usePokemon, useMoveInfo, useAbilityInfo, useSprite} from './pokeapi';
 import {BuildsModal} from './builds';
@@ -364,9 +364,10 @@ export function StatCell({set, k, v, cls = '', side = 'atk'}: {set: MonSet; k: S
   const field = React.useContext(FieldCtx);
   const n = stageOf(set, k);
   const m = k === 'spe' && field ? fieldSpeedMod(set, field, side) : 1;
-  const out = Math.floor(staged(v, n) * m);
+  const it = itemStatMod(set, k);
+  const out = Math.floor(Math.floor(staged(v, n) * (it?.[0] ?? 1)) * m);
   if (out === v) return <td className={'final ' + cls}>{v}</td>;
-  const why = [n ? `${n > 0 ? '+' : ''}${n} stage` : '', m !== 1 ? `x${m} from the field (${speedWhy(set, field!, side)})` : ''].filter(Boolean).join(', ');
+  const why = [n ? `${n > 0 ? '+' : ''}${n} stage` : '', it ? `x${it[0]} from ${it[1]}` : '', m !== 1 ? `x${m} from the field (${speedWhy(set, field!, side)})` : ''].filter(Boolean).join(', ');
   return <td className={`final ${cls} staged ${out > v ? 'up' : 'down'}`} data-arrow={out > v ? '▲' : '▼'} title={`${v} before: ${why}`}>{out}</td>;
 }
 function speedWhy(set: MonSet, f: FieldState, side: 'atk' | 'def') {
