@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.35 (alpha, in testing)
+## 0.35
 
 - Eelevate (Mega Eelektross) now shows its Ground immunity on the card's type chart, like Levitate, and counts as floating for Spikes and the Grassy Terrain heal. The damage grid already treated it as immune.
 - Grid guide: the color legend above the defender grid moved into a Guide button. It opens a popup with every hits-to-KO color and what it means, what the numbers in each cell mean, and the speed badge colors. Click outside it or press Esc to close.
