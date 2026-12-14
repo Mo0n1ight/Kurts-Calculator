@@ -118,7 +118,7 @@ function DefenderHeader({d}: {d: MonSet}) {
 
 function SpeedTag({a, d, field, exact, common}: {a: MonSet; d: MonSet; field: FieldState; exact?: boolean; common?: [number, number]}) {
   // Green = the attacker moves first. Under Trick Room the slower Pokémon moves first, so the colors swap.
-  const tr = !!field.trickRoom, flip = (c: string) => (!tr || c === 'tie' ? c : c.replace(/fast|slow/, m => (m === 'fast' ? 'slow' : 'fast')));
+  const tr = !!field.trickRoom, flip = (c: string) => (!tr || c === 'tie' ? c : c.replace(/fast|slow/g, m => (m === 'fast' ? 'slow' : 'fast')));
   const trNote = tr ? ' Trick Room: the slower Pokémon moves first.' : '';
   if (MODE === 'classic' || exact) {
     const sa = battleSpeed(a, field, 'atk'), sd = battleSpeed(d, field, 'def');
