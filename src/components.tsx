@@ -3,7 +3,7 @@ import type {StatID} from '../vendor/smogon-calc/entry';
 import {
   MonSet, STATS, STAT_LABEL, MAX_SP_STAT, MAX_SP_TOTAL, NATURES, natureLabel, getSpecies, getMove, statValue, weaknessLists,
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf, fieldSpeedMod, FieldState,
-  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
+  MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen, landedMove,
 } from './engine';
 import {usePokemon, useMoveInfo, useAbilityInfo, useSprite} from './pokeapi';
 import {BuildsModal} from './builds';
@@ -292,16 +292,19 @@ function MovePicker({value, onChange, options}: {value: string; onChange: (v: st
   </>;
 }
 
-function MoveRow({move, learnable, onChange}: {move: string; learnable: string[] | null; onChange: (m: string) => void}) {
+function MoveRow({move, learnable, onChange, set}: {move: string; learnable: string[] | null; onChange: (m: string) => void; set: MonSet}) {
   const mv = getMove(move);
+  const field = React.useContext(FieldCtx);
+  const landed = React.useMemo(() => landedMove(set, move, field), [set, move, field]);
   const info = useMoveInfo(mv ? move : '');
   const cat = mv?.category || 'Status';
   const acc = accLabel(move);
   return <div className="moverow" title={mv ? `${move}: ${mv.type}, ${cat}, power ${mv.basePower || '-'}, accuracy ${acc === '—' ? 'never misses' : acc}\n${info?.desc || ''}` : ''}>
     <MovePicker value={move} onChange={onChange} options={learnable || MOVE_NAMES} />
     {mv ? <>
-      <TypeChip t={mv.type} small abbr />
-      <span className={'num pw ' + cat.toLowerCase()} title="Power">{mv.basePower || '-'}</span>
+      <span title={landed ? `Lands as ${landed.type}${landed.bp !== mv.basePower ? `, ${landed.bp} power` : ''} here (normally ${mv.type}${mv.basePower ? `, ${mv.basePower} power` : ''})` : undefined}
+        className={landed ? 'landed' : undefined}><TypeChip t={landed?.type || mv.type} small abbr /></span>
+      <span className={'num pw ' + cat.toLowerCase()} title="Power">{landed?.bp || mv.basePower || '-'}</span>
       <span className="num acc" title="Accuracy">{acc}</span>
     </> : <span />}
   </div>;
@@ -342,7 +345,7 @@ export function AttackerCard({set, onChange, idx, drag, asDef}: {set: MonSet; on
           </tbody>
         </table>}
         {<div className={'moves' + (set.auto ? ' auto' : '')} title={set.auto ? 'Moves not listed for this trainer: showing the default level-up moveset' : undefined}>
-          {set.moves.map((m, i) => <MoveRow key={i} move={m} learnable={MODE === 'champions' && info?.moves?.length ? info.moves : null}
+          {set.moves.map((m, i) => <MoveRow key={i} set={set} move={m} learnable={MODE === 'champions' && info?.moves?.length ? info.moves : null}
             onChange={v => { const moves = [...set.moves]; moves[i] = v; onChange({...set, moves, auto: false}); }} />)}
         </div>}
       </div>

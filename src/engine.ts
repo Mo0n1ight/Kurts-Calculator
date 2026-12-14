@@ -519,6 +519,21 @@ export function gen2BadgeRolls(attacker: Pokemon, defender: Pokemon, move: Move,
   return out;
 }
 
+/** The type and power a move lands with for this attacker on this field (Pixilate, Liquid Voice, Dragonize, Weather Ball,
+ *  Mega Sol, Terrain Pulse...), or null when it's the same as listed. Worked out by Smogon's calc against a stand-in target. */
+export function landedMove(atkSet: MonSet, moveName: string, field: FieldState | null): {type: string; bp: number} | null {
+  const mv = getMove(moveName);
+  if (!atkSet.species || !mv || (mv.category || 'Status') === 'Status') return null;
+  try {
+    const attacker = makePokemon(atkSet), target = makePokemon({...emptySet(), species: atkSet.species});
+    const r: any = calculate(gen, attacker, target, new Move(gen, moveName), toField(field || defaultField()));
+    // Power only for moves whose power comes from the attacker's side (not the stand-in target's weight, item or status).
+    const ownBP = ['weatherball', 'terrainpulse', 'acrobatics'].includes(id(moveName)) || (r.move?.type || mv.type) !== mv.type;
+    const type = r.move?.type || mv.type, bp = ownBP ? r.rawDesc?.moveBP ?? r.move?.bp ?? mv.basePower : mv.basePower;
+    return type !== mv.type || bp !== mv.basePower ? {type, bp} : null;
+  } catch { return null; }
+}
+
 export function calcMoveVsDefender(atkSet: MonSet, defSet: MonSet, moveName: string, field: FieldState, bulks: Bulk[]): MoveVsDef | null {
   if (!atkSet.species || !defSet.species || !moveName) return null;
   const mv = getMove(moveName);

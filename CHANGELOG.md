@@ -5,7 +5,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 ## 0.36 (alpha, in testing)
 
 - Trick Room swaps the speed badge colors again. Since 0.33 the dark "faster / slower than every spread" badges kept their color under Trick Room; now dark green and dark red swap like the rest.
-- Type-changing abilities and moves: the damage grid's type tag now shows the type a move lands as, such as Water for Liquid Voice's Hyper Voice, Fairy for Pixilate, Dragon for Dragonize, Fire for Weather Ball in sun or with Mega Sol. Hover it for the usual type. The damage itself already used the new type and boost.
+- Type-changing abilities and moves: the damage grid's type tag now shows the type a move lands as, such as Water for Liquid Voice's Hyper Voice, Fairy for Pixilate, Dragon for Dragonize, Fire for Weather Ball in sun or with Mega Sol. The attacker cards do the same: each move's type tag and power show what it lands as with that Pokémon's ability and the current weather and terrain (hover for the usual type). The damage itself already used the new type and boost.
 
 ## 0.35
 

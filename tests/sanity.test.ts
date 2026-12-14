@@ -110,6 +110,9 @@ import('../src/engine').then(E => {
   ok(tc('Primarina', 'Liquid Voice', 'Hyper Voice', 'Gengar')?.type === 'Water', 'Liquid Voice: Hyper Voice is Water and hits Ghosts');
   ok(tc('Feraligatr-Mega', 'Dragonize', 'Body Slam', 'Gengar')?.type === 'Dragon', 'Dragonize: Body Slam is Dragon');
   ok(tc('Gardevoir-Mega', 'Pixilate', 'Hyper Voice', 'Hydreigon')!.hits[0].max > 3 * tc('Gardevoir-Mega', 'Trace', 'Hyper Voice', 'Hydreigon')!.hits[0].max, 'Pixilate: Fairy, boosted, super effective on Hydreigon');
+  ok(E.landedMove({...mk('Primarina', ''), ability: 'Liquid Voice'}, 'Hyper Voice', null)?.type === 'Water', 'card: Liquid Voice Hyper Voice shows as Water');
+  ok(E.landedMove({...mk('Meganium-Mega', ''), ability: 'Mega Sol'}, 'Weather Ball', null)?.bp === 100, 'card: Mega Sol Weather Ball is 100 power Fire');
+  ok(E.landedMove({...mk('Garchomp', ''), ability: 'Rough Skin'}, 'Heavy Slam', null) === null, 'card: target-dependent power is left alone');
   // Battle-long power: Last Respects and Rage Fist gain 50 power a fainted ally / hit taken; Supreme Overlord 10% an ally.
   const dmg = (a: any, mv: string, f: any) => E.calcMoveVsDefender(a, lefties, mv, {...E.defaultField(), ...f}, E.bulkProfiles(lefties))!.hits[0].max;
   const bascu = {...mk('Basculegion', ''), moves: ['Last Respects', '', '', '']}, ape = {...mk('Annihilape', ''), moves: ['Rage Fist', '', '', '']};
