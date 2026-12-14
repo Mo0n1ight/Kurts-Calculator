@@ -2,7 +2,7 @@
 
 Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on until the first full release, 1.00, then 1.01, 1.02 and onwards. Each version below lists what changed since the one before it, and each has one download under Releases (tag `v0.02` and so on). The app checks for a newer version on launch and can install it for you.
 
-## 0.37 (alpha, in testing)
+## 0.37
 
 - Card stats show held-item boosts: Choice Scarf on Speed, Choice Band on Atk, Choice Specs on SpA, Assault Vest on SpD, Eviolite on Def and SpD (not fully evolved Pokémon), and the halving Speed items (Iron Ball, Power items). The boosted stat is marked like a stat stage, and hovering it shows the plain value and why. Damage and speed badges already counted these.
 
