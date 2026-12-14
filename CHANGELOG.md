@@ -6,6 +6,7 @@ Kurt's Calculator is in alpha testing. Versions count up as 0.02, 0.03 and so on
 
 - Eelevate (Mega Eelektross) now shows its Ground immunity on the card's type chart, like Levitate, and counts as floating for Spikes and the Grassy Terrain heal. The damage grid already treated it as immune.
 - Grid guide: the color legend above the defender grid moved into a Guide button. It opens a popup with every hits-to-KO color and what it means, what the numbers in each cell mean, and the speed badge colors. Click outside it or press Esc to close.
+- Ability descriptions: hover a card's ability to see what it does (in-game text plus a short effect from PokeAPI), like moves. Loaded once per ability and cached. Abilities PokeAPI doesn't have yet show just the name.
 
 ## 0.34
 

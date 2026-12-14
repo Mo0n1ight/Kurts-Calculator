@@ -5,7 +5,7 @@ import {
   SPECIES_NAMES, ITEM_NAMES, ABILITY_NAMES, MOVE_NAMES, emptySet, emptySP, SPREADS, TYPES, effectiveness, MODE, monStat, levelOf, staged, stageOf, fieldSpeedMod, FieldState,
   MAX_EV_STAT, MAX_EV_TOTAL, SP, isGB, PACK, gen,
 } from './engine';
-import {usePokemon, useMoveInfo, useSprite} from './pokeapi';
+import {usePokemon, useMoveInfo, useAbilityInfo, useSprite} from './pokeapi';
 import {BuildsModal} from './builds';
 import accuracyData from './data/accuracy.json';
 
@@ -89,11 +89,12 @@ function useAbilities(set: MonSet) {
 
 function AbilityItem({set, onChange, burn, nature}: {set: MonSet; onChange: (s: MonSet) => void; burn?: boolean; nature?: boolean}) {
   const abilities = useAbilities(set);
+  const abInfo = useAbilityInfo(set.ability);
   return <div className="arow">
     {nature && !isGB() && <select className="sm nature" title="Nature" value={set.nature} onChange={e => onChange({...set, nature: e.target.value})}>
       {NATURES.map(n => <option key={n.name} value={n.name}>{NATURE_SHORT(n.name)}</option>)}
     </select>}
-    {!isGB() && <select className="sm" title="Ability" value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
+    {!isGB() && <select className="sm" title={set.ability ? `${set.ability}${abInfo?.desc ? `: ${abInfo.desc}` : ''}${abInfo?.effect ? `\n${abInfo.effect}` : ''}` : 'Ability'} value={set.ability} onChange={e => onChange({...set, ability: e.target.value})}>
       <option value="">No ability</option>
       {abilities.map(a => <option key={a}>{a}</option>)}
     </select>}

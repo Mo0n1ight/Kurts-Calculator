@@ -41,6 +41,7 @@ async function getJSON(url: string) {
 export interface PokeInfo { sprite: string; moves: string[]; abilities: string[] }
 interface RawInfo { sprite: string; moves: string[]; abilities: [string, boolean][] }
 export interface MoveInfo { accuracy: number | null; pp: number | null; desc: string }
+export interface AbilityInfo { desc: string; effect: string }
 
 async function fetchPokemonRaw(name: string): Promise<any> {
   try { return await getJSON(`${API}/pokemon/${name}`); } catch {
@@ -89,6 +90,35 @@ function fetchRaw(species: string): Promise<RawInfo> {
   inflight.set(key, p);
   p.catch(() => inflight.delete(key));
   return p;
+}
+
+/** An ability's in-game text and PokeAPI's short effect, cached like moves. */
+export function fetchAbility(name: string): Promise<AbilityInfo> {
+  const key = `a:${name}`;
+  if (cache[key]) return Promise.resolve(cache[key]);
+  if (inflight.has(key)) return inflight.get(key)!;
+  const p = (async () => {
+    const raw = await getJSON(`${API}/ability/${slug(name)}`);
+    const en = (arr: any[]) => arr?.filter((x: any) => x.language.name === 'en') || [];
+    const flavor = en(raw.flavor_text_entries).pop()?.flavor_text?.replace(/\s+/g, ' ') || '';
+    const effect = en(raw.effect_entries)[0]?.short_effect?.replace(/\s+/g, ' ') || '';
+    const info: AbilityInfo = {desc: flavor, effect: effect !== flavor ? effect : ''};
+    cache[key] = info; save();
+    return info;
+  })();
+  inflight.set(key, p);
+  p.catch(() => inflight.delete(key));
+  return p;
+}
+export function useAbilityInfo(ability: string) {
+  const [info, setInfo] = useState<AbilityInfo | null>(cache[`a:${ability}`] || null);
+  useEffect(() => {
+    let live = true;
+    setInfo(cache[`a:${ability}`] || null);
+    if (ability) fetchAbility(ability).then(i => live && setInfo(i)).catch(() => live && setInfo(null));
+    return () => { live = false; };
+  }, [ability]);
+  return info;
 }
 
 export function fetchMove(name: string): Promise<MoveInfo> {
