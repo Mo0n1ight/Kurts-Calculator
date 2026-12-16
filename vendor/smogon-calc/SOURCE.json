@@ -1,9 +1,9 @@
 {
   "repo": "smogon/damage-calc",
   "branch": "master",
-  "sha": "89ac6e1779453e523c7c326a3bd2e391560c7c65",
-  "date": "2026-12-14T10:53:10Z",
-  "message": "Update sets",
+  "sha": "759b07a0d040c3ab1fd6564ba6129efe899be42c",
+  "date": "2026-12-15T19:43:19Z",
+  "message": "Fix omniboosts",
   "files": 25,
-  "updated": "2026-12-15T11:15:25.603Z"
+  "updated": "2026-12-16T06:55:53.057Z"
 }
