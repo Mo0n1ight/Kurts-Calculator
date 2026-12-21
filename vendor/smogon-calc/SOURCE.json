@@ -1,9 +1,9 @@
 {
   "repo": "smogon/damage-calc",
   "branch": "master",
-  "sha": "0aba2bafa921411820a15047e78891d51ee91bd6",
-  "date": "2026-12-20T02:02:10Z",
-  "message": "Update sets",
+  "sha": "91e207f2a7f646aa1f3d83053c48431aec062a2a",
+  "date": "2026-12-21T01:28:31Z",
+  "message": "UI: Remodel weather and terrain (#875)",
   "files": 25,
-  "updated": "2026-12-20T18:12:00.194Z"
+  "updated": "2026-12-21T21:58:21.642Z"
 }
